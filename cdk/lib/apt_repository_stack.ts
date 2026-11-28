@@ -13,7 +13,8 @@
  *
  * A second publisher, helios-packages (board-specific packages such as FFmpeg
  * builds and srtla), has its own role, key and suite, and may only write its
- * own paths.
+ * own paths. A third, helios-console (the web console as a Debian package,
+ * for the boards' on-device console), works the same way with suite `console`.
  *
  * Layout:
  *
@@ -23,6 +24,8 @@
  *  - `keys/helios-archive-keyring.asc`: Helios's public signing key.
  *  - `pool/trixie/...`, `dists/trixie/...`: helios-packages' suite.
  *  - `keys/helios-packages-archive-keyring.asc`: its public signing key.
+ *  - `pool/console/...`, `dists/console/...`: helios-console's suite.
+ *  - `keys/helios-console-archive-keyring.asc`: its public signing key.
  */
 
 import {Duration, NestedStack, RemovalPolicy} from 'aws-cdk-lib';
@@ -97,6 +100,28 @@ export const PACKAGES_RELEASE_SUBJECT =
   `repo:${PACKAGES_REPOSITORY.owner}/${PACKAGES_REPOSITORY.name}` +
   ':ref:refs/tags/*/*';
 
+/** The helios-console publisher role's name, for its release workflow. */
+export const CONSOLE_PUBLISHER_ROLE_NAME = 'helios-console-publisher';
+
+/** The key prefixes the helios-console publisher may write. */
+export const CONSOLE_PUBLISHED_PREFIXES = ['pool/console/', 'dists/console/'];
+
+/** The helios-console public key, the one other object it may write. */
+export const CONSOLE_KEY_OBJECT = 'keys/helios-console-archive-keyring.asc';
+
+/** The helios-console repository, with GitHub's immutable IDs. */
+export const CONSOLE_REPOSITORY = {
+  /** `kench`, user ID 34564. */
+  owner: 'kench@34564',
+  /** `helios-console`, repository ID 1475083171. */
+  name: 'helios-console@1475083171',
+};
+
+/** The OIDC subject of helios-console's workflow runs for `v*` tags. */
+export const CONSOLE_RELEASE_SUBJECT =
+  `repo:${CONSOLE_REPOSITORY.owner}/${CONSOLE_REPOSITORY.name}` +
+  ':ref:refs/tags/v*';
+
 /** What a publisher role may do. */
 interface PublisherSettings {
   /** The role's name. */
@@ -127,6 +152,9 @@ export class AptRepositoryStack extends NestedStack {
 
   /** The role helios-packages' release workflow assumes to publish. */
   readonly packagesPublisherRole: Role;
+
+  /** The role helios-console's release workflow assumes to publish. */
+  readonly consolePublisherRole: Role;
 
   constructor(scope: Construct, id: string, props?: NestedStackProps) {
     super(scope, id, {
@@ -190,6 +218,17 @@ export class AptRepositoryStack extends NestedStack {
         description: 'Publish helios-packages releases to the trixie suite',
         prefixes: PACKAGES_PUBLISHED_PREFIXES,
         objects: [PACKAGES_KEY_OBJECT],
+      },
+    );
+    this.consolePublisherRole = this.createPublisher(
+      github,
+      'ConsolePublisherRole',
+      {
+        roleName: CONSOLE_PUBLISHER_ROLE_NAME,
+        subject: CONSOLE_RELEASE_SUBJECT,
+        description: 'Publish helios-console releases to the console suite',
+        prefixes: CONSOLE_PUBLISHED_PREFIXES,
+        objects: [CONSOLE_KEY_OBJECT],
       },
     );
   }

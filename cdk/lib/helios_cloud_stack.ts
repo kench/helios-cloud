@@ -194,5 +194,9 @@ export class HeliosCloudStack extends Stack {
       description: 'The role the helios-packages release workflow assumes',
       value: this.aptRepository.packagesPublisherRole.roleArn,
     });
+    new CfnOutput(this, 'AptConsolePublisherRoleArn', {
+      description: 'The role the helios-console release workflow assumes',
+      value: this.aptRepository.consolePublisherRole.roleArn,
+    });
   }
 }

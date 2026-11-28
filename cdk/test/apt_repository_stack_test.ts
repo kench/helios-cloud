@@ -3,6 +3,8 @@ import {Match, Template} from 'aws-cdk-lib/assertions';
 import {
   APT_BUCKET_PREFIX,
   APT_PUBLISHER_ROLE_NAME,
+  CONSOLE_PUBLISHER_ROLE_NAME,
+  CONSOLE_RELEASE_SUBJECT,
   PACKAGES_PUBLISHER_ROLE_NAME,
   PACKAGES_RELEASE_SUBJECT,
   RELEASE_SUBJECT,
@@ -141,8 +143,8 @@ describe('AptRepositoryStack', () => {
     });
   });
 
-  it('has exactly the two publisher roles', () => {
-    synthesize().resourceCountIs('AWS::IAM::Role', 2);
+  it('has exactly the three publisher roles', () => {
+    synthesize().resourceCountIs('AWS::IAM::Role', 3);
   });
 
   it('lets only the helios repo publish to stable, from v* tags', () => {
@@ -227,6 +229,62 @@ describe('AptRepositoryStack', () => {
       expect(objects).toContain(path);
     }
     for (const other of ['/pool/*', '/dists/*', '/keys/*', '/dists/stable']) {
+      expect(objects).not.toContain(`${other}"`);
+    }
+    expect(JSON.stringify(policy)).not.toContain('s3:DeleteObject');
+  });
+
+  it('lets only helios-console publish to console, from v* tags', () => {
+    const template = synthesize();
+    const [, publisher] = role(template, CONSOLE_PUBLISHER_ROLE_NAME);
+    expect(CONSOLE_RELEASE_SUBJECT).toBe(
+      'repo:kench@34564/helios-console@1475083171:ref:refs/tags/v*',
+    );
+    expect(
+      resolveArns(
+        (
+          publisher.Properties['AssumeRolePolicyDocument'] as {
+            Statement: unknown[];
+          }
+        ).Statement,
+      ),
+    ).toEqual(trust(CONSOLE_RELEASE_SUBJECT));
+    expect(publisher.Properties['MaxSessionDuration']).toBe(3600);
+  });
+
+  it('keeps the helios-console publisher to its own suite and key', () => {
+    const template = synthesize();
+    const [id] = role(template, CONSOLE_PUBLISHER_ROLE_NAME);
+    const policy = statements(template, id);
+    expect(policy.map(statement => statement['Action'])).toEqual([
+      's3:ListBucket',
+      ['s3:GetObject', 's3:PutObject'],
+      'cloudfront:CreateInvalidation',
+    ]);
+    expect(policy[0]['Condition']).toEqual({
+      StringLike: {
+        's3:prefix': [
+          'pool/console/*',
+          'dists/console/*',
+          'keys/helios-console-archive-keyring.asc',
+        ],
+      },
+    });
+    const objects = JSON.stringify(policy[1]['Resource']);
+    for (const path of [
+      '/pool/console/*',
+      '/dists/console/*',
+      '/keys/helios-console-archive-keyring.asc',
+    ]) {
+      expect(objects).toContain(path);
+    }
+    for (const other of [
+      '/pool/*',
+      '/dists/*',
+      '/keys/*',
+      '/dists/stable',
+      '/pool/trixie/*',
+    ]) {
       expect(objects).not.toContain(`${other}"`);
     }
     expect(JSON.stringify(policy)).not.toContain('s3:DeleteObject');
