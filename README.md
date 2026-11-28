@@ -61,7 +61,12 @@ The `HeliosCloud` stack holds one nested stack for each group of resources:
   release tags (`<package>/<version>`, subject
   `repo:kench@34564/helios-packages@1466772735:ref:refs/tags/*/*`): it may only read and write its
   own `trixie` suite (`pool/trixie/`, `dists/trixie/`) and its key
-  (`keys/helios-packages-archive-keyring.asc`), which has its own signing key.
+  (`keys/helios-packages-archive-keyring.asc`), which has its own signing key. A third,
+  `helios-console-publisher` (output `AptConsolePublisherRoleArn`), is for kench/helios-console's
+  `v*` tags (subject `repo:kench@34564/helios-console@1475083171:ref:refs/tags/v*`): the same
+  limits for its `console` suite (`pool/console/`, `dists/console/`) and its key
+  (`keys/helios-console-archive-keyring.asc`). It publishes the `helios-console` package, the
+  console the boards serve themselves.
 - `Console`: the Helios console, the Control API's web UI (kench/helios-console, the `console/`
   submodule). Its built site (`console/build/client`) goes into a private S3 bucket in the
   account-regional namespace (`helios-console-…`), behind a CloudFront distribution with origin
