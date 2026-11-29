@@ -2,15 +2,15 @@
 [versions]
 aws-lambda-core = "1.4.1"
 aws-lambda-events = "3.16.1"
-aws-sdk = "2.57.9"
+aws-sdk = "2.59.10"
 checkstyle = "14.4.0"
 google-java-format = "2.0.0"
 jacoco = "0.8.16"
 junit = "6.1.3"
-mockito = "5.24.0"
+mockito = "5.25.0"
 # Smithy Java 1.8.0 is built with Smithy 1.74.0; the contract's traits are compatible.
-smithy = "1.74.0"
-smithy-java = "1.8.0"
+smithy = "1.75.1"
+smithy-java = "1.9.1"
 
 [libraries]
 aws-lambda-core = { module = "com.amazonaws:aws-lambda-java-core", version.ref = "aws-lambda-core" }
@@ -37,4 +37,4 @@ smithy-validation-model = { module = "software.amazon.smithy:smithy-validation-m
 
 [plugins]
 smithy-base = { id = "software.amazon.smithy.gradle.smithy-base", version = "1.5.0" }
-spotless = { id = "com.diffplug.spotless", version = "8.9.0" }
+spotless = { id = "com.diffplug.spotless", version = "8.12.0" }
