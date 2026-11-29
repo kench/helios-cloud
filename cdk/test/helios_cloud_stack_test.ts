@@ -19,10 +19,10 @@ describe('HeliosCloudStack', () => {
     const resources: Record<string, CfnResource> =
       synthesize().toJSON()['Resources'] ?? {};
     const types = Object.values(resources).map(resource => resource.Type);
-    // Device identity, provisioning, operator, console, bootstrap, APT and
-    // the console's config.
+    // Device identity, scanner access, provisioning, operator, console,
+    // bootstrap, APT and the console's config.
     expect(types.filter(type => type !== CDK_METADATA)).toEqual(
-      Array(7).fill('AWS::CloudFormation::Stack'),
+      Array(8).fill('AWS::CloudFormation::Stack'),
     );
   });
 
@@ -40,6 +40,7 @@ describe('HeliosCloudStack', () => {
       'AptPublisherRoleArn',
       'AptPackagesPublisherRoleArn',
       'AptConsolePublisherRoleArn',
+      'ScannerRoleAlias',
     ]) {
       expect(Object.keys(template.findOutputs(name))).toHaveLength(1);
     }

@@ -25,6 +25,10 @@ import {
 } from './device_identity_stack';
 import {OperatorStack} from './operator_stack';
 import {ProvisioningStack} from './provisioning_stack';
+import {
+  SCANNER_ROLE_ALIAS_NAME,
+  ScannerAccessStack,
+} from './scanner_access_stack';
 
 /** The account's AWS IoT endpoints, which devices are told to use. */
 export interface IotEndpoints {
@@ -71,6 +75,9 @@ export class HeliosCloudStack extends Stack {
   /** The device IoT policy, IAM role and role alias. */
   readonly deviceIdentity: DeviceIdentityStack;
 
+  /** The scanner's access to SOBA's tables for the ticket check-in. */
+  readonly scannerAccess: ScannerAccessStack;
+
   /** The role for provisioning devices. */
   readonly provisioning: ProvisioningStack;
 
@@ -96,6 +103,7 @@ export class HeliosCloudStack extends Stack {
     });
 
     this.deviceIdentity = new DeviceIdentityStack(this, 'DeviceIdentity');
+    this.scannerAccess = new ScannerAccessStack(this, 'ScannerAccess');
     this.provisioning = new ProvisioningStack(this, 'Provisioning');
     this.operator = new OperatorStack(this, 'Operator');
     // Before the bootstrap stack: the Control API for browsers lets the
@@ -197,6 +205,11 @@ export class HeliosCloudStack extends Stack {
     new CfnOutput(this, 'AptConsolePublisherRoleArn', {
       description: 'The role the helios-console release workflow assumes',
       value: this.aptRepository.consolePublisherRole.roleArn,
+    });
+    new CfnOutput(this, 'ScannerRoleAlias', {
+      description:
+        "The scanner's [aws] role_alias for the ticket check-in (LLD 14)",
+      value: SCANNER_ROLE_ALIAS_NAME,
     });
   }
 }

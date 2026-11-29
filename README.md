@@ -11,6 +11,13 @@ The `HeliosCloud` stack holds one nested stack for each group of resources:
 - `DeviceIdentity`: the AWS IoT policy for device certificates (`helios-device-policy`), and the
   IAM role and role alias (`helios-device-role-alias`) that devices get temporary AWS credentials
   through. Each device can use only its own client ID, topics and shadows.
+- `ScannerAccess`: the scanner's access to SOBA's DynamoDB tables for the ticket check-in (Helios
+  LLD 14). The `helios-scanner` role may only `PutItem`/`GetItem` on `BarcodeScans` and `GetItem`
+  on `BevyTickets`, `TwitchAccountsBevyTickets` and `TwitchAccounts` (SOBA's own stack,
+  kench/soba-cdk, owns the tables). Its role alias, `helios-scanner-role-alias` (output
+  `ScannerRoleAlias`), goes in a scanner's `[aws] role_alias`, and `helios-scanner-policy`, the
+  only IoT policy that lets a certificate use it, is attached to scanner certificates besides
+  `helios-device-policy`. Other devices can't get the role.
 - `Provisioning`: the `helios-provisioning` role, which can only create AWS IoT things and
   certificates and attach them (to a thing and to an IoT policy), and the `helios-provisioner`
   IAM user, which can only assume that role (and `helios-operator`) and sign in to the AWS CLI

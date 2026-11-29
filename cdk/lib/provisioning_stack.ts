@@ -75,7 +75,8 @@ export class ProvisioningStack extends NestedStack {
       }),
       // Both are authorized against the certificate. IAM can't limit which
       // IoT policy AttachPolicy attaches, since the policy isn't one of its
-      // resource types; helios-device-policy is the only one in the account.
+      // resource types. The account has two: helios-device-policy for every
+      // device, and helios-scanner-policy for scanners only (LLD 14).
       new PolicyStatement({
         actions: ['iot:AttachThingPrincipal', 'iot:AttachPolicy'],
         resources: [iot('cert')],

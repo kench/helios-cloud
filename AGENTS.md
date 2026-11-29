@@ -13,6 +13,7 @@ instructions (read the construct READMEs first, style, checks).
 | Stack | File | What |
 | --- | --- | --- |
 | DeviceIdentity | `cdk/lib/device_identity_stack.ts` | `helios-device-policy`, the device role and `helios-device-role-alias` |
+| ScannerAccess | `cdk/lib/scanner_access_stack.ts` | `helios-scanner-policy`, the scanner role (SOBA's check-in tables only) and `helios-scanner-role-alias` |
 | Provisioning | `cdk/lib/provisioning_stack.ts` | `helios-provisioning` role and `helios-provisioner` user |
 | Operator | `cdk/lib/operator_stack.ts` | `helios-operator` role for device commands |
 | Bootstrap | `cdk/lib/bootstrap_stack.ts` | Device, admin and control APIs (one REST API, java25 ARM64 Lambdas, DynamoDB) |
