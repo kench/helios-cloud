@@ -107,6 +107,13 @@ class ControlApiTest {
         "GetDeviceLocation", ControlApi.route("GET", BASE + "/location").orElseThrow().operation());
     assertEquals(
         "GetDeviceUplinks", ControlApi.route("GET", BASE + "/uplinks").orElseThrow().operation());
+    for (String[] name :
+        new String[][] {{"PUT", "SetDeviceName"}, {"DELETE", "DeleteDeviceName"}}) {
+      ControlApi.Route route = ControlApi.route(name[0], BASE + "/name").orElseThrow();
+      assertEquals(name[1], route.operation());
+      assertEquals(ID, route.deviceId());
+    }
+    assertTrue(ControlApi.route("GET", BASE + "/name").isEmpty(), "GetDevice has it");
     assertTrue(ControlApi.route("DELETE", BASE).isEmpty());
     assertTrue(ControlApi.route("GET", BASE + "/streams/pocket/status").isEmpty(), "not yet");
     assertEquals(404, call("GET", "/v1/admin/devices", "").status());
@@ -274,6 +281,44 @@ class ControlApiTest {
     assertFalse(response.body().contains("throttled"), "no detail in the body");
     assertTrue(errors.getLast().contains("throttled"), "but in the log");
     assertTrue(audit.getLast().contains("\"result\":\"InternalError\""));
+  }
+
+  @Test
+  void namesDevicesAndAuditsTheName() {
+    DeviceSummary named =
+        DeviceSummary.builder()
+            .deviceId(ID)
+            .thingName(DeviceDirectoryTest.THING)
+            .name("Orange Pi / backpack")
+            .role(DeviceRole.TRANSCODER)
+            .status(DeviceStatus.ACTIVE)
+            .build();
+    when(devices.rename(ID, "Orange Pi / backpack")).thenReturn(Optional.of(named));
+    RestJson.Response set = call("PUT", BASE + "/name", "{\"name\": \"Orange Pi / backpack\"}");
+    assertEquals(200, set.status(), set.body());
+    assertTrue(set.body().contains("\"name\":\"Orange Pi / backpack\""), set.body());
+    assertTrue(audit.getLast().contains("\"operation\":\"SetDeviceName\""), audit.getLast());
+    assertTrue(audit.getLast().contains("\"name\":\"Orange Pi / backpack\""), audit.getLast());
+
+    when(devices.rename(ID, null)).thenReturn(Optional.of(named.toBuilder().name(null).build()));
+    RestJson.Response removed = call("DELETE", BASE + "/name", "");
+    assertEquals(200, removed.status(), removed.body());
+    assertFalse(removed.body().contains("\"name\""), removed.body());
+    assertTrue(audit.getLast().contains("\"operation\":\"DeleteDeviceName\""));
+    assertTrue(audit.getLast().contains("\"result\":\"ok\""));
+
+    when(devices.rename(ID, "Gone")).thenReturn(Optional.empty());
+    assertEquals(404, call("PUT", BASE + "/name", "{\"name\": \"Gone\"}").status());
+    assertTrue(audit.getLast().contains("\"result\":\"DeviceNotFound\""), audit.getLast());
+
+    for (String bad :
+        new String[] {
+          "\" lead\"", "\"trail \"", "\"\"", "\"a\\nb\"", "\"" + "x".repeat(65) + "\""
+        }) {
+      RestJson.Response refused = call("PUT", BASE + "/name", "{\"name\": " + bad + "}");
+      assertEquals(400, refused.status(), bad + ": " + refused.body());
+    }
+    assertEquals(400, call("PUT", BASE + "/name", "{}").status(), "name is required");
   }
 
   @Test

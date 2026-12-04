@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 import software.amazon.smithy.java.core.error.ModeledException;
 import tv.kenley.helios.cloud.common.Json;
 import tv.kenley.helios.cloud.common.RestJson;
+import tv.kenley.helios.cloud.control.model.DeleteDeviceNameInput;
 import tv.kenley.helios.cloud.control.model.DeleteWifiNetworkInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceLocationInput;
@@ -21,6 +22,7 @@ import tv.kenley.helios.cloud.control.model.ListInputsInput;
 import tv.kenley.helios.cloud.control.model.ListProfilesInput;
 import tv.kenley.helios.cloud.control.model.ListStreamsInput;
 import tv.kenley.helios.cloud.control.model.ListWifiNetworksInput;
+import tv.kenley.helios.cloud.control.model.SetDeviceNameInput;
 import tv.kenley.helios.cloud.control.model.SetStreamDestinationInput;
 import tv.kenley.helios.cloud.control.model.SetWifiNetworkInput;
 import tv.kenley.helios.cloud.control.model.StartStreamInput;
@@ -33,7 +35,7 @@ import tv.kenley.helios.cloud.control.model.UpdateStreamInput;
  * access token with the route's scope (the HTTP API for browsers). Every call writes one audit line
  * with the caller (an IAM ARN, or {@code <idp_iss>#<idp_sub>} for a token), and a destination
  * change also records the new destination (its SRT passphrase as {@code ***}), a Wi-Fi change the
- * SSID (never the passphrase).
+ * SSID (never the passphrase), and a rename the new name.
  */
 final class ControlApi {
   private static final String DEVICES = "^/v1/control/devices";
@@ -42,6 +44,7 @@ final class ControlApi {
 
   private static final Pattern LIST_DEVICES = Pattern.compile(DEVICES + "$");
   private static final Pattern GET_DEVICE = Pattern.compile(DEVICE + "$");
+  private static final Pattern NAME = Pattern.compile(DEVICE + "/name$");
   private static final Pattern INPUTS = Pattern.compile(DEVICE + "/inputs$");
   private static final Pattern PROFILES = Pattern.compile(DEVICE + "/profiles$");
   private static final Pattern LOCATION = Pattern.compile(DEVICE + "/location$");
@@ -82,6 +85,7 @@ final class ControlApi {
     String result;
     String destination = null;
     String ssid = null;
+    String name = null;
     RestJson.Response response;
     try {
       byte[] body = request.body();
@@ -105,6 +109,18 @@ final class ControlApi {
               GetDeviceInput input =
                   RestJson.decode(new byte[0], GetDeviceInput.builder(), b -> b.deviceId(device));
               yield RestJson.ok(200, service.getDevice(input.getDeviceId()));
+            }
+            case "SetDeviceName" -> {
+              SetDeviceNameInput input =
+                  RestJson.decode(body, SetDeviceNameInput.builder(), b -> b.deviceId(device));
+              name = input.getName();
+              yield RestJson.ok(200, service.setDeviceName(input.getDeviceId(), input.getName()));
+            }
+            case "DeleteDeviceName" -> {
+              DeleteDeviceNameInput input =
+                  RestJson.decode(
+                      new byte[0], DeleteDeviceNameInput.builder(), b -> b.deviceId(device));
+              yield RestJson.ok(200, service.deleteDeviceName(input.getDeviceId()));
             }
             case "ListInputs" -> {
               ListInputsInput input =
@@ -210,7 +226,7 @@ final class ControlApi {
       result = "InternalError";
       response = RestJson.internalError();
     }
-    auditLog.accept(audit(request, route, destination, ssid, result));
+    auditLog.accept(audit(request, route, destination, ssid, name, result));
     return response;
   }
 
@@ -251,6 +267,8 @@ final class ControlApi {
         List.of(
             new Rule("GET", LIST_DEVICES, "ListDevices"),
             new Rule("GET", GET_DEVICE, "GetDevice"),
+            new Rule("PUT", NAME, "SetDeviceName"),
+            new Rule("DELETE", NAME, "DeleteDeviceName"),
             new Rule("GET", INPUTS, "ListInputs"),
             new Rule("GET", PROFILES, "ListProfiles"),
             new Rule("GET", LOCATION, "GetDeviceLocation"),
@@ -276,7 +294,12 @@ final class ControlApi {
   }
 
   private String audit(
-      RestJson.Request request, Route route, String destination, String ssid, String result) {
+      RestJson.Request request,
+      Route route,
+      String destination,
+      String ssid,
+      String name,
+      String result) {
     List<String> fields = new ArrayList<>();
     fields.add(Json.field("type", "control-audit"));
     fields.add(Json.field("time", clock.instant().toString()));
@@ -295,6 +318,9 @@ final class ControlApi {
     }
     if (ssid != null) {
       fields.add(Json.field("ssid", ssid));
+    }
+    if (name != null) {
+      fields.add(Json.field("name", name));
     }
     fields.add(Json.field("result", result));
     return "{" + String.join(",", fields) + "}";

@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 import software.amazon.smithy.java.core.serde.document.Document;
 import tv.kenley.helios.cloud.control.model.BitrateSetting;
+import tv.kenley.helios.cloud.control.model.DeleteDeviceNameOutput;
 import tv.kenley.helios.cloud.control.model.DeviceNotFound;
 import tv.kenley.helios.cloud.control.model.DeviceStateUnavailable;
 import tv.kenley.helios.cloud.control.model.DeviceSummary;
@@ -17,6 +18,7 @@ import tv.kenley.helios.cloud.control.model.ListInputsOutput;
 import tv.kenley.helios.cloud.control.model.ListProfilesOutput;
 import tv.kenley.helios.cloud.control.model.ListStreamsOutput;
 import tv.kenley.helios.cloud.control.model.RefusedSetting;
+import tv.kenley.helios.cloud.control.model.SetDeviceNameOutput;
 import tv.kenley.helios.cloud.control.model.SetStreamDestinationInput;
 import tv.kenley.helios.cloud.control.model.SetStreamDestinationOutput;
 import tv.kenley.helios.cloud.control.model.SettingUnavailable;
@@ -75,6 +77,22 @@ final class ControlService {
       output.modules(modules);
     }
     return output.build();
+  }
+
+  /** Names the device: a label for people in its record, not a change to the device. */
+  SetDeviceNameOutput setDeviceName(String deviceId, String name) {
+    return SetDeviceNameOutput.builder().device(renamed(deviceId, name)).build();
+  }
+
+  /** Removes the device's name; one without a name stays as it is. */
+  DeleteDeviceNameOutput deleteDeviceName(String deviceId) {
+    return DeleteDeviceNameOutput.builder().device(renamed(deviceId, null)).build();
+  }
+
+  private DeviceSummary renamed(String deviceId, String name) {
+    return devices
+        .rename(deviceId, name)
+        .orElseThrow(() -> DeviceNotFound.builder().message("No device " + deviceId + ".").build());
   }
 
   ListInputsOutput listInputs(String deviceId) {

@@ -62,7 +62,8 @@ public final class ControlApiHandler
             .endpointOverride(iotEndpoint(env))
             .build();
     IotClient control = IotClient.builder().httpClient(UrlConnectionHttpClient.create()).build();
-    DeviceDirectory devices = new DeviceDirectory(db, required(env, "DEVICES_TABLE"));
+    DeviceDirectory devices =
+        new DeviceDirectory(db, required(env, "DEVICES_TABLE"), Clock.systemUTC());
     IotShadows shadows = new IotShadows(iot);
     SettingsStore settings = new DynamoSettings(db, required(env, "SETTINGS_TABLE"));
     CommandRunner runner =

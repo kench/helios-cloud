@@ -34,6 +34,7 @@ final class DeviceItems {
       Optional<String> publicKeyPem,
       Optional<String> keyFingerprint,
       Optional<AwsSettings> aws,
+      Optional<String> name,
       Instant now) {
 
     @Override
@@ -86,6 +87,7 @@ final class DeviceItems {
     item.put("token", token(device.token()));
     item.put("challenge", AttributeValue.fromM(challenge));
     device.aws().ifPresent(aws -> item.put("aws", aws(aws)));
+    device.name().ifPresent(name -> item.put("name", str(name)));
     item.put("createdAt", str(device.now().toString()));
     item.put("updatedAt", str(device.now().toString()));
     return item;
@@ -120,6 +122,7 @@ final class DeviceItems {
             .updatedAt(Instant.parse(item.get("updatedAt").s()));
     time(item, "disabledAt").ifPresent(description::disabledAt);
     string(item, "disabledReason").ifPresent(description::disabledReason);
+    string(item, "name").ifPresent(description::name);
     Optional.ofNullable(item.get("aws"))
         .map(AttributeValue::m)
         .map(aws ->
