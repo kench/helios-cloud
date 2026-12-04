@@ -41,6 +41,7 @@ final class DeviceItemsTest {
         pem,
         pem.map(p -> "ab".repeat(32)),
         aws,
+        Optional.empty(),
         NOW);
   }
 
@@ -107,6 +108,30 @@ final class DeviceItemsTest {
     assertNull(description.getChallenge().getPublicKeyPem());
     assertNull(description.getAws());
     assertNull(description.getLastSeen());
+    assertNull(description.getName());
+  }
+
+  @Test
+  void storesAndDescribesTheName() {
+    DeviceItems.NewDevice named =
+        new DeviceItems.NewDevice(
+            "d-01JD5VZ6R1H8P3S0W2Y4A6C8E0",
+            "t-01JD5VY2K7M9Q4R6T8V0X2Z4B6",
+            DeviceRole.SCANNER,
+            List.of("00:d0:93:4a:ba:ae"),
+            PIN,
+            TOKEN,
+            false,
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.of("Check-in scanner"),
+            NOW);
+    Map<String, AttributeValue> item = DeviceItems.item(named);
+    assertEquals("Check-in scanner", item.get("name").s());
+    assertEquals("Check-in scanner", DeviceItems.describe(item).getName());
+    assertFalse(
+        DeviceItems.item(newDevice(Optional.empty(), Optional.empty())).containsKey("name"));
   }
 
   @Test

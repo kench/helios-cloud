@@ -10,15 +10,22 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.GetItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.ScanRequest;
 import software.amazon.awssdk.services.dynamodb.model.ScanResponse;
+import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.UpdateItemResponse;
 import software.amazon.smithy.java.framework.model.ValidationException;
 import tv.kenley.helios.cloud.control.model.DeviceRole;
 import tv.kenley.helios.cloud.control.model.DeviceSummary;
@@ -26,6 +33,17 @@ import tv.kenley.helios.cloud.control.model.DeviceSummary;
 class DeviceDirectoryTest {
   static final String ID = "d-01M80KB9C9T0ZSPC64NZVY1QRA";
   static final String THING = "t-01M80KAX049HNYQ4K9NYP8SNFH";
+  static final Instant NOW = Instant.parse("2026-12-03T23:00:00Z");
+
+  static DeviceDirectory directory(DynamoDbClient db) {
+    return new DeviceDirectory(db, "devices", Clock.fixed(NOW, ZoneOffset.UTC));
+  }
+
+  static Map<String, AttributeValue> named(String id, String name) {
+    Map<String, AttributeValue> item = new HashMap<>(item(id, "transcoder"));
+    item.put("name", AttributeValue.fromS(name));
+    return item;
+  }
 
   static Map<String, AttributeValue> item(String id, String role) {
     return Map.of(
@@ -41,7 +59,7 @@ class DeviceDirectoryTest {
     DynamoDbClient db = mock(DynamoDbClient.class);
     when(db.getItem(any(GetItemRequest.class)))
         .thenReturn(GetItemResponse.builder().item(item(ID, "transcoder")).build());
-    DeviceSummary device = new DeviceDirectory(db, "devices").get(ID).orElseThrow();
+    DeviceSummary device = directory(db).get(ID).orElseThrow();
     assertEquals(THING, device.getThingName());
     assertEquals(DeviceRole.TRANSCODER, device.getRole());
     assertEquals("0.3.0", device.getHeliosVersion());
@@ -55,10 +73,10 @@ class DeviceDirectoryTest {
   void missingOrUnreadableDeviceIsNone() {
     DynamoDbClient db = mock(DynamoDbClient.class);
     when(db.getItem(any(GetItemRequest.class))).thenReturn(GetItemResponse.builder().build());
-    assertTrue(new DeviceDirectory(db, "devices").get(ID).isEmpty());
+    assertTrue(directory(db).get(ID).isEmpty());
     when(db.getItem(any(GetItemRequest.class)))
         .thenReturn(GetItemResponse.builder().item(item(ID, "spaceship")).build());
-    assertTrue(new DeviceDirectory(db, "devices").get(ID).isEmpty());
+    assertTrue(directory(db).get(ID).isEmpty());
   }
 
   @Test
@@ -71,7 +89,7 @@ class DeviceDirectoryTest {
                 .lastEvaluatedKey(Map.of("deviceId", AttributeValue.fromS(ID)))
                 .build())
         .thenReturn(ScanResponse.builder().items(item(ID, "scanner")).build());
-    DeviceDirectory directory = new DeviceDirectory(db, "devices");
+    DeviceDirectory directory = directory(db);
     DeviceDirectory.Page first = directory.list(null, 10);
     assertEquals(1, first.devices().size(), "the unreadable item is skipped");
     assertEquals(DeviceDirectory.encodeToken(ID), first.nextToken());
@@ -81,6 +99,64 @@ class DeviceDirectoryTest {
     verify(db, org.mockito.Mockito.times(2)).scan(scan.capture());
     assertEquals(10, scan.getAllValues().get(0).limit());
     assertEquals(ID, scan.getAllValues().get(1).exclusiveStartKey().get("deviceId").s());
+  }
+
+  @Test
+  void readsTheName() {
+    DynamoDbClient db = mock(DynamoDbClient.class);
+    when(db.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder().item(named(ID, "Orange Pi backpack")).build());
+    assertEquals("Orange Pi backpack", directory(db).get(ID).orElseThrow().getName());
+    ArgumentCaptor<GetItemRequest> request = ArgumentCaptor.forClass(GetItemRequest.class);
+    verify(db).getItem(request.capture());
+    assertTrue(request.getValue().projectionExpression().contains("#name"));
+    assertEquals("name", request.getValue().expressionAttributeNames().get("#name"));
+    when(db.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder().item(item(ID, "transcoder")).build());
+    assertNull(directory(db).get(ID).orElseThrow().getName(), "no name");
+  }
+
+  @Test
+  void renamesOnlyAnExistingDeviceAndTouchesOnlyItsName() {
+    DynamoDbClient db = mock(DynamoDbClient.class);
+    when(db.updateItem(any(UpdateItemRequest.class)))
+        .thenReturn(UpdateItemResponse.builder().build());
+    when(db.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder().item(named(ID, "Backpack")).build());
+    assertEquals("Backpack", directory(db).rename(ID, "Backpack").orElseThrow().getName());
+    ArgumentCaptor<UpdateItemRequest> update = ArgumentCaptor.forClass(UpdateItemRequest.class);
+    verify(db).updateItem(update.capture());
+    UpdateItemRequest set = update.getValue();
+    assertEquals("devices", set.tableName());
+    assertEquals(ID, set.key().get("deviceId").s());
+    assertEquals("SET #name = :name, updatedAt = :now", set.updateExpression());
+    assertEquals("attribute_exists(deviceId)", set.conditionExpression());
+    assertEquals("Backpack", set.expressionAttributeValues().get(":name").s());
+    assertEquals(NOW.toString(), set.expressionAttributeValues().get(":now").s());
+    assertFalse(set.updateExpression().contains("pin"));
+  }
+
+  @Test
+  void removesTheName() {
+    DynamoDbClient db = mock(DynamoDbClient.class);
+    when(db.updateItem(any(UpdateItemRequest.class)))
+        .thenReturn(UpdateItemResponse.builder().build());
+    when(db.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder().item(item(ID, "transcoder")).build());
+    assertNull(directory(db).rename(ID, null).orElseThrow().getName());
+    ArgumentCaptor<UpdateItemRequest> update = ArgumentCaptor.forClass(UpdateItemRequest.class);
+    verify(db).updateItem(update.capture());
+    assertEquals("SET updatedAt = :now REMOVE #name", update.getValue().updateExpression());
+    assertFalse(update.getValue().expressionAttributeValues().containsKey(":name"));
+  }
+
+  @Test
+  void renamingMissingDeviceIsNone() {
+    DynamoDbClient db = mock(DynamoDbClient.class);
+    when(db.updateItem(any(UpdateItemRequest.class)))
+        .thenThrow(ConditionalCheckFailedException.builder().message("no").build());
+    assertTrue(directory(db).rename(ID, "Backpack").isEmpty());
+    assertTrue(directory(db).rename(ID, null).isEmpty());
   }
 
   @Test

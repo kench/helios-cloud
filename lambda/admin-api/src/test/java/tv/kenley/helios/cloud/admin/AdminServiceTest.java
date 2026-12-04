@@ -2,6 +2,7 @@ package tv.kenley.helios.cloud.admin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -92,6 +93,17 @@ final class AdminServiceTest {
     assertEquals(DeviceStatus.ACTIVE, device.getStatus());
     assertEquals(List.of(ETH), device.getMacs());
     assertEquals(DeviceItemsTest.NOW, device.getCreatedAt());
+    assertNull(device.getName());
+    assertFalse(item.getValue().containsKey("name"));
+  }
+
+  @Test
+  void registersTheName() throws Exception {
+    DeviceDescription device = service.register(registration().name("Check-in scanner").build());
+
+    verify(store).create(item.capture(), eq(List.of(ETH)));
+    assertEquals("Check-in scanner", item.getValue().get("name").s());
+    assertEquals("Check-in scanner", device.getName());
   }
 
   @Test
@@ -263,6 +275,7 @@ final class AdminServiceTest {
             .deviceId(ID)
             .macs(List.of(eth, eth, wifi))
             .role(DeviceRole.TRANSCODER)
+            .name("Orange Pi backpack")
             .build());
 
     List<String> before = current.get("macs").l().stream().map(AttributeValue::s).toList();
@@ -272,6 +285,7 @@ final class AdminServiceTest {
         set.getValue().get("macs").l().stream().map(AttributeValue::s).toList(),
         "distinct and sorted");
     assertEquals("transcoder", set.getValue().get("role").s());
+    assertEquals("Orange Pi backpack", set.getValue().get("name").s());
     assertTrue(set.getValue().containsKey("updatedAt"));
     assertFalse(set.getValue().containsKey("thingName"), "left out, so unchanged");
     // The record had only the scanner's Ethernet MAC: both new ones are added, it's removed.

@@ -440,6 +440,9 @@ export class BootstrapStack extends NestedStack {
     controlDevices.addMethod('GET', control, iam);
     const controlDevice = controlDevices.addResource('{deviceId}');
     controlDevice.addMethod('GET', control, iam);
+    const controlName = controlDevice.addResource('name');
+    controlName.addMethod('PUT', control, iam);
+    controlName.addMethod('DELETE', control, iam);
     controlDevice.addResource('inputs').addMethod('GET', control, iam);
     controlDevice.addResource('profiles').addMethod('GET', control, iam);
     controlDevice.addResource('location').addMethod('GET', control, iam);
@@ -543,6 +546,18 @@ export class BootstrapStack extends NestedStack {
       new PolicyStatement({
         actions: ['dynamodb:GetItem', 'dynamodb:Scan'],
         resources: [this.devices.tableArn],
+      }),
+      // SetDeviceName and DeleteDeviceName: only a device's name and
+      // updatedAt, never its PIN or anything else, and nothing read back.
+      new PolicyStatement({
+        actions: ['dynamodb:UpdateItem'],
+        resources: [this.devices.tableArn],
+        conditions: {
+          'ForAllValues:StringEquals': {
+            'dynamodb:Attributes': ['deviceId', 'name', 'updatedAt'],
+          },
+          StringEqualsIfExists: {'dynamodb:ReturnValues': 'NONE'},
+        },
       }),
       new PolicyStatement({
         actions: [

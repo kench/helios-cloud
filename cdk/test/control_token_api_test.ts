@@ -59,7 +59,7 @@ describe('ControlTokenApi', () => {
       ]).sort(),
     );
     // The same routes as the IAM-signed REST API's /v1/control.
-    expect(CONTROL_ROUTES).toHaveLength(15);
+    expect(CONTROL_ROUTES).toHaveLength(17);
   });
 
   it('calls the control API Lambda with the REST event shape', () => {

@@ -55,6 +55,8 @@ const STREAM = `${DEVICE}/streams/{streamId}`;
 export const CONTROL_ROUTES: ReadonlyArray<ControlRoute> = [
   {method: HttpMethod.GET, path: '/v1/control/devices', scope: 'read'},
   {method: HttpMethod.GET, path: DEVICE, scope: 'read'},
+  {method: HttpMethod.PUT, path: `${DEVICE}/name`, scope: 'write'},
+  {method: HttpMethod.DELETE, path: `${DEVICE}/name`, scope: 'write'},
   {method: HttpMethod.GET, path: `${DEVICE}/inputs`, scope: 'read'},
   {method: HttpMethod.GET, path: `${DEVICE}/profiles`, scope: 'read'},
   {method: HttpMethod.GET, path: `${DEVICE}/location`, scope: 'read'},

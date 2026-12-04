@@ -250,13 +250,24 @@ describe('BootstrapStack', () => {
     ).toBe(`arn:aws:iot:${REGION}:${ACCOUNT}`);
   });
 
-  it('lets the control API read devices and shadows, write only the stream shadow, and run only the Helios commands', () => {
+  it("lets the control API read devices and shadows, change only devices' names, and run only the Helios commands", () => {
     const template = synthesize();
     const thing = `arn:aws:iot:${REGION}:${ACCOUNT}:thing`;
     const command = `arn:aws:iot:${REGION}:${ACCOUNT}:command`;
     expect(resolveArns(statementsOf(template, 'ControlApi'))).toEqual([
       {
         Action: ['dynamodb:GetItem', 'dynamodb:Scan'],
+        Effect: 'Allow',
+        Resource: {'Fn::GetAtt': [tableKeyedBy(template, 'deviceId'), 'Arn']},
+      },
+      {
+        Action: 'dynamodb:UpdateItem',
+        Condition: {
+          'ForAllValues:StringEquals': {
+            'dynamodb:Attributes': ['deviceId', 'name', 'updatedAt'],
+          },
+          StringEqualsIfExists: {'dynamodb:ReturnValues': 'NONE'},
+        },
         Effect: 'Allow',
         Resource: {'Fn::GetAtt': [tableKeyedBy(template, 'deviceId'), 'Arn']},
       },
@@ -358,8 +369,11 @@ describe('BootstrapStack', () => {
         ['POST', 'NONE'],
         ['POST', 'NONE'],
         ['GET', 'AWS_IAM'],
-        // Control: nine reads, an update, start, stop, the destination, and
-        // setting and removing a Wi-Fi network.
+        // Control: nine reads, an update, start, stop, the destination,
+        // setting and removing a Wi-Fi network, and naming a device and
+        // removing its name.
+        ['PUT', 'AWS_IAM'],
+        ['DELETE', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
@@ -402,6 +416,7 @@ describe('BootstrapStack', () => {
         'control',
         'devices',
         '{deviceId}',
+        'name',
         'inputs',
         'profiles',
         'location',

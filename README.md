@@ -192,7 +192,9 @@ with the caller's IAM ARN.
 callers assume `helios-operator` (`grantControl`). Its handler is
 `tv.kenley.helios.cloud.control.ControlApiHandler::handleRequest`, and
 `./gradlew :control-api:lambdaZip` builds `control-api/build/lambda/control-api.zip`. It reads the
-devices table (never writing it, and never reading PINs), reads the `gps`, `helios`, `net` and `stream` shadows,
+devices table (never reading PINs) and writes only a device's `name` and `updatedAt` there
+(`SetDeviceName`, `DeleteDeviceName`: a label for people, not a change to the device; its IAM grant
+allows `UpdateItem` on those attributes only, with nothing read back), reads the `gps`, `helios`, `net` and `stream` shadows,
 and changes streams with commands (contract `device.smithy`: `helios-stream-start-v1`, `-stop-v1`,
 `-update-v1`; `StreamCommands.java`), the only way it changes a stream: the device
 applies a change whole or refuses it whole (`StreamChangeRefused`, 409) within 10 s, or the call

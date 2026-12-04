@@ -75,6 +75,7 @@ final class AdminService {
                 pem,
                 fingerprint,
                 Optional.ofNullable(input.getAws()),
+                Optional.ofNullable(input.getName()),
                 now));
     try {
       store.create(item, macs);
@@ -112,6 +113,9 @@ final class AdminService {
     }
     if (input.getRole() != null) {
       set.put("role", DeviceItems.str(input.getRole().getValue()));
+    }
+    if (input.getName() != null) {
+      set.put("name", DeviceItems.str(input.getName()));
     }
     if (input.getToken() != null) {
       set.put("token", DeviceItems.token(input.getToken()));
