@@ -3,7 +3,9 @@
  * admin and control API Lambdas behind one API Gateway REST API, and the
  * DynamoDB tables for device records, the MAC index and challenges. The
  * control API (HLD section 7.3) lives here, under /v1/control, so the three
- * share one endpoint, stage and (later) domain and WAF.
+ * share one endpoint, stage and (later) domain and WAF. A topic rule on AWS
+ * IoT's lifecycle events keeps each device's `presence` in its record, which
+ * the control API returns as whether it's connected.
  *
  * Temporary simplifications (Bootstrap API, section 7): the API uses its
  * default execute-api domain (no custom domain or ACM certificate), PINs are
@@ -29,9 +31,9 @@ import {
   TableClass,
   TableV2,
 } from 'aws-cdk-lib/aws-dynamodb';
-import {Grant, PolicyStatement} from 'aws-cdk-lib/aws-iam';
+import {Grant, PolicyStatement, ServicePrincipal} from 'aws-cdk-lib/aws-iam';
 import type {IGrantable} from 'aws-cdk-lib/aws-iam';
-import {CfnCommand} from 'aws-cdk-lib/aws-iot';
+import {CfnCommand, CfnTopicRule} from 'aws-cdk-lib/aws-iot';
 import {Architecture, Function, Runtime} from 'aws-cdk-lib/aws-lambda';
 import type {Code} from 'aws-cdk-lib/aws-lambda';
 import {LogGroup, RetentionDays} from 'aws-cdk-lib/aws-logs';
@@ -68,6 +70,20 @@ export const EGRESS_RESPONSE_TEMPLATE =
 /** The control API Lambda's handler (lambda/control-api). */
 export const CONTROL_API_HANDLER =
   'tv.kenley.helios.cloud.control.ControlApiHandler::handleRequest';
+
+/**
+ * The presence Lambda's handler: in the control API's package (the same
+ * deployment package), it records AWS IoT's lifecycle events.
+ */
+export const PRESENCE_HANDLER =
+  'tv.kenley.helios.cloud.control.PresenceHandler::handleRequest';
+
+/**
+ * Every client's connects and disconnects. A device's MQTT client ID is its
+ * thing name; the handler ignores clients that aren't devices.
+ */
+export const PRESENCE_RULE_SQL =
+  "SELECT clientId, eventType, timestamp, disconnectReason FROM '$aws/events/presence/+/+'";
 
 /**
  * The device shadows the control API reads (`net` for the Wi-Fi networks and
@@ -203,6 +219,12 @@ export class BootstrapStack extends NestedStack {
 
   /** The control API Lambda. */
   readonly controlApi: Function;
+
+  /** The Lambda that records whether each device is connected. */
+  readonly presence: Function;
+
+  /** The topic rule that sends it AWS IoT's lifecycle events. */
+  readonly presenceRule: CfnTopicRule;
 
   /**
    * The control API's log group: its audit log (one `control-audit` line per
@@ -350,6 +372,40 @@ export class BootstrapStack extends NestedStack {
       });
     }
     this.grantControlApi();
+
+    this.presence = new Function(this, 'Presence', {
+      description:
+        'Helios presence: records whether each device is connected to AWS IoT',
+      runtime: Runtime.JAVA_25,
+      architecture: Architecture.ARM_64,
+      handler: PRESENCE_HANDLER,
+      code: props.controlApiCode,
+      memorySize: 512,
+      timeout: Duration.seconds(10),
+      logGroup: new LogGroup(this, 'PresenceLogs', {
+        retention: RetentionDays.ONE_MONTH,
+      }),
+      environment: {
+        DEVICES_TABLE: this.devices.tableName,
+        JAVA_TOOL_OPTIONS: '-XX:+TieredCompilation -XX:TieredStopAtLevel=1',
+      },
+    });
+    this.presenceRule = new CfnTopicRule(this, 'PresenceRule', {
+      topicRulePayload: {
+        description: "Sends AWS IoT's lifecycle events to the presence Lambda",
+        sql: PRESENCE_RULE_SQL,
+        awsIotSqlVersion: '2016-03-23',
+        ruleDisabled: false,
+        actions: [{lambda: {functionArn: this.presence.functionArn}}],
+      },
+    });
+    // Only this rule may invoke it.
+    this.presence.addPermission('PresenceRuleInvoke', {
+      principal: new ServicePrincipal('iot.amazonaws.com'),
+      sourceArn: this.presenceRule.attrArn,
+      sourceAccount: this.account,
+    });
+    this.grantPresence();
 
     this.api = new RestApi(this, 'Api', {
       restApiName: 'helios-bootstrap',
@@ -526,6 +582,31 @@ export class BootstrapStack extends NestedStack {
         this.api.arnForExecuteApi('*', '/v1/control/*', BOOTSTRAP_STAGE),
       ],
     });
+  }
+
+  /**
+   * Only what DevicePresence does: find a device by its thing name, and
+   * write only its `presence`, never anything else of its record.
+   */
+  private grantPresence(): void {
+    for (const statement of [
+      new PolicyStatement({
+        actions: ['dynamodb:Query'],
+        resources: [`${this.devices.tableArn}/index/thingName`],
+      }),
+      new PolicyStatement({
+        actions: ['dynamodb:UpdateItem'],
+        resources: [this.devices.tableArn],
+        conditions: {
+          'ForAllValues:StringEquals': {
+            'dynamodb:Attributes': ['deviceId', 'presence'],
+          },
+          StringEqualsIfExists: {'dynamodb:ReturnValues': 'NONE'},
+        },
+      }),
+    ]) {
+      this.presence.addToRolePolicy(statement);
+    }
   }
 
   /**

@@ -70,6 +70,44 @@ class DeviceDirectoryTest {
   }
 
   @Test
+  void readsWhetherItsConnected() {
+    DynamoDbClient db = mock(DynamoDbClient.class);
+    Map<String, AttributeValue> item = new HashMap<>(item(ID, "scanner"));
+    item.put(
+        "presence",
+        AttributeValue.fromM(
+            Map.of(
+                "connected", AttributeValue.fromBool(true),
+                "changedAt", AttributeValue.fromN(Long.toString(NOW.toEpochMilli())))));
+    when(db.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder().item(item).build());
+    DeviceSummary device = directory(db).get(ID).orElseThrow();
+    assertEquals(true, device.isConnected());
+    assertEquals(NOW, device.getConnectionChangedAt());
+    ArgumentCaptor<GetItemRequest> request = ArgumentCaptor.forClass(GetItemRequest.class);
+    verify(db).getItem(request.capture());
+    assertTrue(request.getValue().projectionExpression().contains("presence"));
+  }
+
+  @Test
+  void connectionIsUnknownUntilTheFirstEvent() {
+    DynamoDbClient db = mock(DynamoDbClient.class);
+    when(db.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder().item(item(ID, "scanner")).build());
+    DeviceSummary device = directory(db).get(ID).orElseThrow();
+    assertNull(device.isConnected());
+    assertNull(device.getConnectionChangedAt());
+    // A presence that isn't a map, or a map without its fields, says nothing either.
+    Map<String, AttributeValue> odd = new HashMap<>(item(ID, "scanner"));
+    odd.put("presence", AttributeValue.fromS("connected"));
+    when(db.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder().item(odd).build());
+    assertNull(directory(db).get(ID).orElseThrow().isConnected());
+    odd.put("presence", AttributeValue.fromM(Map.of()));
+    assertNull(directory(db).get(ID).orElseThrow().isConnected());
+  }
+
+  @Test
   void missingOrUnreadableDeviceIsNone() {
     DynamoDbClient db = mock(DynamoDbClient.class);
     when(db.getItem(any(GetItemRequest.class))).thenReturn(GetItemResponse.builder().build());

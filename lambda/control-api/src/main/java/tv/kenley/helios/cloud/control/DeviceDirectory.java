@@ -2,6 +2,7 @@ package tv.kenley.helios.cloud.control;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +26,8 @@ import tv.kenley.helios.cloud.control.model.DeviceSummary;
  */
 final class DeviceDirectory {
   /** The attributes read: never the PIN. {@code status} and {@code name} are reserved words. */
-  private static final String PROJECTION = "deviceId, thingName, #name, #role, #status, lastSeen";
+  private static final String PROJECTION =
+      "deviceId, thingName, #name, #role, #status, lastSeen, presence";
 
   private static final Map<String, String> NAMES =
       Map.of("#name", "name", "#role", "role", "#status", "status");
@@ -137,6 +139,20 @@ final class DeviceDirectory {
         .map(seen -> seen.m().get("heliosVersion"))
         .map(AttributeValue::s)
         .ifPresent(summary::heliosVersion);
+    // Written by DevicePresence from AWS IoT's lifecycle events; absent until the first one.
+    Optional.ofNullable(item.get("presence"))
+        .filter(AttributeValue::hasM)
+        .map(AttributeValue::m)
+        .ifPresent(presence -> {
+          Optional.ofNullable(presence.get("connected"))
+              .map(AttributeValue::bool)
+              .ifPresent(summary::connected);
+          Optional.ofNullable(presence.get("changedAt"))
+              .map(AttributeValue::n)
+              .map(Long::parseLong)
+              .map(Instant::ofEpochMilli)
+              .ifPresent(summary::connectionChangedAt);
+        });
     return Optional.of(summary.build());
   }
 
