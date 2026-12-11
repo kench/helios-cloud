@@ -43,6 +43,11 @@ The `HeliosCloud` stack holds one nested stack for each group of resources:
   SigV4 signature, and `helios-provisioning` may call `RegisterDevice` and `GetDevice` only. The
   control routes (`/v1/control/…`) need a SigV4 signature too, and `helios-operator` may call
   them all.
+  A topic rule on AWS IoT's lifecycle events (`$aws/events/presence/+/+`) invokes the presence
+  Lambda (the control API's package, `PresenceHandler`), which keeps each device's `presence`
+  (connected or not, and when that changed) in its `devices` record; the control API returns it
+  as `connected` and `connectionChangedAt`. It may only query the `thingName` index and write
+  `presence`. A device's state is unknown until it next connects or disconnects.
   The same control routes are also served for browsers (the console) by an HTTP API,
   `helios-control-tokens` (output `ControlTokenApiUrl`; dual-stack, throttled like the REST API):
   its JWT authorizer takes access tokens from kench/identity-provider (Cognito; issuer in
@@ -102,7 +107,8 @@ lambda/               the Lambdas (Java 25, Gradle)
   common/               shared by the Lambdas: restJson1 over API Gateway, IDs, log lines, keys
   device-api/           the device API Lambda: Bootstrap and AnswerChallenge
   admin-api/            the admin API Lambda: RegisterDevice, GetDevice, SetDeviceStatus, DeleteDevice
-  control-api/          the control API Lambda: devices, inputs, profiles and streams for operators
+  control-api/          the control API Lambda: devices, inputs, profiles and streams for operators,
+                        and the presence Lambda that records whether devices are connected
 cdk/                  CDK app (TypeScript), generated with `cdk init app --language typescript`
   bin/helios_cloud.ts   entry point: the HeliosCloud stack in us-west-2
   lib/                  the stack and its nested stacks

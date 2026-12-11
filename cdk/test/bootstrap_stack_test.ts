@@ -5,6 +5,8 @@ import {
   BOOTSTRAP_STAGE,
   CONTROL_API_HANDLER,
   DEVICE_API_HANDLER,
+  PRESENCE_HANDLER,
+  PRESENCE_RULE_SQL,
   THROTTLE_BURST,
   THROTTLE_RATE_PER_SECOND,
   EGRESS_RESPONSE_TEMPLATE,
@@ -220,7 +222,8 @@ describe('BootstrapStack', () => {
         },
       },
     });
-    template.resourceCountIs('AWS::Logs::LogGroup', 3);
+    // The device API's audit log, the admin and control APIs' and presence's.
+    template.resourceCountIs('AWS::Logs::LogGroup', 4);
   });
 
   it('runs the control API on java25 with its own 30-day log', () => {
@@ -302,6 +305,79 @@ describe('BootstrapStack', () => {
           `${command}/helios-stream-update-v1`,
           `${thing}/*`,
         ],
+      },
+    ]);
+  });
+
+  it('runs the presence Lambda from the control API package, with its own 30-day log', () => {
+    const template = synthesize();
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      Runtime: 'java25',
+      Architectures: ['arm64'],
+      Handler: PRESENCE_HANDLER,
+      Timeout: 10,
+      Environment: {
+        Variables: {DEVICES_TABLE: {Ref: tableKeyedBy(template, 'deviceId')}},
+      },
+    });
+    const logs = template.findResources('AWS::Logs::LogGroup', {
+      Properties: {RetentionInDays: 30},
+    });
+    expect(Object.keys(logs).some(id => id.startsWith('PresenceLogs'))).toBe(
+      true,
+    );
+  });
+
+  it("sends every client's lifecycle events to the presence Lambda, and only that rule may invoke it", () => {
+    const template = synthesize();
+    const presence = Object.keys(
+      template.findResources('AWS::Lambda::Function', {
+        Properties: {Handler: PRESENCE_HANDLER},
+      }),
+    );
+    expect(presence).toHaveLength(1);
+    template.resourceCountIs('AWS::IoT::TopicRule', 1);
+    template.hasResourceProperties('AWS::IoT::TopicRule', {
+      TopicRulePayload: {
+        Sql: PRESENCE_RULE_SQL,
+        AwsIotSqlVersion: '2016-03-23',
+        RuleDisabled: false,
+        Actions: [
+          {Lambda: {FunctionArn: {'Fn::GetAtt': [presence[0], 'Arn']}}},
+        ],
+      },
+    });
+    expect(PRESENCE_RULE_SQL).toContain("'$aws/events/presence/+/+'");
+    const rule = Object.keys(template.findResources('AWS::IoT::TopicRule'))[0];
+    template.hasResourceProperties('AWS::Lambda::Permission', {
+      Action: 'lambda:InvokeFunction',
+      FunctionName: {'Fn::GetAtt': [presence[0], 'Arn']},
+      Principal: 'iot.amazonaws.com',
+      SourceArn: {'Fn::GetAtt': [rule, 'Arn']},
+      SourceAccount: ACCOUNT,
+    });
+  });
+
+  it('lets the presence Lambda find devices by thing name and write only their presence', () => {
+    const template = synthesize();
+    const devices = tableKeyedBy(template, 'deviceId');
+    expect(resolveArns(statementsOf(template, 'Presence'))).toEqual([
+      {
+        Action: 'dynamodb:Query',
+        Effect: 'Allow',
+        // resolveArns flattens the index ARN's join into one string.
+        Resource: `${JSON.stringify({'Fn::GetAtt': [devices, 'Arn']})}/index/thingName`,
+      },
+      {
+        Action: 'dynamodb:UpdateItem',
+        Condition: {
+          'ForAllValues:StringEquals': {
+            'dynamodb:Attributes': ['deviceId', 'presence'],
+          },
+          StringEqualsIfExists: {'dynamodb:ReturnValues': 'NONE'},
+        },
+        Effect: 'Allow',
+        Resource: {'Fn::GetAtt': [devices, 'Arn']},
       },
     ]);
   });
@@ -482,7 +558,7 @@ describe('BootstrapStack', () => {
   it("doesn't change the account-wide API Gateway settings", () => {
     const template = synthesize();
     template.resourceCountIs('AWS::ApiGateway::Account', 0);
-    // Only the three functions' roles.
-    template.resourceCountIs('AWS::IAM::Role', 3);
+    // Only the four functions' roles.
+    template.resourceCountIs('AWS::IAM::Role', 4);
   });
 });
