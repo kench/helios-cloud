@@ -31,16 +31,19 @@ public final class PresenceHandler implements RequestHandler<Map<String, Object>
 
   /** The handler Lambda creates once per execution environment, configured from the environment. */
   public PresenceHandler() {
-    this(
-        new DevicePresence(
-            DynamoDbClient.builder().httpClient(UrlConnectionHttpClient.create()).build(),
-            ControlApiHandler.required(System.getenv(), "DEVICES_TABLE")),
-        System.out::println);
+    this(fromEnvironment(System.getenv()), System.out::println);
   }
 
   PresenceHandler(DevicePresence presence, Consumer<String> log) {
     this.presence = presence;
     this.log = log;
+  }
+
+  /** Reads the environment before making a client, so a missing setting is what fails first. */
+  private static DevicePresence fromEnvironment(Map<String, String> env) {
+    String table = ControlApiHandler.required(env, "DEVICES_TABLE");
+    return new DevicePresence(
+        DynamoDbClient.builder().httpClient(UrlConnectionHttpClient.create()).build(), table);
   }
 
   @Override
