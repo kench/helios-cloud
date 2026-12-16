@@ -13,6 +13,7 @@ import tv.kenley.helios.cloud.common.Json;
 import tv.kenley.helios.cloud.common.RestJson;
 import tv.kenley.helios.cloud.control.model.DeleteDeviceNameInput;
 import tv.kenley.helios.cloud.control.model.DeleteWifiNetworkInput;
+import tv.kenley.helios.cloud.control.model.DevicePowerInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceLocationInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceUplinksInput;
@@ -35,7 +36,8 @@ import tv.kenley.helios.cloud.control.model.UpdateStreamInput;
  * access token with the route's scope (the HTTP API for browsers). Every call writes one audit line
  * with the caller (an IAM ARN, or {@code <idp_iss>#<idp_sub>} for a token), and a destination
  * change also records the new destination (its SRT passphrase as {@code ***}), a Wi-Fi change the
- * SSID (never the passphrase), and a rename the new name.
+ * SSID (never the passphrase), a rename the new name, and a reboot or power-off whether it was
+ * forced.
  */
 final class ControlApi {
   private static final String DEVICES = "^/v1/control/devices";
@@ -49,6 +51,8 @@ final class ControlApi {
   private static final Pattern PROFILES = Pattern.compile(DEVICE + "/profiles$");
   private static final Pattern LOCATION = Pattern.compile(DEVICE + "/location$");
   private static final Pattern UPLINKS = Pattern.compile(DEVICE + "/uplinks$");
+  private static final Pattern REBOOT = Pattern.compile(DEVICE + "/reboot$");
+  private static final Pattern POWER_OFF = Pattern.compile(DEVICE + "/power-off$");
   private static final Pattern WIFI = Pattern.compile(DEVICE + "/wifi/networks$");
   private static final Pattern STREAMS = Pattern.compile(DEVICE + "/streams$");
   private static final Pattern ONE_STREAM = Pattern.compile(STREAM + "$");
@@ -58,6 +62,7 @@ final class ControlApi {
 
   private final ControlService service;
   private final WifiControl wifi;
+  private final PowerControl power;
   private final Consumer<String> auditLog;
   private final Consumer<String> errorLog;
   private final Clock clock;
@@ -65,11 +70,13 @@ final class ControlApi {
   ControlApi(
       ControlService service,
       WifiControl wifi,
+      PowerControl power,
       Consumer<String> auditLog,
       Consumer<String> errorLog,
       Clock clock) {
     this.service = service;
     this.wifi = wifi;
+    this.power = power;
     this.auditLog = auditLog;
     this.errorLog = errorLog;
     this.clock = clock;
@@ -86,6 +93,7 @@ final class ControlApi {
     String destination = null;
     String ssid = null;
     String name = null;
+    Boolean force = null;
     RestJson.Response response;
     try {
       byte[] body = request.body();
@@ -154,6 +162,18 @@ final class ControlApi {
                   200,
                   service.getDeviceUplinks(
                       input.getDeviceId(), Boolean.TRUE.equals(input.isIncludePublicAddresses())));
+            }
+            case "RebootDevice" -> {
+              DevicePowerInput input =
+                  RestJson.decode(body, DevicePowerInput.builder(), b -> b.deviceId(device));
+              force = Boolean.TRUE.equals(input.isForce());
+              yield RestJson.ok(202, power.reboot(input));
+            }
+            case "PowerOffDevice" -> {
+              DevicePowerInput input =
+                  RestJson.decode(body, DevicePowerInput.builder(), b -> b.deviceId(device));
+              force = Boolean.TRUE.equals(input.isForce());
+              yield RestJson.ok(202, power.powerOff(input));
             }
             case "ListWifiNetworks" -> {
               ListWifiNetworksInput input =
@@ -226,7 +246,7 @@ final class ControlApi {
       result = "InternalError";
       response = RestJson.internalError();
     }
-    auditLog.accept(audit(request, route, destination, ssid, name, result));
+    auditLog.accept(audit(request, route, destination, ssid, name, force, result));
     return response;
   }
 
@@ -273,6 +293,8 @@ final class ControlApi {
             new Rule("GET", PROFILES, "ListProfiles"),
             new Rule("GET", LOCATION, "GetDeviceLocation"),
             new Rule("GET", UPLINKS, "GetDeviceUplinks"),
+            new Rule("POST", REBOOT, "RebootDevice"),
+            new Rule("POST", POWER_OFF, "PowerOffDevice"),
             new Rule("GET", WIFI, "ListWifiNetworks"),
             new Rule("PUT", WIFI, "SetWifiNetwork"),
             new Rule("DELETE", WIFI, "DeleteWifiNetwork"),
@@ -299,6 +321,7 @@ final class ControlApi {
       String destination,
       String ssid,
       String name,
+      Boolean force,
       String result) {
     List<String> fields = new ArrayList<>();
     fields.add(Json.field("type", "control-audit"));
@@ -321,6 +344,9 @@ final class ControlApi {
     }
     if (name != null) {
       fields.add(Json.field("name", name));
+    }
+    if (force != null) {
+      fields.add("\"force\":" + force);
     }
     fields.add(Json.field("result", result));
     return "{" + String.join(",", fields) + "}";

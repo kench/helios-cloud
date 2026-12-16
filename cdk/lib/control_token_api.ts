@@ -61,6 +61,8 @@ export const CONTROL_ROUTES: ReadonlyArray<ControlRoute> = [
   {method: HttpMethod.GET, path: `${DEVICE}/profiles`, scope: 'read'},
   {method: HttpMethod.GET, path: `${DEVICE}/location`, scope: 'read'},
   {method: HttpMethod.GET, path: `${DEVICE}/uplinks`, scope: 'read'},
+  {method: HttpMethod.POST, path: `${DEVICE}/reboot`, scope: 'write'},
+  {method: HttpMethod.POST, path: `${DEVICE}/power-off`, scope: 'write'},
   {method: HttpMethod.GET, path: `${DEVICE}/wifi/networks`, scope: 'read'},
   {method: HttpMethod.PUT, path: `${DEVICE}/wifi/networks`, scope: 'write'},
   {method: HttpMethod.DELETE, path: `${DEVICE}/wifi/networks`, scope: 'write'},

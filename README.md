@@ -240,7 +240,14 @@ AWS keeps executions: HPKE (RFC 9180; DHKEM(P-256, HKDF-SHA256), HKDF-SHA256, AE
 `wifi.passphrase <ssid>` (`Sealing.java`, JDK primitives only, checked against RFC 9180's
 vectors). The plaintext is never stored or logged; the audit line has the SSID. The device policy
 allows the `$aws/commands/things/<thing>/executions/…` topics, and the Lambda may start and read
-executions of only those two commands.
+executions of only the Helios commands the stack defines.
+
+Reboot and power-off: `RebootDevice` (`POST …/reboot`) and `PowerOffDevice` (`POST …/power-off`)
+run `helios-power-reboot-v1` and `helios-power-poweroff-v1` the same way, with `{"force": bool}`.
+The device answers at once and goes down about 5 s later: 202 `{action, at}`. Without `force` it
+refuses while a stream is live (409 `DevicePowerRefused`, `streams_live` with `liveStreams`); a
+Helios without the power module gives `unsupported`. They're never retried, since a device that
+didn't answer in time may still be going down. The audit line records whether it was forced.
 
 ## Standards
 
