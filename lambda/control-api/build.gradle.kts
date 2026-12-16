@@ -38,6 +38,10 @@ tasks.test {
     // An input, so the tests run again when only the vectors change.
     inputs.file(reportVectors).withPathSensitivity(PathSensitivity.NONE)
     systemProperty("helios.contract.reportVectors", reportVectors.absolutePath)
+    // The power commands' arguments: the cloud must send valid ones only.
+    val powerVectors = file("../../contract/test-vectors/power-commands-v1.json")
+    inputs.file(powerVectors).withPathSensitivity(PathSensitivity.NONE)
+    systemProperty("helios.contract.powerVectors", powerVectors.absolutePath)
 }
 
 val lambdaZip = tasks.register<Zip>("lambdaZip") {

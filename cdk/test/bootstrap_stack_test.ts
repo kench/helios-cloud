@@ -303,6 +303,8 @@ describe('BootstrapStack', () => {
           `${command}/helios-stream-start-v1`,
           `${command}/helios-stream-stop-v1`,
           `${command}/helios-stream-update-v1`,
+          `${command}/helios-power-reboot-v1`,
+          `${command}/helios-power-poweroff-v1`,
           `${thing}/*`,
         ],
       },
@@ -388,6 +390,8 @@ describe('BootstrapStack', () => {
     expect(commands.map(c => c['Properties']['CommandId']).sort()).toEqual([
       'helios-net-wifi-remove-v1',
       'helios-net-wifi-set-v1',
+      'helios-power-poweroff-v1',
+      'helios-power-reboot-v1',
       'helios-stream-start-v1',
       'helios-stream-stop-v1',
       'helios-stream-update-v1',
@@ -398,6 +402,8 @@ describe('BootstrapStack', () => {
       'helios-stream-start-v1': ['stream', 'start'],
       'helios-stream-stop-v1': ['stream', 'stop'],
       'helios-stream-update-v1': ['stream', 'update'],
+      'helios-power-reboot-v1': ['power', 'reboot'],
+      'helios-power-poweroff-v1': ['power', 'poweroff'],
     };
     for (const command of commands) {
       const properties = command['Properties'];
@@ -446,8 +452,8 @@ describe('BootstrapStack', () => {
         ['POST', 'NONE'],
         ['GET', 'AWS_IAM'],
         // Control: nine reads, an update, start, stop, the destination,
-        // setting and removing a Wi-Fi network, and naming a device and
-        // removing its name.
+        // setting and removing a Wi-Fi network, naming a device and
+        // removing its name, and rebooting and powering it off.
         ['PUT', 'AWS_IAM'],
         ['DELETE', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
@@ -462,6 +468,8 @@ describe('BootstrapStack', () => {
         ['GET', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
         ['PATCH', 'AWS_IAM'],
+        ['POST', 'AWS_IAM'],
+        ['POST', 'AWS_IAM'],
         ['POST', 'AWS_IAM'],
         ['POST', 'AWS_IAM'],
         ['PUT', 'AWS_IAM'],
@@ -497,6 +505,8 @@ describe('BootstrapStack', () => {
         'profiles',
         'location',
         'uplinks',
+        'reboot',
+        'power-off',
         'wifi',
         'networks',
         'streams',

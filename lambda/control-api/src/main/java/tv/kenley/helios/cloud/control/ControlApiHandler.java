@@ -74,6 +74,7 @@ public final class ControlApiHandler
     return new ControlApi(
         new ControlService(devices, shadows, new StreamCommands(runner, settings)),
         new WifiControl(devices, shadows, runner, settings),
+        new PowerControl(devices, runner),
         System.out::println,
         System.err::println,
         Clock.systemUTC());

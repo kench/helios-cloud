@@ -59,6 +59,7 @@ class ControlApiTest {
     return new ControlApi(
         service,
         new WifiControl(devices, shadows, commands, Clock.systemUTC(), duration -> {}),
+        new PowerControl(devices, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
         audit::add,
         errors::add,
         Clock.fixed(Instant.parse("2026-11-21T23:00:00Z"), ZoneOffset.UTC));
@@ -107,6 +108,11 @@ class ControlApiTest {
         "GetDeviceLocation", ControlApi.route("GET", BASE + "/location").orElseThrow().operation());
     assertEquals(
         "GetDeviceUplinks", ControlApi.route("GET", BASE + "/uplinks").orElseThrow().operation());
+    assertEquals(
+        "RebootDevice", ControlApi.route("POST", BASE + "/reboot").orElseThrow().operation());
+    assertEquals(
+        "PowerOffDevice", ControlApi.route("POST", BASE + "/power-off").orElseThrow().operation());
+    assertTrue(ControlApi.route("GET", BASE + "/reboot").isEmpty(), "reboot is POST only");
     for (String[] name :
         new String[][] {{"PUT", "SetDeviceName"}, {"DELETE", "DeleteDeviceName"}}) {
       ControlApi.Route route = ControlApi.route(name[0], BASE + "/name").orElseThrow();
@@ -358,5 +364,44 @@ class ControlApiTest {
     RestJson.Response weak =
         call("PUT", BASE + "/wifi/networks", "{\"ssid\": \"Home\", \"passphrase\": \"short\"}");
     assertEquals(400, weak.status(), "the model's rules: " + weak.body());
+  }
+
+  @Test
+  void rebootsAndPowersOffAndAuditsForce() {
+    commands.answer(
+        new Commands.Execution(
+            "SUCCEEDED",
+            null,
+            null,
+            "{\"accepted\":true,\"at\":\"2026-12-16T16:00:05.000Z\",\"action\":\"reboot\"}"));
+    RestJson.Response reboot = call("POST", BASE + "/reboot", "");
+    assertEquals(202, reboot.status(), reboot.body());
+    assertTrue(reboot.body().contains("\"action\":\"reboot\""), reboot.body());
+    assertTrue(audit.getLast().contains("\"operation\":\"RebootDevice\""), audit.getLast());
+    assertTrue(audit.getLast().contains("\"force\":false"), audit.getLast());
+    assertEquals(PowerControl.REBOOT_COMMAND, commands.started.getLast().command());
+
+    commands.answer(
+        new Commands.Execution(
+            "SUCCEEDED", null, null, "{\"accepted\":false,\"live_streams\":[\"pocket\"]}"));
+    RestJson.Response refused = call("POST", BASE + "/power-off", "{\"force\": false}");
+    assertEquals(409, refused.status(), refused.body());
+    assertTrue(refused.body().contains("streams_live"), refused.body());
+    assertTrue(refused.body().contains("\"pocket\""), refused.body());
+    assertTrue(audit.getLast().contains("\"result\":\"DevicePowerRefused\""), audit.getLast());
+
+    commands.answer(
+        new Commands.Execution(
+            "SUCCEEDED",
+            null,
+            null,
+            "{\"accepted\":true,\"at\":\"2026-12-16T16:00:05Z\",\"action\":\"poweroff\"}"));
+    RestJson.Response off = call("POST", BASE + "/power-off", "{\"force\": true}");
+    assertEquals(202, off.status(), off.body());
+    assertTrue(off.body().contains("\"action\":\"poweroff\""), off.body());
+    assertTrue(audit.getLast().contains("\"force\":true"), audit.getLast());
+    assertEquals(PowerControl.POWEROFF_COMMAND, commands.started.getLast().command());
+
+    assertEquals(400, call("POST", BASE + "/reboot", "{\"force\": \"yes\"}").status());
   }
 }
