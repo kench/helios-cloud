@@ -150,8 +150,23 @@ record StreamShadow(Document document) {
     return ShadowJson.at(document, "state", "reported", "streams", id);
   }
 
-  /** The reported block, if the device reports everything it must (a destination among them). */
+  /**
+   * Stream {@code id} as the device just answered {@code stream.status}, which leaves out the
+   * recording: that comes from this shadow. Empty if the answer lacks something it must have.
+   */
+  Optional<StreamReported> reportedNow(String id, Document status) {
+    return reportedOf(status, reportedStream(id).flatMap(r -> ShadowJson.at(r, "recording")));
+  }
+
   private Optional<StreamReported> reportedOf(Document r) {
+    return reportedOf(r, Optional.empty());
+  }
+
+  /**
+   * The reported block, if the device reports everything it must (a destination among them), with
+   * {@code recordingFallback} when it has no recording of its own.
+   */
+  private Optional<StreamReported> reportedOf(Document r, Optional<Document> recordingFallback) {
     Optional<StreamState> state =
         ShadowJson.string(r, "state")
             .filter(s -> StreamState.values().stream().anyMatch(k -> k.getValue().equals(s)))
@@ -191,6 +206,7 @@ record StreamShadow(Document document) {
             ShadowJson.integer(document, "state", "reported", "outputs", output, "active_links"))
         .ifPresent(reported::activeLinks);
     ShadowJson.at(r, "recording")
+        .or(() -> recordingFallback)
         .filter(ShadowJson::isMap)
         .flatMap(StreamShadow::recordingOf)
         .ifPresent(reported::recording);

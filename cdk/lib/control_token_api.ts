@@ -72,6 +72,7 @@ export const CONTROL_ROUTES: ReadonlyArray<ControlRoute> = [
   {method: HttpMethod.POST, path: `${STREAM}/start`, scope: 'write'},
   {method: HttpMethod.POST, path: `${STREAM}/stop`, scope: 'write'},
   {method: HttpMethod.PUT, path: `${STREAM}/destination`, scope: 'write'},
+  {method: HttpMethod.GET, path: `${STREAM}/status`, scope: 'read'},
 ];
 
 /** Settings for {@link ControlTokenApi}. */

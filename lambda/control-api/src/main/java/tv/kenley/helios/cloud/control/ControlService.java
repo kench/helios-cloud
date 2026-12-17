@@ -13,6 +13,7 @@ import tv.kenley.helios.cloud.control.model.GetDeviceLocationOutput;
 import tv.kenley.helios.cloud.control.model.GetDeviceOutput;
 import tv.kenley.helios.cloud.control.model.GetDeviceUplinksOutput;
 import tv.kenley.helios.cloud.control.model.GetStreamOutput;
+import tv.kenley.helios.cloud.control.model.GetStreamStatusOutput;
 import tv.kenley.helios.cloud.control.model.ListDevicesOutput;
 import tv.kenley.helios.cloud.control.model.ListInputsOutput;
 import tv.kenley.helios.cloud.control.model.ListProfilesOutput;
@@ -27,6 +28,7 @@ import tv.kenley.helios.cloud.control.model.StopStreamOutput;
 import tv.kenley.helios.cloud.control.model.StreamChangeRefused;
 import tv.kenley.helios.cloud.control.model.StreamDescription;
 import tv.kenley.helios.cloud.control.model.StreamNotFound;
+import tv.kenley.helios.cloud.control.model.StreamReported;
 import tv.kenley.helios.cloud.control.model.UpdateStreamInput;
 import tv.kenley.helios.cloud.control.model.UpdateStreamOutput;
 
@@ -162,6 +164,24 @@ final class ControlService {
     StreamShadow shadow = existing(deviceId, streamId);
     DeviceSummary device = device(deviceId);
     return GetStreamOutput.builder().stream(streams.describe(device, shadow, streamId)).build();
+  }
+
+  /**
+   * The stream as the device has it now, with its encoder's recent log lines: a command, so it
+   * needs the device online. The recording, which {@code stream.status} leaves out, is the
+   * shadow's.
+   */
+  GetStreamStatusOutput getStreamStatus(String deviceId, String streamId) {
+    StreamShadow shadow = existing(deviceId, streamId);
+    Document status = streams.status(device(deviceId), streamId);
+    StreamReported reported =
+        shadow
+            .reportedNow(streamId, status)
+            .orElseThrow(
+                () -> new IllegalStateException("the device's status lacks a required member"));
+    return GetStreamStatusOutput.builder().stream(reported)
+        .log(ShadowJson.strings(status, "log"))
+        .build();
   }
 
   StartStreamOutput start(String deviceId, String streamId) {

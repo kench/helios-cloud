@@ -107,6 +107,7 @@ export const IOT_COMMANDS: ReadonlyArray<[string, string]> = [
   ['stream', 'start'],
   ['stream', 'stop'],
   ['stream', 'update'],
+  ['stream', 'status'],
   ['power', 'reboot'],
   ['power', 'poweroff'],
 ];
@@ -521,6 +522,7 @@ export class BootstrapStack extends NestedStack {
     stream.addResource('start').addMethod('POST', control, iam);
     stream.addResource('stop').addMethod('POST', control, iam);
     stream.addResource('destination').addMethod('PUT', control, iam);
+    stream.addResource('status').addMethod('GET', control, iam);
 
     this.bootstrapUrl = `${this.api.url}v1`;
 
