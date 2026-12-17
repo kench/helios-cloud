@@ -7,6 +7,7 @@ import java.util.Optional;
 import software.amazon.smithy.java.core.serde.document.Document;
 import tv.kenley.helios.cloud.control.model.DeviceStateUnavailable;
 import tv.kenley.helios.cloud.control.model.DeviceSummary;
+import tv.kenley.helios.cloud.control.model.DeviceUnreachable;
 import tv.kenley.helios.cloud.control.model.RefusedSetting;
 import tv.kenley.helios.cloud.control.model.StreamChangeRefused;
 import tv.kenley.helios.cloud.control.model.StreamDescription;
@@ -24,6 +25,7 @@ final class StreamCommands {
   static final String START = "helios-stream-start-v1";
   static final String STOP = "helios-stream-stop-v1";
   static final String UPDATE = "helios-stream-update-v1";
+  static final String STATUS = "helios-stream-status-v1";
 
   private final CommandRunner runner;
   private final SettingsStore settings;
@@ -81,6 +83,33 @@ final class StreamCommands {
     record.putAll(changes);
     settings.put(device.getDeviceId(), SettingsStore.stream(streamId), record);
     return new Applied(shadow.commanded(streamId, record, Optional.of(status)), shadow.version());
+  }
+
+  /**
+   * Asks the device for stream {@code streamId} as it is now ({@code stream.status}, which every
+   * Helios since 0.2.0 has). Reads only: nothing is recorded.
+   *
+   * @throws StreamNotFound if the device has no such stream
+   * @throws tv.kenley.helios.cloud.control.model.DeviceUnreachable if it didn't answer in time, or
+   *     its stream daemon didn't
+   */
+  Document status(DeviceSummary device, String streamId) {
+    Commands.Execution execution =
+        runner.run(device.getThingName(), STATUS, Map.of("stream_id", streamId));
+    if ("SUCCEEDED".equals(execution.status())) {
+      return CommandRunner.result(execution);
+    }
+    String code = execution.reasonCode() == null ? "INTERNAL" : execution.reasonCode();
+    String description = execution.reasonDescription() == null ? "" : execution.reasonDescription();
+    if ("INVALID_MESSAGE".equals(code) && description.startsWith("no stream")) {
+      throw StreamNotFound.builder().message("The device has no stream " + streamId + ".").build();
+    }
+    if ("MODULE_UNAVAILABLE".equals(code)) {
+      throw DeviceUnreachable.builder()
+          .message("The device's stream daemon didn't answer: " + description)
+          .build();
+    }
+    throw new IllegalStateException("the device failed the command: " + code + " " + description);
   }
 
   /** A processed command's result, or the error for one the device couldn't process. */

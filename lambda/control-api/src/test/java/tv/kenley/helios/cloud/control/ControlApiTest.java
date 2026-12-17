@@ -121,7 +121,11 @@ class ControlApiTest {
     }
     assertTrue(ControlApi.route("GET", BASE + "/name").isEmpty(), "GetDevice has it");
     assertTrue(ControlApi.route("DELETE", BASE).isEmpty());
-    assertTrue(ControlApi.route("GET", BASE + "/streams/pocket/status").isEmpty(), "not yet");
+    ControlApi.Route status =
+        ControlApi.route("GET", BASE + "/streams/pocket/status").orElseThrow();
+    assertEquals("GetStreamStatus", status.operation());
+    assertEquals("pocket", status.streamId());
+    assertTrue(ControlApi.route("POST", BASE + "/streams/pocket/status").isEmpty());
     assertEquals(404, call("GET", "/v1/admin/devices", "").status());
     assertTrue(audit.isEmpty(), "unknown routes aren't operations");
   }
@@ -136,6 +140,18 @@ class ControlApiTest {
     assertEquals(200, call("GET", BASE + "/profiles", "").status());
     assertEquals(200, call("GET", BASE + "/streams/pocket", "").status());
     assertEquals(200, call("GET", "/v1/control/devices", "", Map.of("maxResults", "2")).status());
+  }
+
+  @Test
+  void answersStreamStatusFromTheDevice() {
+    commands.answer(StreamCommandsTest.succeeded(StreamCommandsTest.STATUS_NOW));
+    RestJson.Response status = call("GET", BASE + "/streams/pocket/status", "");
+    assertEquals(200, status.status(), status.body());
+    assertTrue(status.body().contains("\"log\":[\"SRT connected\""), status.body());
+    assertTrue(status.body().contains("\"bitrateKbps\":2800"), status.body());
+    assertTrue(audit.getLast().contains("\"operation\":\"GetStreamStatus\""), audit.getLast());
+    assertTrue(audit.getLast().contains("\"result\":\"ok\""), audit.getLast());
+    assertEquals(404, call("GET", BASE + "/streams/nope/status", "").status());
   }
 
   @Test

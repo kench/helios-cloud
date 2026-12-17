@@ -214,7 +214,12 @@ set (the contract deprecates `pending`). Changes answer 202 (Notion: *Helios - S
 Tenets and Practices*).
 Destinations are SRT or SRTLA URLs only, checked by `Destinations.java` and stored in a normal
 form. Each call writes an audit line with the caller's IAM ARN, and a destination change also
-records the new destination. `GetStreamStatus` (a command with a response) isn't routed yet.
+records the new destination. `GetStreamStatus` (`GET …/streams/{streamId}/status`) asks the
+device for the stream as it is now with its encoder's recent log lines: the command
+`helios-stream-status-v1` (Helios's `stream.status`, in every Helios since 0.2.0), run as the Wi-Fi
+commands below are. It records nothing; the recording, which `stream.status` leaves out, comes from
+the shadow. A device that doesn't answer, or whose stream daemon doesn't, gives
+`DeviceUnreachable`.
 
 Location (LLD 10): `GetDeviceLocation` (`GET …/devices/{deviceId}/location`) reads the `gps`
 shadow into the contract's fix, last fix, receivers and satellites (`GpsShadow.java`); 409

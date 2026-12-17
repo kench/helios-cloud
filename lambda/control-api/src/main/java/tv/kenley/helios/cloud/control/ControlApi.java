@@ -18,6 +18,7 @@ import tv.kenley.helios.cloud.control.model.GetDeviceInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceLocationInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceUplinksInput;
 import tv.kenley.helios.cloud.control.model.GetStreamInput;
+import tv.kenley.helios.cloud.control.model.GetStreamStatusInput;
 import tv.kenley.helios.cloud.control.model.ListDevicesInput;
 import tv.kenley.helios.cloud.control.model.ListInputsInput;
 import tv.kenley.helios.cloud.control.model.ListProfilesInput;
@@ -59,6 +60,7 @@ final class ControlApi {
   private static final Pattern START = Pattern.compile(STREAM + "/start$");
   private static final Pattern STOP = Pattern.compile(STREAM + "/stop$");
   private static final Pattern DESTINATION = Pattern.compile(STREAM + "/destination$");
+  private static final Pattern STATUS = Pattern.compile(STREAM + "/status$");
 
   private final ControlService service;
   private final WifiControl wifi;
@@ -209,6 +211,15 @@ final class ControlApi {
                       b -> b.deviceId(device).streamId(stream));
               yield RestJson.ok(200, service.getStream(input.getDeviceId(), input.getStreamId()));
             }
+            case "GetStreamStatus" -> {
+              GetStreamStatusInput input =
+                  RestJson.decode(
+                      new byte[0],
+                      GetStreamStatusInput.builder(),
+                      b -> b.deviceId(device).streamId(stream));
+              yield RestJson.ok(
+                  200, service.getStreamStatus(input.getDeviceId(), input.getStreamId()));
+            }
             case "StartStream" -> {
               StartStreamInput input =
                   RestJson.decode(
@@ -301,6 +312,7 @@ final class ControlApi {
             new Rule("GET", STREAMS, "ListStreams"),
             new Rule("GET", ONE_STREAM, "GetStream"),
             new Rule("PATCH", ONE_STREAM, "UpdateStream"),
+            new Rule("GET", STATUS, "GetStreamStatus"),
             new Rule("POST", START, "StartStream"),
             new Rule("POST", STOP, "StopStream"),
             new Rule("PUT", DESTINATION, "SetStreamDestination"));

@@ -303,6 +303,7 @@ describe('BootstrapStack', () => {
           `${command}/helios-stream-start-v1`,
           `${command}/helios-stream-stop-v1`,
           `${command}/helios-stream-update-v1`,
+          `${command}/helios-stream-status-v1`,
           `${command}/helios-power-reboot-v1`,
           `${command}/helios-power-poweroff-v1`,
           `${thing}/*`,
@@ -393,6 +394,7 @@ describe('BootstrapStack', () => {
       'helios-power-poweroff-v1',
       'helios-power-reboot-v1',
       'helios-stream-start-v1',
+      'helios-stream-status-v1',
       'helios-stream-stop-v1',
       'helios-stream-update-v1',
     ]);
@@ -402,6 +404,7 @@ describe('BootstrapStack', () => {
       'helios-stream-start-v1': ['stream', 'start'],
       'helios-stream-stop-v1': ['stream', 'stop'],
       'helios-stream-update-v1': ['stream', 'update'],
+      'helios-stream-status-v1': ['stream', 'status'],
       'helios-power-reboot-v1': ['power', 'reboot'],
       'helios-power-poweroff-v1': ['power', 'poweroff'],
     };
@@ -451,9 +454,11 @@ describe('BootstrapStack', () => {
         ['POST', 'NONE'],
         ['POST', 'NONE'],
         ['GET', 'AWS_IAM'],
-        // Control: nine reads, an update, start, stop, the destination,
-        // setting and removing a Wi-Fi network, naming a device and
-        // removing its name, and rebooting and powering it off.
+        // Control: ten reads (a stream's status among them), an update,
+        // start, stop, the destination, setting and removing a Wi-Fi
+        // network, naming a device and removing its name, and rebooting and
+        // powering it off.
+        ['GET', 'AWS_IAM'],
         ['PUT', 'AWS_IAM'],
         ['DELETE', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
@@ -514,6 +519,7 @@ describe('BootstrapStack', () => {
         'start',
         'stop',
         'destination',
+        'status',
       ].sort(),
     );
   });

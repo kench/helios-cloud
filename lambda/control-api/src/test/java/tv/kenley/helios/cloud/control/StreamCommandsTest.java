@@ -319,6 +319,59 @@ class StreamCommandsTest {
     assertTrue(settings.items.isEmpty());
   }
 
+  /** A stream.status answer: the status itself, with log lines and no recording. */
+  static final String STATUS_NOW =
+      """
+      {"state": "live", "since": "2026-11-26T22:00:00Z", "desired": "live",
+        "source": {"type": "rtmp", "camera": 1, "key": "ingest-1"}, "profile": "hevc",
+        "bitrate_kbps": 2800, "source_kbps": 3600,
+        "encoder": {"fps": 30.0, "bitrate_kbps": 2790.5, "drop_frames": 0},
+        "output": "kenley",
+        "destination": "srt://ingest.example.com:4001?streamid=publish/live/pocket",
+        "last_error": null,
+        "log": ["SRT connected", "frame=  300 fps= 30"]}
+      """;
+
+  @Test
+  void readsStreamStatusNowWithItsLog() {
+    shadows.documents.put(
+        THING + "/stream", StreamShadowTest.fixture("stream-shadow-recording.json"));
+    commands.answer(succeeded(STATUS_NOW));
+    var status = service.getStreamStatus(ID, "pocket");
+    assertEquals("helios-stream-status-v1", commands.started.getLast().command());
+    assertEquals(Optional.of("pocket"), ShadowJson.string(commands.args(), "stream_id"));
+    assertEquals(List.of("SRT connected", "frame=  300 fps= 30"), status.getLog());
+    var stream = status.getStream();
+    assertEquals(2800, stream.getBitrateKbps());
+    assertEquals(3600, stream.getSourceKbps());
+    assertEquals("hevc", stream.getProfile());
+    // stream.status leaves the recording out: it's the shadow's.
+    assertEquals("pocket/20261126T101500Z-*.ts", stream.getRecording().getFiles());
+    assertTrue(settings.items.isEmpty(), "a read records nothing");
+  }
+
+  @Test
+  void streamStatusFailsAsTheApiSays() {
+    assertThrows(StreamNotFound.class, () -> service.getStreamStatus(ID, "nope"));
+    assertTrue(commands.started.isEmpty(), "not asked for a stream the shadow doesn't have");
+    commands.answer(failed("INVALID_MESSAGE", "no stream \"pocket\""));
+    assertThrows(StreamNotFound.class, () -> service.getStreamStatus(ID, "pocket"));
+    commands.answer(failed("MODULE_UNAVAILABLE", "the stream daemon is unreachable"));
+    assertThrows(DeviceUnreachable.class, () -> service.getStreamStatus(ID, "pocket"));
+    commands.answer(failed("TIMEOUT", "late"));
+    assertThrows(DeviceUnreachable.class, () -> service.getStreamStatus(ID, "pocket"));
+    commands.answer(failed("INTERNAL", "oops"));
+    assertThrows(IllegalStateException.class, () -> service.getStreamStatus(ID, "pocket"));
+    commands.answer(succeeded("{\"state\": \"live\", \"log\": []}"));
+    assertThrows(
+        IllegalStateException.class,
+        () -> service.getStreamStatus(ID, "pocket"),
+        "an answer without the required members");
+    commands.answer(new Commands.Execution("IN_PROGRESS", null, null, null));
+    assertThrows(DeviceUnreachable.class, () -> service.getStreamStatus(ID, "pocket"));
+    assertTrue(settings.items.isEmpty());
+  }
+
   @Test
   void anOlderHeliosSaysItCantTakeTheChange() {
     // Every device gets commands; a Helios before 0.16.0 doesn't know stream.update.
