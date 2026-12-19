@@ -8,8 +8,8 @@
  * by the release workflow (APT checks the signed `InRelease` file), so the
  * transport doesn't need to be trusted. Only the helios repo's workflow, run
  * for a `v*` tag, can publish: it assumes the publisher role through GitHub's
- * OIDC provider, writes `pool/`, `dists/` and `keys/`, and invalidates the
- * changed indices.
+ * OIDC provider, writes its own pool, suite and key (below), and invalidates
+ * the changed indices.
  *
  * A second publisher, helios-packages (board-specific packages such as FFmpeg
  * builds and srtla), has its own role, key and suite, and may only write its
@@ -59,8 +59,14 @@ export const APT_BUCKET_PREFIX = 'helios-apt';
 /** The publisher role's name, for the helios repo's release workflow. */
 export const APT_PUBLISHER_ROLE_NAME = 'helios-apt-publisher';
 
-/** The key prefixes the publisher may write. */
-export const APT_PUBLISHED_PREFIXES = ['pool/', 'dists/', 'keys/'];
+/**
+ * The key prefixes the publisher may write: Helios's own pool and suite, not
+ * the other publishers' (`trixie`, `console`).
+ */
+export const APT_PUBLISHED_PREFIXES = ['pool/main/h/helios/', 'dists/stable/'];
+
+/** Helios's public key, the one other object the publisher may write. */
+export const APT_KEY_OBJECT = 'keys/helios-archive-keyring.asc';
 
 /** The GitHub repository that publishes, with GitHub's immutable IDs. */
 export const RELEASE_REPOSITORY = {
@@ -208,6 +214,7 @@ export class AptRepositoryStack extends NestedStack {
       subject: RELEASE_SUBJECT,
       description: 'Publish Helios releases to the APT repository',
       prefixes: APT_PUBLISHED_PREFIXES,
+      objects: [APT_KEY_OBJECT],
     });
     this.packagesPublisherRole = this.createPublisher(
       github,
