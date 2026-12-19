@@ -26,7 +26,9 @@ cd cdk && npm ci && npm run build && npm run lint && npm test && npx cdk synth
 cd lambda && ./gradlew check     # needs JDK 25 and the contract submodule
 ```
 
-`cdk synth` needs the Lambda zips (`./gradlew lambdaZip`). CI runs the CDK checks, a synth and
+`cdk synth` needs the Lambda zips (`./gradlew lambdaZip`). After moving the contract
+submodule, run `./gradlew :model:clean` first: the Smithy code generation's cache doesn't notice
+a contract change (CI starts clean). CI runs the CDK checks, a synth and
 the Java build; at least 90% line coverage in both.
 
 ## Deploying
@@ -35,6 +37,17 @@ Only through `.github/workflows/deploy.yml`, started by hand from `main`
 (`gh workflow run deploy.yml --ref main`), and only when the owner asks. Never run
 `cdk deploy` locally. The workflow assumes the shared `GitHubActionsRole` (owned by kench/Kenley)
 through GitHub OIDC with this repository's immutable subject.
+
+## Control API design
+
+- Changes reach devices only as AWS IoT commands (`IOT_COMMANDS` in `cdk/lib/bootstrap_stack.ts`,
+  named `helios-<module>-<name>-v<n>`). A new command is added to helios-contract first, released,
+  and then added here.
+- Reads come from the device shadows. A stream's `desired` comes from the device's own report
+  (`desired` and `overrides`), so changes made on a board's own console show up; the settings
+  store is only a fallback for streams the device hasn't reported (#62).
+- Power commands (`RebootDevice`, `PowerOffDevice`) and other non-idempotent commands are never
+  retried.
 
 ## Rules
 
