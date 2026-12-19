@@ -129,6 +129,128 @@ class StreamShadowTest {
     assertTrue(pattern.getRejected() == null || pattern.getRejected().isEmpty());
   }
 
+  private static StreamShadow reporting(String streams) {
+    return new StreamShadow(
+        ShadowJson.parse(
+            ("{\"version\":7,\"state\":{\"reported\":{\"streams\":" + streams + "}}}")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+  }
+
+  /** A stream block as a Helios since 0.4.0 reports it, with these overrides. */
+  private static String block(String desired, String bitrateOverride, String overrides) {
+    return "{\"state\":\"waiting_for_input\",\"since\":\"2026-12-19T18:33:51Z\","
+        + "\"desired\":\""
+        + desired
+        + "\",\"source\":{\"type\":\"rtmp\",\"camera\":null},\"profile\":\"x264-720p\","
+        + "\"bitrate_kbps\":2500,\"destination\":\""
+        + POCKET_URL
+        + "\""
+        + (bitrateOverride == null ? "" : ",\"bitrate_override_kbps\":" + bitrateOverride)
+        + ",\"overrides\":"
+        + overrides
+        + "}";
+  }
+
+  private static Map<String, Object> staleRecord() {
+    Map<String, Object> set = new java.util.LinkedHashMap<>();
+    set.put("state", "stopped");
+    set.put("source", Map.of("type", "camera", "video", "2ca3:0023:CAM"));
+    set.put("profile", "x264-1080p");
+    set.put("destination", "srt://old.example.com:4001");
+    set.put("bitrate_kbps", 4000);
+    set.put("source_ceiling_percent", 60);
+    set.put("record", false);
+    return set;
+  }
+
+  @Test
+  void desiredIsWhatTheDeviceIsSetToNotWhatThisApiLastSet() {
+    // Changed on the device's own console: the API's record is stale.
+    StreamShadow s =
+        reporting(
+            "{\"test\":"
+                + block(
+                    "live",
+                    "null",
+                    "{\"source\":{\"type\":\"rtmp\",\"camera\":null},"
+                        + "\"profile\":\"x264-720p\",\"destination\":null,"
+                        + "\"source_ceiling_percent\":null,\"record\":null}")
+                + "}");
+    StreamDescription test = s.commanded("test", staleRecord(), Optional.empty());
+    assertEquals(DesiredState.LIVE, test.getDesired().getState());
+    assertEquals(rtmp("ingest"), test.getDesired().getSource());
+    assertEquals("x264-720p", test.getDesired().getProfile());
+    assertNull(test.getDesired().getDestination(), "not overridden: helios.toml's");
+    assertInstanceOf(BitrateSetting.ProfileDefaultMember.class, test.getDesired().getBitrate());
+    assertNull(test.getDesired().getSourceCeilingPercent());
+    assertNull(test.getDesired().isRecord());
+    assertEquals(StreamState.WAITING_FOR_INPUT, test.getReported().getState());
+  }
+
+  @Test
+  void showsEveryOverrideTheDeviceReports() {
+    StreamShadow s =
+        reporting(
+            "{\"test\":"
+                + block(
+                    "stopped",
+                    "2500",
+                    "{\"source\":{\"type\":\"camera\",\"video\":\"0bda:5830:CAM1\","
+                        + "\"audio\":\"0bda:5830:CAM1\"},\"profile\":null,"
+                        + "\"destination\":\""
+                        + POCKET_URL
+                        + "\",\"source_ceiling_percent\":70,\"record\":true}")
+                + "}");
+    StreamDescription test = s.commanded("test", staleRecord(), Optional.empty());
+    assertEquals(DesiredState.STOPPED, test.getDesired().getState());
+    assertEquals(camera("0bda:5830:CAM1", "0bda:5830:CAM1"), test.getDesired().getSource());
+    assertNull(test.getDesired().getProfile(), "not overridden");
+    assertEquals(POCKET_URL, test.getDesired().getDestination());
+    assertEquals(
+        BitrateSetting.builder().overrideKbps(2500).build(), test.getDesired().getBitrate());
+    assertEquals(70, test.getDesired().getSourceCeilingPercent());
+    assertEquals(true, test.getDesired().isRecord());
+  }
+
+  @Test
+  void leavesTheBitrateOutWhenTheDeviceDoesntReportIt() {
+    StreamShadow s = reporting("{\"test\":" + block("live", null, "{}") + "}");
+    StreamDescription test = s.commanded("test", staleRecord(), Optional.empty());
+    assertNull(test.getDesired().getBitrate());
+    assertNull(test.getDesired().getSource());
+    assertEquals(DesiredState.LIVE, test.getDesired().getState());
+  }
+
+  @Test
+  void commandAnswerWinsOverTheShadow() {
+    StreamShadow s = reporting("{\"test\":" + block("live", "null", "{}") + "}");
+    var answer =
+        ShadowJson.parse(
+            block("stopped", "null", "{\"profile\":\"x264-480p\"}")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    StreamDescription test = s.commanded("test", staleRecord(), Optional.of(answer));
+    assertEquals(DesiredState.STOPPED, test.getDesired().getState());
+    assertEquals("x264-480p", test.getDesired().getProfile());
+  }
+
+  @Test
+  void fallsBackToWhatThisApiSetWhenTheDeviceDoesntSay() {
+    // Not reported at all.
+    StreamDescription unreported =
+        reporting("{}").commanded("test", staleRecord(), Optional.empty());
+    assertEquals(DesiredState.STOPPED, unreported.getDesired().getState());
+    assertEquals("x264-1080p", unreported.getDesired().getProfile());
+    assertEquals(
+        BitrateSetting.builder().overrideKbps(4000).build(), unreported.getDesired().getBitrate());
+    // A Helios before 0.4.0: no overrides.
+    StreamDescription old =
+        reporting("{\"test\":{\"state\":\"live\",\"desired\":\"live\"}}")
+            .commanded("test", staleRecord(), Optional.empty());
+    assertEquals(DesiredState.STOPPED, old.getDesired().getState(), "this API's record");
+    assertEquals("x264-1080p", old.getDesired().getProfile());
+    assertEquals(false, old.getDesired().isRecord());
+  }
+
   @Test
   void readsInputsAndSkipsWhatItCant() {
     StreamShadow s = shadow("stream-shadow-control.json");
