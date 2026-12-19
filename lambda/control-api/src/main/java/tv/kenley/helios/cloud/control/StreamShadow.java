@@ -100,15 +100,54 @@ record StreamShadow(Document document) {
   }
 
   /**
-   * Stream {@code id}: {@code desired} is what this API last set (the settings store's record, in
-   * shadow form); reported is {@code status} (a command's answer) when given, else the shadow's.
-   * The contract's deprecated {@code pending} is always false, and {@code rejected} is never set: a
-   * command answers refusals itself.
+   * The device's own settings for a stream, in shadow form, from its reported block ({@code
+   * stream.status} or the shadow): {@code desired} as the state, {@code bitrate_override_kbps}, and
+   * each non-null {@code overrides} entry (null means the value in {@code helios.toml}, which is
+   * what a setting left out of {@code desired} means). Empty for a Helios before 0.4.0, which
+   * reports no {@code overrides}.
+   */
+  static Optional<Map<String, Object>> deviceSettings(Document reported) {
+    Optional<Document> overrides = ShadowJson.at(reported, "overrides").filter(ShadowJson::isMap);
+    Optional<String> state = ShadowJson.string(reported, "desired");
+    if (overrides.isEmpty() || state.isEmpty()) {
+      return Optional.empty();
+    }
+    Document o = overrides.get();
+    Map<String, Object> settings = new LinkedHashMap<>();
+    settings.put("state", state.get());
+    if (ShadowJson.has(reported, "bitrate_override_kbps")) {
+      settings.put(
+          "bitrate_kbps",
+          ShadowJson.integer(reported, "bitrate_override_kbps")
+              .<Object>map(v -> v)
+              .orElse(ShadowJson.NULL));
+    }
+    ShadowJson.at(o, "source")
+        .filter(ShadowJson::isMap)
+        .map(StreamShadow::sourceFields)
+        .ifPresent(v -> settings.put("source", v));
+    ShadowJson.string(o, "profile").ifPresent(v -> settings.put("profile", v));
+    ShadowJson.string(o, "destination").ifPresent(v -> settings.put("destination", v));
+    ShadowJson.integer(o, "source_ceiling_percent")
+        .ifPresent(v -> settings.put("source_ceiling_percent", v));
+    ShadowJson.bool(o, "record").ifPresent(v -> settings.put("record", v));
+    return Optional.of(settings);
+  }
+
+  /**
+   * Stream {@code id}. Reported is {@code status} (a command's answer) when given, else the
+   * shadow's. {@code desired} is what the device itself is set to ({@link #deviceSettings}), so a
+   * change made on the device's own console shows too; {@code recorded}, what this API last set
+   * (the settings store's record, in shadow form), stands in only for a device that doesn't report
+   * its settings (not yet, or a Helios before 0.4.0). The contract's deprecated {@code pending} is
+   * always false, and {@code rejected} is never set: a command answers refusals itself.
    */
   // `pending` is deprecated in the contract but still required.
   @SuppressWarnings("deprecation")
-  StreamDescription commanded(String id, Map<String, Object> desired, Optional<Document> status) {
+  StreamDescription commanded(String id, Map<String, Object> recorded, Optional<Document> status) {
     final Optional<Document> reportedDoc = status.or(() -> reportedStream(id));
+    final Map<String, Object> desired =
+        reportedDoc.flatMap(StreamShadow::deviceSettings).orElse(recorded);
     StreamDesired.Builder desiredShape = StreamDesired.builder();
     String state =
         (String)
