@@ -165,7 +165,7 @@ describe('AptRepositoryStack', () => {
     expect(publisher.Properties['MaxSessionDuration']).toBe(3600);
   });
 
-  it('lets the helios publisher write the repository paths and invalidate', () => {
+  it('keeps the helios publisher to its own pool, suite and key', () => {
     const template = synthesize();
     const [id] = role(template, APT_PUBLISHER_ROLE_NAME);
     const policy = statements(template, id);
@@ -175,12 +175,27 @@ describe('AptRepositoryStack', () => {
       'cloudfront:CreateInvalidation',
     ]);
     expect(policy[0]['Condition']).toEqual({
-      StringLike: {'s3:prefix': ['pool/*', 'dists/*', 'keys/*']},
+      StringLike: {
+        's3:prefix': [
+          'pool/main/h/helios/*',
+          'dists/stable/*',
+          'keys/helios-archive-keyring.asc',
+        ],
+      },
     });
     const objects = JSON.stringify(policy[1]['Resource']);
-    for (const prefix of ['/pool/*', '/dists/*', '/keys/*']) {
-      expect(objects).toContain(prefix);
+    for (const path of [
+      '/pool/main/h/helios/*',
+      '/dists/stable/*',
+      '/keys/helios-archive-keyring.asc',
+    ]) {
+      expect(objects).toContain(path);
     }
+    for (const other of ['/pool/*', '/dists/*', '/keys/*']) {
+      expect(objects).not.toContain(`${other}"`);
+    }
+    expect(objects).not.toContain('trixie');
+    expect(objects).not.toContain('console');
     expect(JSON.stringify(policy)).not.toContain('s3:DeleteObject');
   });
 
