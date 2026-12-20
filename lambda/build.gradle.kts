@@ -3,8 +3,31 @@
 // through Spotless, and Checkstyle with Google's checks.
 
 plugins {
+    alias(libs.plugins.cyclonedx)
     alias(libs.plugins.smithy.base) apply false
     alias(libs.plugins.spotless) apply false
+}
+
+// The SBOM: `./gradlew cyclonedxBom` writes build/reports/cyclonedx/bom.json, every project's
+// runtime classpath (what goes into the Lambda zips). ../.github/scripts/sbom.sh copies it to
+// sbom.cdx.json without the timestamp. No serial number, build-system or VCS reference, so the
+// file doesn't change with the run or the clone's remote.
+allprojects {
+    tasks.withType<org.cyclonedx.gradle.BaseCyclonedxTask>().configureEach {
+        includeBomSerialNumber = false
+        includeBuildSystem = false
+        externalReferences = listOf(
+            org.cyclonedx.model.ExternalReference().apply {
+                type = org.cyclonedx.model.ExternalReference.Type.VCS
+                url = "https://github.com/kench/helios-cloud"
+            },
+        )
+        xmlOutput.unsetConvention()
+    }
+    tasks.withType<org.cyclonedx.gradle.CyclonedxDirectTask>().configureEach {
+        includeConfigs = listOf("runtimeClasspath")
+        failOnUnresolvedDependencies = true
+    }
 }
 
 val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")

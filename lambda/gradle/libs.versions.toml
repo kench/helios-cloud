@@ -36,5 +36,7 @@ smithy-protocol-test-traits = { module = "software.amazon.smithy:smithy-protocol
 smithy-validation-model = { module = "software.amazon.smithy:smithy-validation-model", version.ref = "smithy" }
 
 [plugins]
+# The SBOM (lambda/sbom.cdx.json, from ../.github/scripts/sbom.sh).
+cyclonedx = { id = "org.cyclonedx.bom", version = "3.6.1" }
 smithy-base = { id = "software.amazon.smithy.gradle.smithy-base", version = "1.5.0" }
 spotless = { id = "com.diffplug.spotless", version = "8.12.0" }

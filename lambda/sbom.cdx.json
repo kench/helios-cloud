@@ -1,0 +1,4227 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "CycloneDX",
+          "name": "cyclonedx-gradle-plugin",
+          "version": "3.6.1"
+        }
+      ]
+    },
+    "component": {
+      "type": "library",
+      "bom-ref": "pkg:maven/unspecified/helios-cloud-lambda@unspecified?project_path=%3A",
+      "group": "",
+      "name": "helios-cloud-lambda",
+      "version": "unspecified",
+      "purl": "pkg:maven/unspecified/helios-cloud-lambda@unspecified?project_path=%3A",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/kench/helios-cloud"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.amazonaws/aws-lambda-java-core@1.4.1?type=jar",
+      "group": "com.amazonaws",
+      "name": "aws-lambda-java-core",
+      "version": "1.4.1",
+      "description": "Minimal set of interface definitions for Java support in AWS Lambda",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "68d45e2dd1ce150573b97ca7226248fc"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "abf26cd3d8ade46696cb22a60cf3b46c723d0d80"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "8c723136d55a80e81a7a119df79677be88b4f414fdb76f42787bad78c290d879"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "e4aa1315ea8b528e16f5ae089d3088c82126825e3d6cf08dd9c999fa6a45d4a67f55984db4fc217727697148a917b345370c8c0081efd50679417c0b19fa3515"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "a893951e5c0746d81274c04891a216c68ff53af073570ff9f33b5e2b7660e0bd"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "a0085aaa74248bd59e2dacd97dfa74281d122f2e7f23cf7c70b57caef5dfbf957070d137f1f9b2e87753ad34fee1a5d0204fced5166da4ade37fd8618d53c4b1"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "89ddf4313dad9fd0b6d3af28d9bfee4cf1612d3c34ec44f118b1202b2c2a294101bcd2aa072b626e24df111fdaafa96e"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "50ed1ebcd05f83aff18afc640ddb0bbd75b614cc24b0ef32822eb4d31d0ed816db4ca9e1a84d034dfef2c17f0c467a80"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/com.amazonaws/aws-lambda-java-core@1.4.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/aws/aws-lambda-java-libs.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.amazonaws/aws-lambda-java-events@3.16.1?type=jar",
+      "group": "com.amazonaws",
+      "name": "aws-lambda-java-events",
+      "version": "3.16.1",
+      "description": "Event interface definitions AWS services supported by AWS Lambda.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "c7835b2a2689910805f6dea536f4dc45"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "ef8c2c3bffb8f63c0b7c076dcc79b181bff3e50e"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "e090b3832e8b4decbde272b8b0e6dd248115fe20d05f17e00f32a00805892f05"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "764af89576c6b513b30ae3d65b37af96428683be1ff837d6c83d3148b1b29da553f114d8929731a2ad4a6adf0b081238fc9922fadb139ab862f9034111197691"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "8d467ac3a2b9d388b6b3db2190e767187e8af024c2f4ee999b98015740198475"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "54dbab43d549907c4dceaeaf2ff13d333edae0c712fa099265f77c213d1a798671c6220ac221a6c77681886e2be9e8f5273f24af96efd708b26d6eac21aaa463"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "07d99371828b82653c9870bef273e932b2889e742faa11602c5ba41194880cb5b92f291657aa36ed28dd754045e96570"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "a2c6f1e116e724dcba164010e100271cb6b1a27bdc82b224f15dd005531431c4bfbfc1e1997d65173b7dd6dbdf6aed85"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/com.amazonaws/aws-lambda-java-events@3.16.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://oss.sonatype.org/service/local/staging/deploy/maven2/"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/aws/aws-lambda-java-libs.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/helios-cloud-lambda/admin-api@unspecified?project_path=%3Aadmin-api",
+      "group": "helios-cloud-lambda",
+      "name": "admin-api",
+      "version": "unspecified",
+      "purl": "pkg:maven/helios-cloud-lambda/admin-api@unspecified?project_path=%3Aadmin-api",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/kench/helios-cloud"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/helios-cloud-lambda/common@unspecified?project_path=%3Acommon",
+      "group": "helios-cloud-lambda",
+      "name": "common",
+      "version": "unspecified",
+      "purl": "pkg:maven/helios-cloud-lambda/common@unspecified?project_path=%3Acommon",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/helios-cloud-lambda/control-api@unspecified?project_path=%3Acontrol-api",
+      "group": "helios-cloud-lambda",
+      "name": "control-api",
+      "version": "unspecified",
+      "purl": "pkg:maven/helios-cloud-lambda/control-api@unspecified?project_path=%3Acontrol-api",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/kench/helios-cloud"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/helios-cloud-lambda/device-api@unspecified?project_path=%3Adevice-api",
+      "group": "helios-cloud-lambda",
+      "name": "device-api",
+      "version": "unspecified",
+      "purl": "pkg:maven/helios-cloud-lambda/device-api@unspecified?project_path=%3Adevice-api",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/kench/helios-cloud"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/helios-cloud-lambda/model@unspecified?project_path=%3Amodel",
+      "group": "helios-cloud-lambda",
+      "name": "model",
+      "version": "unspecified",
+      "purl": "pkg:maven/helios-cloud-lambda/model@unspecified?project_path=%3Amodel",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/joda-time/joda-time@2.10.8?type=jar",
+      "publisher": "Joda.org",
+      "group": "joda-time",
+      "name": "joda-time",
+      "version": "2.10.8",
+      "description": "Date and time library to replace JDK date handling",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "91ff4435bdfbba33a7b5eba6f8e5588a"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "b0442d652c209a7ba7af0410ce219d997a447701"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "da04572b431597f0a42e6a7f44973f2bdc975776c25ad3cdb2ba92d17c554a66"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "8ef0b820d0c08dfafcab68f3934ab55ce2331ba5d83c9fcedcaef4e7dd26e6ec2cc8c773e27c71820e37ce61c18166e941789ef2fe111bad3d8b029f34b35ec8"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "74f3f8244e41940a758da950372dbf0b411a7dad875172f69b738b7ffe55a38f"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "e8d4ae5124b698948c76c79a72bb8d06b9026678a29f5e6c8ba83c6d7c60967202ad143f1b77c85349344f16b2e94f40b0d73e44f13e45063a1ce2183e3a9821"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "c7f0a6d5b84d60cd211fae92f14e66f7fef9b7ee8b3807f3455cda32c95014c85dc9992c98f5b87bf681330ca1be6c43"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "6216d78dfb034336fba55f9c053fe179d74a433989ba1862ebf079752559826b2962b44b31a226e8c020e5e883d9479a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/joda-time/joda-time@2.10.8?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://www.joda.org"
+        },
+        {
+          "type": "distribution",
+          "url": "https://oss.sonatype.org/content/repositories/joda-releases"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/JodaOrg/joda-time/issues"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/JodaOrg/joda-time"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.reactivestreams/reactive-streams@1.0.4?type=jar",
+      "group": "org.reactivestreams",
+      "name": "reactive-streams",
+      "version": "1.0.4",
+      "description": "A Protocol for Asynchronous Non-Blocking Data Sequence",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "eda7978509c32d99166745cc144c99cd"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "3864a1320d97d7b045f729a326e1e077661f31b7"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "cdab6bd156f39106cd6bbfd47df1f4b0a89dc4aa28c68c31ef12a463193c688897e415f01b8d7f0d487b0e6b5bd2f19044bf8605704b024f26d6aa1f4f9a2471"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "0c2165ea39330d7cccf05aa60067dc8562a15db7f23690c8d4fc71cd3e49fdd8"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "19c2d866a6c4d7c61ceb63d3b98324928eac880c8f23d84202c1145b4779438b1b275f1d20c74b06ecb0fbfe83baaecce3b4366ead0f7cc8b7b6916a8910c944"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "ce787a93e3993dca02d7ccb8a65b2922bc94bfaf5a521ffb5567300a9abc3c222ebbfffed28f5219934ceb3da5b3e9c8"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "68daf9498232897989ee91c1ad47c28796c028658cfe023c2907152cd64ac303a3bd961e5d33d952be7441bee7ff5f14"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT-0",
+            "url": "https://github.com/aws/mit-0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.reactivestreams/reactive-streams@1.0.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.slf4j/slf4j-api@1.7.36?type=jar",
+      "group": "org.slf4j",
+      "name": "slf4j-api",
+      "version": "1.7.36",
+      "description": "The slf4j API",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "872da51f5de7f3923da4de871d57fd85"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "6c62681a2f655b49963a5983b8b0950a6120ae14"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "f9b033fc019a44f98b16048da7e2b59edd4a6a527ba60e358f65ab88e0afae03a9340f1b3e8a543d49fa542290f499c5594259affa1ff3e6e7bf3b428d4c610b"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "ba2608179fcf46e2291a90b9cbb4aa30d718e481f59c350cc21c73b88d826881"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "14c4edcd19702ef607d78826839d8a6d3a39157df54b89a801d3d3cbbe1307131a77671b041c761122730fb1387888c5ec2e46bdd80e1cb07f8f144676441824"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "2b14ad035877087157e379d3277dcdcd79e58d6bdb147c47d29e377d75ce53ad42cafbf22f5fb7827c7e946ff4876b9a"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "3bc3110dafb8d5be16a39f3b2671a466463cd99eb39610c0e4719a7bf2d928f2ea213c734887c6926a07c4cca7769e4b"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://opensource.org/license/MIT"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.slf4j/slf4j-api@1.7.36?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "annotations",
+      "version": "2.60.4",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "8584ea0509ec5a4c2b928d6aed4fc024"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "7e8dae192ccb6531ffc0a03f12166dae6a92f479"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "36dd51791855d6c9bcc71407654b50a62f153ead07855984d50bf5da4733c46d"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "1d5df4a1e0d9fa4c3e8e6a077ff0e02541cc227701438e93a579b723868e5f70ead06a2443f778be9945631bad24fe33750846505ee13dadbf4a1f19a5533685"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "723010526687ab9bfb4de5031c771212a8e106cd5d4abda6d3bd0e7ce57d1177"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "0d725b361fa2a04bbdb6e0704b788c805a338b1658d9ed4c43bb10a719b018092a15549516887b5663aee8e03370604a7f53cacc3e29563c2e95248311030b98"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "dc68a66834144d6d6b572a40b6318348a4754396cfb8a9458d9937b76c76b73196310e61cd338148fb215578daa0e245"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "2887b4621302736608a0c14e376fce7548f77a152f7461f4d01960e17765df257d8c1b57a02413fb2845e4c8d7db58bd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/auth@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "auth",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - Auth module holds the classes that are used for authentication with services",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "5d47e0c93d48bd82e0cffa928b0fbd2f"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "db10206bd55c2a55837ebace118dacb209edd91e"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "e6e3220bc78795cdd151369f072e63d6885d7e210efa85229297552cab73f8fe"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "34b82ab9113a8e967661e3fb101d7406044e7804eb71b41aa7ad351feaee98e3aa40567056589e7870dcd08776d5b5f319a09e7a0ee9814b4ad6c36ba0b5d07b"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "87e4f0c5b2e7eb60a45639f6725acb823666aaa09b90f3a835f27478ea381f83"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "07188805b170da3f02efa503e65242bb915c30649b69f17bbf5048a1d6295dcbf1112aedab812097204c25daadf32cceee22302060281c79a72354a52021d45a"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "a9e62ef01834746f97f9ea8c37865dd0723c2525346a5c7f79923f0fc964f0227876d873aa04047ac540847148c402cf"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "da64fd1fe781f34605b8f4075bbf6bfe5008f1fc3aca624b31d2b3d3bdafd2ea65c7deb7e347de2679f0a251d998601d"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/auth@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/aws-core@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "aws-core",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - Core runtime module holds the classes that are used by the individual service clients to interact with Amazon Web Services. Users need to depend on aws-java-sdk artifact for accessing individual client classes.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "ca3bcbe3a773a9d92a5b2ced52c6d39a"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "2b882be273257d922d634a866947844eb72c6733"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "f6bc88e851340a1f8c335b776fca95b8fbfed370e8fd9b516faa504acf1dd17c"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "fe7890624eb0d4d2cc411b2431a7d66474c4cf24c22ef65262ce58f04a8a51468bf6da7d43eb48d87b64c05ee8003557a105d288f2a81bc1877861184aa0d3b7"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "cb624eacdf768d67a85d19a4a8612475578551d7539e2c0d4ac2a557349cc3b9"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "60d1c457fa3c3bd04f5e946560527d37d775de31cc8413e3bc4c8f8da31224b2e593884916c1156f1faaa5e5f830347fca632d46f7b99b03a19096bc96ba3f69"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "445601875fc457c2bdb11897c6bb000e04e28802d392f390d4a0a2eebf36ba3cb6108cfa2366f9f6ae7c47570e7371c4"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "3de8902607378c23f9099840d72ab388199f664680dc0653e9de03d9e8baedc3b6a1f47cbdf908c8a8a1ebc635f9667c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/aws-core@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/aws-json-protocol@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "aws-json-protocol",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - module holds the classes for AWS Json protocol",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "f471125e50e99a0fa78669912c6349e9"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "426096d0dc1caf42c3e46ffba0463c14ad7dc408"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "1f0f3603bdccf15db3d85264f3cef7dc67c5e65a9e062c3fce843e424c33765b"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "477e1ef23e0a012d9c3e77cbd7206b90abfbd1f11f307414ca66929751bdd2eb3d4d0fb1e9a4a6fef3960b70ef71ccec1fa3d7ff16fdc1fea2de36e8bef17cc0"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "8d1ee9f4dafbbcb99daa9a546d1375d3ea2e41905ad903b81ce0d361b4a938b0"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "7039b48de30756073f01c5bd15aaee72bf9bfefaf7c9569ec9efcb872f08ab25d068efbfa6f3c85e52aa4defef0cf449800dd4d420123f97c53e2bfbe26812b4"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "0ab84503cc9620139592a17a4c30a7d98f26a114887959b0c8cc2ef0c66b859e4abed0f9a19d80c1c7d8dca382888161"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "4ae61ac6b6e1eec28fe4b9b7517a9feb94737aa0f85ad14749b5f24044edf865ee9be2e730aaba7c1a10d9f8394a34ff"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/aws-json-protocol@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/bom@2.60.4?type=pom",
+      "group": "software.amazon.awssdk",
+      "name": "bom",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - BOM module holds the dependency managements for individual java clients.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/bom@2.60.4?type=pom",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/checksums-spi@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "checksums-spi",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - Checksums SPI module contains checksum interfaces that are used by other modules in the library.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "7522d52a61216ad96875059e710be7c1"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "900bf325747acf9a17c8cad3150773eec52f9093"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "dc648b5575c94ec87eaa6e5500e9adbad9fd06ce2c8d98f0fdc9a553032f96dd"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "72fa87b0873df36f196c94e4d2f7a9b37b0912da2592f11e64eafa403336b44811e41445f83e7d7a4b87d966051a9c972946fc90ec24aba0d2aa753b5f482c40"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "0c4bb955e22f611fcf9819b4a7fc6846c24807baef5b1da9330ef43e3960a5d9"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "fc114de60cbdb703c46d633fde0d4f03f6a2ab4312f886f6eae83d8f2046be8ee3f5508ce60342cf860eccf6be11511aa93458da43011a29af000cf765252b25"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "8f24229ab08febd0d2a0d3b6fcf77307bf74a520e4069c3b3397b7fb4f74ac498be37e816ad8f37b64d521916a16fce4"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "1b69d24e43e9b7bbd89eaafb015dbdbcabe8e7f54dfa34b329767d7a63027dddbc5565e07a0bee1451e9b9306e96803a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/checksums-spi@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/checksums@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "checksums",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - Checksums module contains checksums and related items that are used by other modules in the library.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "37b20d08dbfb8ced5de5c29edffb6505"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "a80b1e288c7d1e5fc5a2304cbf4f5e94982d68ce"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "9be4dde89ba4624094918effc6a541c3d1aa75d3834fbd16b48294d8223bb35f"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "9e00d914707b17b8e8349b6548c67b087c16bac71ef98c98f3d8fa9219c6f121703f9b52037049e83a4744786581074fa48b3ae21edb0560f0bdf84c9ef233ab"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "548f03c8ab1d2b9d3d4144067bb3b4dcf4472fe6761e0883e1ed9146720d2914"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "69d09f1ddc08c51a8a1813cb79d63fe07545cf713851ff224d48f4df7c8a4753e2d53c8313b070a5927916967ade74df24336184c7c215bcfada635216e92d45"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "6a5e2e7c7e53739634619508e2d7b3ab3e2217904bafe4657b165c34a6b252049b71d77d6d2a323dbdc7942d8cbf994d"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "5fc23d300bdecfedbf60923e4e266daec7fd17749084cbf09202d2b6916f58a52fd058ccdce600fd2bc17a1a8faf2bc9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/checksums@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/dynamodb@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "dynamodb",
+      "version": "2.60.4",
+      "description": "The AWS Java SDK for Amazon DynamoDB module holds the client classes that are used for communicating with Amazon DynamoDB Service",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "7cbdb461532a042244de6788d23583c5"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "ddb56a6f1a1ebd290ae15beab1903e8005453f08"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "d5e223ac49009ec1a1c9c0d78ad37e231e7a4c3bd09dc0aa0c13487f9c079a61"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "ce545a3186fbf11a0c2f9450151f1c14b7e0f8f85d018486e71c72197961d7bf14ac91cfc17588aa550759e116d93cc41b71c9f643a655fdd49001d39733672a"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "19caf05ac78b08d377181a3dca35782f9e53fc4344ea5310054185633b6cb250"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "5175ddb1795a07ddab7ab95ecf4d394f61150d3bad60abbdcc49538db4ce56d0ce26ff5d402061361389a199c9bd6afc0d06975410a240d28a4df5a6b06b8f35"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "206acafcb0a58eff9278e2f81cab9fa2d36b4acc77bb46997065ffaad43475dd807f891bdbf768eb4096d894543f0155"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "5b884e914022d6ccaca3662957aafac1a822c60864dcb7af94d1dc928dbddfedc361155886d8f0453425d191cb484450"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/dynamodb@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/endpoints-spi@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "endpoints-spi",
+      "version": "2.60.4",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "168c297192a1c65c7c7865d6a841055f"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "9c7cf02312e27d00611d7f114104a5c8101b77c2"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "bc3529d63043c9b78092ebd1144917d23893fb23bcd220572ad7aaa3689db9e1"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "e8e98d0fffcd39b2173c983c5c2a66fa129b44aa540d3e15072af334ca440d3b400da006a46186739f3e6b8a14b3b5ea4a4c7293958ffc9312d933983bbc9067"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "6174bfdc34b6a45f1b9503a6eb6e0a5d4bf275b46a7db3c46e1e3479196ce1da"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "3c2cd566ee386ec7909b710f117fa494ac4ae25c5d4e9cfa05cf590cb68f4a73bc4d61e97fb84892aa2e99b7acd819a40b7fa6084c42a69de5f9a9cff293a2d3"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "49cf04333623a2ef56c6739706c1414a22ff0ff6c93db56ec1faeede7e658f52a593f3cf493dfefc2ce26cefa9322f9a"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "f4e7ae4af3b1cfe3681145cb804ee1a78651a14d3d6f5a530229c16fc938c26c09066180ff3718eaaa06113f0a5c8634"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/endpoints-spi@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/eventstream@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "eventstream",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - EventStream module holds the classes that are used serializing and deserializing 'application/vnd.amazon.eventstream' request and response streams.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "892a4e8e00528559c6a35dcfb40612fb"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "191c44638eb0bb53aeb2e4cd08b38987ebdf07ba"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "94a11c0036a5e13cf3c77f72a4dbd84095c6073c75baf2ebd033fe6ea07901ca"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "8ab8be83b8ae7e48fe76a51483978f379c63df1e567dc073e313361f8a20797db4d89dafd0ac0400d2656f64d9c0faf1318de4185d4390e19440b3a91b704777"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "297767fa5e56e760d5d0e0c1931a42cc6c14eace6e607c900960ec6cee20a032"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "a03fab67a4dcaf5d66d887cf4faae91ae93c0ab2b40431ffcc559d672e45e69e613ce24fd71150db8c58c53e0fa3fe969d71194db62275eef1e7d23c56f91d4b"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "9d021b6572d41bde4d222d17c5da4f1fc4269f208bc84927c23543f8f2d916695f872c7041b4eaed7dee5f2a3781ea96"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "1d5e8a57b83f3a63e54a68b69b802f5a1ec6bcbcdcd55483844798649f80d63f6dfce7f7cee913a0e0cc00a607c8e801"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/eventstream@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/http-auth-aws-eventstream@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "http-auth-aws-eventstream",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - HTTP Auth AWS Event Stream module contains interfaces and implementations for AWS specific authentication of event streams in HTTP services.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "8868931e5430e2a16bd30ee1a752898f"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "6e0ca9b56c284bb3f82ed6c6eb65a0dffeefd251"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "9a1d48eb49cf6c5e3129e7ece08cc2fd31b18dda56a4ff9d0f50b5118805725d"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "addc051ff821746691491a718c73e784cfcb17e32e60721e8a3f6239296b1e64c1683d1ea1d4f280f2f07e564ac933718dcfd5d84beec488cb97e590269163a5"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "b6d80e00bfa397ffc96ee8712a7ce821e7580ed2d75df2e784506a04aec46912"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "3a8a259c1c59f4051fe010864f6cac4f38652006dada3c9a090360344589d1fb19562d60b7be188e34016946db37dba12fe2156b8534390926faa38021a3a7dc"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "59fc281f25e07d2791dc9bbea9fcbbb9a9b67d07d100a9b48fc2cbb7575cc581604bca433a2dc3e0391995d6d3b1162d"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "6a2f4b0cf4475b004f74ef1754a107cd6221660ad517a43d73103a1a123bea53af3e4598814d026e958571721e7c12b1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/http-auth-aws-eventstream@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/http-auth-aws@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "http-auth-aws",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - HTTP Auth AWS module contains interfaces and implementations for HTTP authentication specific to AWS.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "cd185d077f5c8104189d75b16200e31e"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "6492049248e78d597520ba70bced7e388817ebd9"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "355aa91ae9abb21f740af876782d0b4e1f9785959538c29b8812372e9a9b054f"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "9820931b2cb3897ba8f1651b64445c42921a5105f998bcf7e1e9f54799508c6df7e3aec722e72015e42b9d6ed7ecb27a705d5ef6f08010e47ee8fba8ca4f2f38"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "df919babae0c1d5698fe59ec4bf4b3a7d5c363622433cbc57f9e31c80b1a9c7e"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "572e9f5832d6a63c6e840ef9a307b49a35ab18515fb7d33cf7bf43facf1fae68c8babb9f8300f493f501f34a17c61de45d5db8ccfd179e7d851179abaee25f77"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "449bace7495110add3d8798b9910019407c9cf115b392721016e2d983a8b61fa27e396b23ba12b93cefca92a75001959"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "8fa43232784e3bfa08b25ebb6018712916daddc4a98032280c4176a82f388f036641da04ead8b3d784589991c802631f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/http-auth-aws@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/http-auth-spi@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "http-auth-spi",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - HTTP Auth SPI module contains the interfaces for authentication that are used by other modules in the library.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "6f40f44d578f9998481d3dcc22a78e01"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "536f37e068b896081263882c79e725c57ead4b0b"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "2095a6af820fddf8999b8afd18669b5265dc1a97d5e9842673e71244d81b6f58"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "c92ba9156404af05523825bcadab0181e60c46f1c2010411b36e1afdc14d8ad1d211b78f90727ba20a1aa0c4c66ff34ea62422755fbe576bf6bbf6911958a69f"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "c4eee60ee2b378528515bb9a9265adf4fbbc90ad56bf7731c6cd8cbd538ecb28"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "d12372a1cbd9e2747c0d3646ca49e27ffd09754a7bd9eee7b307bf8e1cfbd414ce004d17be5e70a937e8c5baa40ca13c1c0d8452d35ba5eb54b371d8d86721ce"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "81ac24448f0d4ab2b9988a98208d35f29f094a8a665428a2d43895d3dbd78d1dce9874d9f9ea22864cb87ef2e54e4c49"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "f1c1f67f3b4e61921769ce7efa062a059c2531ebdcb547fad0f78252d8ab10c824217b509f5913eda55cd9afe00be453"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/http-auth-spi@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/http-auth@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "http-auth",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - HTTP Auth module contains interfaces and implementations for generic HTTP authentication",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "3c6867503484acab1884a40461354b21"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "5498bc71906f863b2b32661ea0aadd23e8de321a"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "0a797c43ee2e7da1e52730e2064864a2ec6da30ffac4559fac67e0071cb13026"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "7393b2298a94a63b0b4094b3ac4aa182b41a4e9b1c0afc201f9ba2a2f655ef34e50b3fb4d8eb41ee04015c3a0092d4615f0aeea6d189b0734316a0599441b85f"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "a4da981fa5e51675f9a5945cb1e89d05df4e5126a727a343655ab6fb90fe8cd6"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "15d3867226717bf4efc77973acbeee5a625eca5c68aa8f15f6950f92d85f5ecc86534f878051e0d266757fb3652ec8946cd0c4c26f9da15c1a6d8cf88e76ebfe"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "6a94f2c5b06abaaba4c994859c26141fe46387d92d15c321d5b61b777bd16ababed4acd9d28c7aa1e609dab8d96abc2d"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "94a5d4e22ce4263c670dce30c01deb883ac014ff047512a514fc67159aafdcb5e3895cc2307bc31f802fef8748003f30"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/http-auth@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "http-client-spi",
+      "version": "2.60.4",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "fa9850e10107053245a0a24e56cc86c8"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "712b7b825de48c3f7675e164653f9e795f3a0602"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "661b7160a93f9ac268f830cb96c626ef98e1f85fb7ff482c351a13ed1680bbfc"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "0022f15c47fffc2e8119655f457cca5682a787d3d6f42350a40ff6053ff68f6f400cfe318fc5eac91ba1bd46a769fe28c2215bc8a3673c94ea007912c1c22624"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "cbaa7257a748cd0cb3818fa74e8fac9577359d64f10f9f909c078069ed811c80"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "5b2c8ba485fe7dcee7c8aab06ad2b9aa59ec9626e7b6c77a9f4fa2272075a2aee765441a1783d0299d7e8fb00c1cf470e567fa21db8b57b2752b70d7d6014527"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "f6e887a952c3b1a07d7192515184fe84ece13c07aef1abfd5189a86cf49f27e09931bdbcedad7b606bd0d3e3ff3c247b"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "a8c5bab113233795956b4929a3692eef1311104906707366a24c4463debe73cf750634ebeb15691b0e70bedb82d01083"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "identity-spi",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - Identity SPI module contains the Identity interfaces that are used by other modules in the library.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "921cc3075c0d97c28f80b94f366e27ae"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "dd8ea5ac3f94603d9ecde4d21eb1c887624e2766"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "30e63b3b52b19adaa77dec9f94936d3a872d21063fb38bab2bad808d319196ab"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "214b70283fc2b5662ea25e0fd7951bd1d784726e422bda6ffd334b1d8bc30788915eec146d1a3ecb698a068d8f97b4de9740104074db465257b9d880644fd2c7"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "a896ad8766343e095ffc3dff1e1d7a9f9155f11ad66cd4a25cfbfa21cca20899"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "4707eadb4086030b12d996b2a2b51f1c4bbe7b0904cf257a5722b661aec1b74a0be6b93f2efbc047c5551e8f89551883997efdc7f74fa1be98677d1573b60be8"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "fc70a181c153234afbbb56177584b4b7e13f95b8292deb83e831e045c15936afb9ee0fb0abd6b2e13913e1b6c128b127"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "b17f2c7b000454f540256f1903343bcae6f1770ac78a7134daa8a8aacaa8377ba3dc65d2e13a436973f77a0aecff53c7"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/iot@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "iot",
+      "version": "2.60.4",
+      "description": "The AWS Java SDK for AWS Iot Service module holds the client classes that are used for communicating with AWS IoT Service",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "9e650ecfd9f3a9edeee09a9f92670c59"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "a86267fe3d415a5512258dcd806adb5f35b372fc"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "63b19ab574978abc5e6e3226a7dbc3f68367c6c3131838b0c8894bef642d0db1"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "ccf41b4d5f93edcb3096a646495234cfed083373051eed8d30cfe67b7115102741343cc143898ebf6207575c63bf1b6057d44d023caa1c3e77adb48039e67251"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "96b3e361ed73948db7efcf177a6b84688404c7f2cd1e476b6b655b79cf74d996"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "23943cc07366a62d8ee7f8050104ca23c8361ef84877e4c7a8516b2a1aec4dc816a1858b3ec56ac44e54343930a640afe9c98aa1c6fe52ff9cebc480eccdf005"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "60e01ee365af5e95785e5f3d48f2cc78e09c901b8efc067963ad7cf7a05799091b229abe9959885f81c3f5d1959c9a80"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "dbe825b6f5747e35a921c62b0f278996bd41d2df907336696b6abc6cda0dd0769bceac1ec0ab90ade6120b833ce2b98a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/iot@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/iotdataplane@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "iotdataplane",
+      "version": "2.60.4",
+      "description": "The AWS Java SDK for AWS Iot Data Plane Service module holds the client classes that are used for communicating with AWS IoT Data Plane Service",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "b72f9a93821914a2e7b8a889f0f069d0"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "8799a95d4d4bab9cd0b72b1e479188d8bbcd5c75"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "defb73a5ebd1ecb6260f53f9d8d250509cc7cfe4c7e22c8e1d4c7681209f9d6f"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "4973d3e55aaf62f1daae75fa7b99e20cb00d21bf8e32e3fac9206ebaa170ddfb24169cd1c8949c333de3cddddca3e0c6bae2cdc7b3a10544f6d29f4ce3a643d3"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "ce8ec38e2843101bfd3047103b12675e1894e27376f9900b778519dad82ca7cb"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "afe1f450f448918c2537148602eca941a4e12e32b530427477ebca5eacd0af9408b7490a72d59d6613cc148907876d0b7e9d14f451576387b92d824733f06a55"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "897a72c63d69ae9ed0b6069ad9bb1e17eec0373b81d7ba27ce5ca3d05aafb541190e7c03a1756c3d60b16034ce2d8475"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "68720252372c809b38c3143c19fb03c0539489c390fe504864e5cc45bde9d9f4fb67be07d914010caeff3e5efa8a3486"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/iotdataplane@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/iotjobsdataplane@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "iotjobsdataplane",
+      "version": "2.60.4",
+      "description": "The AWS Java SDK for IoT Jobs Data Plane module holds the client classes that are used for communicating with IoT Jobs Data Plane.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "7d700572f84148b5c925faf28e619179"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "3e5dbabd7c559a61fc8ebe8fbaac9066c952c81f"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "80f1e1f5e7ae9040ce6c3cbae081d6ab66807a44336ce68b6b0237b5c718cdcb"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "428f57db808df11f298fcb8ce0327c52cd1f9160e4e15cd3b2f0d63a0a7507508c1fbf1fe0638d6c8c42286bd72d5965bb6084e28b517bda97fd537a7097af24"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "e7aa9ff62061fec61d971416bf8132d12567c4de6a37de1f951c67b5b350a6b7"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "9b27a1a24f3b7f1254a9b3920e5162c805bd85f58e480b3ba3a7c1224b7412311a61f36eb3bd14b46ae925cb5e5b635a56dd274029a7a5e527ba0884f5aaef45"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "b28fb5f79ccfb303d7cd9f1ee9d4ddf009c8afdcc610748a9926deadb5cab892b6fef20af00f6f4240aaa23310477e1e"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "7aa95293a38894e42f6b49f59c4645ca35eecbb6c52585c6a164796a1d9a4ca3a4f98735a68c77638bb5e907c95167d7"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/iotjobsdataplane@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/json-utils@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "json-utils",
+      "version": "2.60.4",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "18fbf22690afa9f018dd4a2d790cb06c"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "752f9ba8519c30ce08415e5f791cc21f42e1f2b9"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "991c929fc0b0466ae296eafe0eb63790c3f4ba17a17d28c3f808472be8613629"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "6f37a5b78845bdd3338fa37457804051740c397bfb48e0b90a2e716704f09fd772264ba6bdff5f4f3bd7b6ab3fb913e1686554a2ec4009d4bd202a182d87576a"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "ebd0e83f3bc901bebb766f8234f45f4e5c731a5c1e9164ea9e2bc56bf889abb3"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "816ff8a6897a66d51ec3381f63b6473523eb62fbd70b7461cfae713dfb4f67d6ab4e41bf6e27a810c9a27f851b290b7c12f8384aa8d98142e39542ad815ec1e9"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "4082188829df839c8dc26fefd4e1ed2262a5780156179e4c4d965ff46d678176ad7fff5013f1941fde6f8f42aaf6450d"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "f2619db821fbe5a3e37713eb8fbc7fa685e6f1da04a5effa4ccaf473f0f584d67f27a1c3dfb9ae66ae5f2172570da637"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/json-utils@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/metrics-spi@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "metrics-spi",
+      "version": "2.60.4",
+      "description": "This is the base module for SDK metrics feature. It contains the interfaces used for metrics feature that are used by other modules in the library.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "fbd560fdf202ba3f87e4c90a44ca0f35"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "d47e73588d038421bf97a9e9e2e01af980682e54"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "ece60fa4e6dc08fddfa68d02d1411c75002dc1a797fa6512477547107838dbdc"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "15261e502c34032b3577c1c8cff63dec460425c7372274b057d6f67eef047f71712d3dab86ad0cfaeeefbe154e5b476dfa90076d22b3685026a7a14b698fd1a2"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "47a466a4c83b3f1c1e7fcfe29bcc1363bf98e1f43bc46b7515edd61a97a5be3d"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "b8044d682e32596d2fc78d60c19ba1f72510d4185a70ae31dec533209886bcdf76676a261044a10e00d0e2b7e9f2f89f146ad288c8d07664e46b81e68d0fd06d"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "e831fd0eb9a8c92512facf6738739fc6719c3501f2484effe047d14bbeb9b36b84849ceb82e1f562ce7e551a7fb4697d"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "cfa4e7fcb4017f5c546a3da7de84b70e9b11d661239a2fb507d9428e543009dad406f370bd74cc240ec4b2fe8ebd321f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/metrics-spi@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/profiles@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "profiles",
+      "version": "2.60.4",
+      "description": "Profile module allows loading information from AWS configuration and credentials files.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "c4261075006273283f69bfb52447f7fa"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "e9bd7587226b07d9a7300ec69d8e6ad4b806f3f6"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "86bfb9b67a6ae9ba14ea5b063817d29829e39657737da37922a5ec37caf68b35"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "ed2164190f91433badbb6412c528bf43a832f3ea696a903017012ba86bbce662c505706c22483aec9c74f65efd2f9a321c5fb3e4c3a8ffd7bf1e0b8359a9083d"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "86f60262b53e9b42415557d1e55a9a61ccf8ca9f689da966e24e21576e2312db"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "de552def2cf38dd7093bfb856ad86aede988494d4418351f43787d522d03f2769da6bfab87b388f1bfd642096c1d3e9ccb0642d4365a84f8c8397afeee2443b1"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "8a920485cc1ea3427de01446e4fa96f2d1a55e03b686bbb2b9e85a459fb56669459f0f67850269956b94e0db202ef689"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "ece89644745590407c48c6ffff9b0dc1ffa54c29b52181fbf819f239cdd2e42030b7846c35adac2b8fc5c2b0a4b11289"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/profiles@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/protocol-core@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "protocol-core",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - module holds the core protocol classes",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "15c5361270453c23d246f5b217907528"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "f490a80307e47786228cb4449994f249acaab369"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "d52eacd612dcaa101dbf48587d68f5bfdb49504c7a0f84fa36f3d7d6867f2a54"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "4e6e52819a1ba3ecb204d31e7bdfee549f73c7d3173c4de41a0c1bf88e555b191aea312f2e1b8c178fc84ffc50da12ade4ca126e3b218857cab90550e4f7079f"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "401a1d8f82eb56ff76dd4ccb335f3131e95b176365a105d09a3c470ac8fa9841"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "178959e0286cb226f35fb7aa9fa0c90731af66939258ac868830bf2de0454c75d19c223afcc58d75450e54476aeb261c3329b7acd5a6af80533d8a9a71f26096"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "18a43ac0332699682221cbbee3d6345794ab753d0a23811d917eb173b21df78bce94e0169b9eeb963c09986ce6a9f65e"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "64bef18c41351e6e55168651b31bbf4e6d7fb185cec561e45f122d4ec917b80844d19183f2873d00022e5a95d44250f1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/protocol-core@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/regions@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "regions",
+      "version": "2.60.4",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "5bbe2ef5e53e7b71928a2bbc786038b2"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "228f224d4e337506ff5c25c018bd841394155332"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "1f24750d3a958a28bd954613639b46be429779cb70ddda8277ddd3bf9b1434dc"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "35b8708f853d43721e98f7061ad1bdb9a508927206b644e9dd70da1e444d03bc679f9a13b1e1e20dd95a620f57ff62f6270f3322aa65fadb1e3e745744d1f7a0"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "6402375c84b5be82afedd529549375aa189c700d8b3d2e3f6e63692a800a454a"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "276e78fd3d75ed01eff64f54bda77724506f0c5332da4a7815fbb950e75054c76ba0bce918901ded160b3dcf4cc00232e791d212c96d1781c131cd48c5eccde5"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "f32232dcdcca0729d3ce39935b059b2f79d132205532adbeb89f6aa2a46be892abb1bd9ea4318421f054fddd78ea388f"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "dc273f9fc9c73d5699c3edd1c6f0d56eceb75864edea8d6769abc6cf37d0bed12945217e5074e72a97f8cd0e815d8ff9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/regions@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/retries-spi@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "retries-spi",
+      "version": "2.60.4",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "1a2a26dd9e46f48fff79764be767d132"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "1be10c17c1cffda402af126f151bb26df080ee3e"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "a24de174b691d69c8f5197651d64720af2dade5ae290ab17d2bc47b114c2ee34"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "bf431b4baa584229a6cae0546a6da7f192dab140b286ecbeceb28afa4329662ee1e71e8784e58eec48b20c9269a576475f832a53848db9cc14f20a3b91b441ff"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "baa4038abb56397877afca9b76e5901c27f3845e72095e06cd6bc5b686d27615"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "a0912e2d34bc249aff97632f0ecc6318e782e4000f452a2ae1ce34cbbd6507d5f2e31c84535cacbf22882d3631a2d9da3cfd16e15fd273b8469fef864b5c9565"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "ea5707d5b600e4c3471b1c0f0c3f2a973a4439317e9d85b1cc6a9387d22a3663d3616d9bfbe51977a9b55b46c5378668"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "97f6e5e39ce215dc27318b94213dd1a677af16a94bbf6e6ec0e06155e98c2b0ed435c935a07de1b6fab8e57af54d2fdd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/retries-spi@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/retries@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "retries",
+      "version": "2.60.4",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "bda70586f5c2fafc8b6e381357cdd00d"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "9541f7b119d625983835952062b7c3cee668fdf5"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "8e3e58591f58f1035696e83eba534bf7f76fdc435c493db4efac78816d79d64f"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "fac22cf87c51549343a830a5f4cf44d632902dbef2f2d501a9c8daa5fe162f2dfdd836d94cf62bbe76a9e4421f349ed0a9c6b1aebfd0d91a4e4e9aad660f70db"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "01449cc83041d2f3a476574fcc2279d39e1b0c332235277e411595cb115fba1e"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "1f3549524da23cc261db495e24d7a110469ce275d9edfb2977e2203371a8bd6738fbd47a887d8a515fc80ca049f20e32f6dc8e8a1d23af229e1de902c9c7db52"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "733171ea5567b64dd0eccafa2888669c2a8f01863670e52ed685ab0bafeef9f67931d95e78b07d206a359550dbe6dc37"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "0013bc9de17b48f88e9ef54d4b08333d0de7ecff622ff490498531daeacc416da410011fc10ae4c562f7501ced483e7f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/retries@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/sdk-core@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "sdk-core",
+      "version": "2.60.4",
+      "description": "The AWS SDK for Java - SDK Core runtime module holds the classes that are used by the individual service clients to interact with Amazon Web Services. Users need to depend on aws-java-sdk artifact for accessing individual client classes.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "ba174a7602558f9c18e23029c9170464"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "ed28f5a2f2ff87692c9f349c8742bc7d292be519"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "1bb824272879909b7fd3263009a4288d7ab8e9e8fb0dae45d4069f5134efb719"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "db95cd5b9a6070f0939e173b2f20bf169b44f7d24d8be0ff4d535997c8fc4a40a5460b2cdcacdb7ec284fb6e76862613d3fffa68c3ece7bb7295d12c8c84c72e"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "573b59958622ea851d2226aa7f7dac21545b06f6743f55ef5b76d17973f8ce3f"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "240b619d50478db28f512ec4b3280839ff707a5ce33262d285dd380056a67dee7b79385ab869e32df43d102d7a31f8a66588fe58c33b62319f5139c5b18b02f2"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "d3606c247f6613ad9879e0d47f9daaa4914f999ef3d1471368f0be8427e6024ef4307c0549005b72e5247c44c58e9919"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "173c67b5e54095b4f4df155c468aa0a160e5478f1f937fd9cb3fac01b807e0d6389e4b251aef38156ef32d9cd8082b3e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/sdk-core@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/third-party-jackson-core@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "third-party-jackson-core",
+      "version": "2.60.4",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "f2f8055072b53b554fff0fe14ff81804"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "1ed0b4e947a57d94f7cd8e8b5c804185ad180c5b"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "3615d9efea004aa68da71d293d8c8bae6fbc601981bcd67f1c2e83702d202cfa"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "a456bf71d45172073a177a31e3a294e3d49776dd23ed58adc972fe3fc7c1cdcde00ea8995d5a0dbcd78c02ae734ac018bc1d38950922a85272ced98d4dc3eac7"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "06328228d6c98266cb087b6d7784dc9f066bd858bf06ca41e5d3896ac4b5b0b7"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "aae5e72e4244742125895d260f7d0bfaef42768719acefadfb4cce46e423ea1edbc985a54156bd1d4d366d05f06d326fa92470ec5f27b2e0b3ecb353c13c38ce"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "76614f6fb32cebd880e0af47dd28128131935ad51723209792025221b93bc42138e342c198cecf02e7dc760b0c7b5e97"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "07a3fe2225d06d488d4f377f0a6a0b2275ee6c2ff58a74646cd8a7d63eec0422dcd478daad6c50c1f86827d5c9b0c26f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/third-party-jackson-core@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/url-connection-client@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "url-connection-client",
+      "version": "2.60.4",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "9692f67f3bd5469a70116e4b7b636268"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "13b53f2e937a2a7847219a64a684f27568deb84c"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "9c63cb7401085f0fff39d58b5e2eb99f2d09b1918421005c37bfe5fe38aa9f00"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "e0410cd2bb3b01ed116b1bfbb36ba48e9959adde85c0fe5d046cb602818888abcdbfbb8412b43a038e9314465786757fd87982b175219380dd1fc6f3dd71b718"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "0b2e65d496eb1cda9594f3fc5c3bd5695acf32b953fb042f4d24239900a03fbf"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "f4f689f204d8c5862afa8729b0d5d158a9c692877d33262879301b933615aa24d8c91f8676ba4b99eefc13143387151c939b8a0f240a6c0b3579c793a8e5e61e"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "2564d46cd9f0a5aabfdbd18206334a09baec61181f00d26b24bdd1f1525b74bedce59b8eea7d0757a954e2656dc2b70b"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "f2f5c8652404370b9d67b3e07fb2befb0c77e72fa618572f11ad9f5d64ddc0c3467c0f2cd7d2b8beac796e5045fda8ae"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/url-connection-client@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/utils-lite@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "utils-lite",
+      "version": "2.60.4",
+      "description": "A package providing minimal external utils.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "64a2fd0e07172a227294c06e7583e1a2"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "3beb44ed025f336eef8f2428769b8192b7167e3f"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "727b14bdfa557cb13a53a5c9f19180e28c4df9ad6de220ce4f3d2b4cefb8df0d"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "ccbac708e751b5d69c603de31bd803b74c77a5318f16fcdacfc155355500ddb223a98a6ad63f54de5fa4868a801fb9cbe01b23d5d9481361cf8f56a668e41dcd"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "50d211ef4e78d0934543ad07cc0a19f0d87e9e0cdded7226e1734ad9f7dc00fc"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "2866b417b1f85e97875d301f4ee4cfcf949d097a42d6bfbe77c34aaca7d5b93b3798bfd43636609687e5bd5dbae2334205877af46bd41dd84e3f87de2f1a160f"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "db5541c4a2f0e1b17e93e9225764ed723aea4c7e454528a6dc2a21395b236970e493a15b9755e7208e3d60924f96b375"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "6fb42ecea13a0f1fe1681b5bd02cc4128d784354aa3721deffa373e61e7245cbd63783a3029c974c3d783308cb4b95b6"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/utils-lite@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar",
+      "group": "software.amazon.awssdk",
+      "name": "utils",
+      "version": "2.60.4",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "df5d0dc92f29762556847278f1e18fb4"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "9f65ad01ce0fe0d7b9c3b9c9e95e593785ae8b12"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "e1cb3578da5c14677ad57642de2154de4f1148022ef07f23db81d2b5f64e20aa"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "9317db192f143634f99ad940a9c2c7084955b87e259e14bcb6bb1170230e0c1cb712778fa4217d8adb3374e2b2f89599b8ab577ef4a78c595801578e2a61fb2f"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "f01fad8e83c7224641fe7aaf0c3adbdcd55dc29d42eb93c20444b23d9f4a788b"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "185dea7b00caa5398b3ab1f288e293808fab2889faec5ac9bdd7501023d4d41e895d90c3199797055d41e02d5b96749829205946f627388ff3a43ca2f23d481f"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "773ff57a274b476c9c8513dbefcb10319fe4c73d13d9caff07d0cbb5c1b10762cdeace28acef8f026cc1204e31ac0177"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "b4cc8872fa3a8060b619c03af546721d4ad7c4a3de38557c4a25c18d953d0f585c6393d7c60e7364273914be11c3e3f8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar",
+      "modified": false,
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy.java/bom@1.9.1?type=pom",
+      "group": "software.amazon.smithy.java",
+      "name": "bom",
+      "version": "1.9.1",
+      "description": "Smithy Java BOM (Bill of Materials) for dependency version management",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy.java/bom@1.9.1?type=pom",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy-java.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy.java/codec-commons@1.9.1?type=jar",
+      "group": "software.amazon.smithy.java",
+      "name": "codec-commons",
+      "version": "1.9.1",
+      "description": "Shared utilities for Smithy codec implementations (number formatting, timestamps, base64)",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "578c7097da45a5847e009395fd64997d"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "9f9f6a7ad7f4718a1796e4b9250b14be45aaed14"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "a58b3b2fbad0cbce2503da9f98d9b47d5c9672074cf85826fdfa28bc6c8c9e53"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "a579768e71a2815cc43b76699290ebdde356672c7e70451ac550ed111950f2b27cebbcbabfe5122a68f08c37990775a7d04167ee40a65b1ea84edf0a6390ab86"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "992b4a59ecb631f965cdd60280880fb1e544a514d66ff3a471d5f7b27a7010ec"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "6f13ec76d55479b4b2de568c0fdaf6ad00a2b32718ef15b73a31b0514a1f57c31dae05e213a4c24f08fd714b7a6fc961e1ef92365978f9bfeb9df8649ee87b4b"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "fab11d51ad9801ba17e16e9731e3eab54fcccbc7c54c0dbd19bb736940308dc2f37c9e04f565dfba04d53d157fd6a465"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "63c0bf46172e5d9552f249809244801e8a1737c1780361b0a462e0ef5467b328dba7b38861890876dc8076c1dc950e5a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy.java/codec-commons@1.9.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy-java.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy.java/core@1.9.1?type=jar",
+      "group": "software.amazon.smithy.java",
+      "name": "core",
+      "version": "1.9.1",
+      "description": "This module provides the core functionality for Smithy java",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "45287ac3e6307a1a8d27e05c65ae41e1"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "6786cd77f8a88c45b4d6e85f5e63e95045819341"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "708052421c4944bdaa8ccd0b82ee4ecf19a6573904bf2aacde7e9ee0eac904d7"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "2e187acab2e88aa632dd3486622ea89a4430f46a4407b48a6ca661311bc6f15cafbd3b3e7ec3f0649519c22f162437da0885ea45c65ac93f84359c151a502581"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "0e5e7571a5a662f390c6871841b91b197f9b4741cab02bc10ef268fd9c63d1d3"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "e508c04c6d654c567f14fc247979be11fe327f262e4278bfc7bb0989fde224dc5c6f5702af5489ae04cbde34436ea63ff2f2c93ae9bf0861bbcc4634cd253410"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "fdcc54ce0a29c697ed03f8b17567193965e425381515317774bd4b1dc66915cd1c12dc88406f823a9eca15dd8b6265b0"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "9cadd3e2d41612e23c956d40149cf590c21c6f6014596929ee7431fb9885aa880bc7b1e3c6f8df8cb58a4ad193062d55"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy.java/core@1.9.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy-java.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy.java/framework-errors@1.9.1?type=jar",
+      "group": "software.amazon.smithy.java",
+      "name": "framework-errors",
+      "version": "1.9.1",
+      "description": "Smithy framework errors for Smithy Java",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "0391713419fdf27056c8e0cd8e7de6c0"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "577d767d36b46f95e3c761b69dcad2bb4e960dd6"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "e18375e3155646603a7f018c1a6146e3a468217ff1578d07474229ddb2fda7e6"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "025fec5b36e456736e4973c4485ab3e0fdf818e59b2495cb2db218e96adf4d094b9ed39de6577e3bb98683d4e7c053bd3183a17c4268bcb5d2789f6f5288f9a2"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "3d623605ff3b3b06bc09581aafbc2a0be9c2f74c519d896f674043b48effd5e8"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "cb2f9ebd7642943ddc72c0fa394a0a0a849bc6effb38f83a763c9426fc107667d711b9ff601fa38e0403620d52d2db02f31a9484e8d9aed11968423e76255eec"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "4305c684d9f173b62e81e7f3a3b8c8c5ef6def8ab377063bdcfef38017309aaa1c33327923679b782d6f86179c807644"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "7935740a166a10284c5ccd5be6de26ff91f05b393a2a9203020237289727f1c456007f145216931e3e93f100ea1273c2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy.java/framework-errors@1.9.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy-java.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy.java/io@1.9.1?type=jar",
+      "group": "software.amazon.smithy.java",
+      "name": "io",
+      "version": "1.9.1",
+      "description": "This module provides the common IO functionality for Smithy java",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "df8bbdcaf4098a344b5e530187599289"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "a62a3c88da5f6f8ff534bfff9bfa1c89d0a9d262"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "9fa17f6853602f66951b775434a04b0a75ff9923da9be89c58c88f3d4977adcd"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "94b91b3089f6ad4cafe3baf66e46e8978119890b948abd8c48bd38f33adfa94d3bf830fc4573e0a87dc307e4d1466d74c2229039bbcdf4283cd04d14c855e321"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "27c5c056fbad4d8d9138a9c5bcfab29156376734d46219d2028ead917deb1afe"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "9c470a164781fe5546038c61ca69164f5b641f46ba153381d04c21cccc88e27a67e34b312f785579d9df6c4f95a2b6e450147e6cbaaf3ad5d4d730eefe69b5ad"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "b4a762fa5c90c2ffa4e793a23b6d26ffb60a92d9be771733267dcd4191f9cce85ec3451cd18d9d050564cc9361e4f1b3"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "6860fb773604ae4fc0313aeec5e69e875f5441c5bd65ab719769d9b8a43bf1c57d3bb885213bcc45469ec9797f018088"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy.java/io@1.9.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy-java.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy.java/json-codec@1.9.1?type=jar",
+      "group": "software.amazon.smithy.java",
+      "name": "json-codec",
+      "version": "1.9.1",
+      "description": "This module provides json functionality",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "e99419e25d97b221f5f9ac8052656dce"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "b34ab17868647341f8f5feb88c58544e270a9c1a"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "455ffb7e2ae12b2a92ad2df279904a5059a6e488ab8c4a1da103633b187d09c8"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "dcfa6f9f9275606d144817efc7c8819f312ce8ed147d991f33de1d8fc0993cdf49aa13b6754e320a1a0f27508dfcdf52aea41b28dd69e5caf6d7a135ac205aa4"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "bacd387c2b937c185455b2fbc118c8065bcae96448c0c7b5cc72d5ed0038f013"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "5948285eb662bc932c0ac84d195f6d4c07c52afb11894a1fea0d076763861697c40554f9ac3a1d78c68b5fba9ecf42f6dd55035c0683765639fefe84a261df59"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "644b2fae5f0d818a74c3f28c38e2a9b3db9775da67e7c36d7f2e02fb33c968de7fb8964ec9f2799e32fe2a9b67f22707"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "2004d4ce93163465efd250e8cf5cf42651298485f95922c3fd69917938fef9026c84a8c4591e377318aabe94a0298cda"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy.java/json-codec@1.9.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy-java.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy.java/logging@1.9.1?type=jar",
+      "group": "software.amazon.smithy.java",
+      "name": "logging",
+      "version": "1.9.1",
+      "description": "This module provides the Logging functionality for Smithy java",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "115c8fa6c9c656faa2c8a16e48c0799f"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "cba6097cfdec3362de94240d0f904a9f7ab412c3"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "e3285edb10537438c54065baeb4637421eb4a025f6d5bee30fb6af693c32d8e0"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "a14e316778a5edfd9fc23bc16a4a672cb1a84329a2b998cf49b0f5e8e45e2acd7634d5e15989ab42865b74b2bbc391ce27eb892648ca9369c13830001ad7c2b2"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "25bede2da05e1a5451bbd07c952e6460388eff550a8f21dac7f3f0cda8001ba7"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "abf652a2714f32c0da337c79b8ac738d80ddbfb07bda99b6ebcb5090cc0b174f8daad8e4072b64a560f7b1fc569319cf9856b7750c33c40886a855aadabaff5e"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "b5162124e9aefb07cbb181f5d60459e36b7295bccca5df2999b06b57a1ab8af0d8b53560dddc8c189581769f7d379679"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "9a3ab97e8063dd95946b91275cca5fda4dcb6b9b638abb4538dd8ed7fd3034a0c0ba42c83daaba9c27ced016fcf11857"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy.java/logging@1.9.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy-java.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy.java/retries-api@1.9.1?type=jar",
+      "group": "software.amazon.smithy.java",
+      "name": "retries-api",
+      "version": "1.9.1",
+      "description": "This module provides the Smithy Java Retries API",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "466d5138e4c34ae3d30f18ac58ed9666"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "c125b4cadad662ed9cf545ece2b06770ad448399"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "95d3aaa9a5d1beeef1533279393dae9f5f0de231332941777d01996fb78fbb9c"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "ce4fa7e3b0feabf0e6f7722b90e336dcb1c255718dfe852c1c59ab065482fb47b5948a32be52341aebee9dc98f00a23902283a95ad661ecb58e3257bb0b5c293"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "967ef035410dd6d57bc70c40fd7d2e88ee18e7eeecd77d601bf2406e94581ff5"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "8f325d4c0480a3939afaee1c090d0ff47bf2517dcb8af058ff4b7996e70478dd53f5be7df6ce0245e44def65320713d19d9bedf91285a157279eef2f588b2682"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "5ec327320f048e6a4206912f1c97cca2bbdcaa756674f0144eb7c2fcfa2a76b85daf0d4fd681e1b3c62f5f483f8ce869"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "39dbcf0b7e7799386feaf02dff9b8a08e08da8f562a0185549d8bd7ad79cbd07c81f6734b423660afa35c7baff64ed6b"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy.java/retries-api@1.9.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy-java.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy.java/version-spi@1.9.1?type=jar",
+      "group": "software.amazon.smithy.java",
+      "name": "version-spi",
+      "version": "1.9.1",
+      "description": "This module provides the SPI for Smithy Java version compatibility checks",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "79021dfec15e1272c3e35955ff93c1ae"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "edc1b9bd1a235b8d7332551c0865f4724b0c89e5"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "11a858409fbd768681f2870cba6597f089686782930ae2e50da9d754330cc30c"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "b213251aa7ce61c4c378cb07fcfa32232f12f4c8ad93fddcd1d8963551524abe4c6b9a0734c919becc5b6b4193d14a3ed6767a787d106e3ea18ced10350d1245"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "e5adc9e517358f554619cbb1e734898e85fe68df2054ed0899ed2c9bbcd7bcba"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "61b613a59dd44067fb1917e952861ac1283dd900cdbf0c668432eed1b3b4301c2c82dfedccf5cd76760b721ef7cda08c1d2c06ad6574e48fca7b7d900b8fca3e"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "4ac4eb42aad68eeedd33626cc26d60534a6fbeea096c4bb0ff5e8a5f036919b8a3755582849dfcbebafa6f6d97aa7fcc"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "410fccd5c59f2d9632e7d5fe46c246d54e4d2cb5b0fee5039575bbc6754f75280777385d9677b1b371810513cb6bb1b3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy.java/version-spi@1.9.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy-java.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-aws-traits@1.75.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-aws-traits",
+      "version": "1.75.1",
+      "description": "This module provides Smithy traits and validators that are used by most AWS services.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "4f99df12bf90e1e5118697812ede1927"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "4a934bdc966498459014bd57bf3fe3a7eaff49eb"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "eb7742ecfad7c9ca5a6051c6f600b62ee2d92cfb7040c11be50773d2d936c8d5"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "92f9a2b03f53f271bcbb83b97f8a46e22401019ac6a8f62a36078af98a741162f11b9ea3e8046dcacdcb8353d102a805fa8d20407f1baa89e350c482fc033224"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "53b6326527602c5ce834d35b7fb3f399339577e8a7a7f241653e301992483698"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "08a1b51faaf1e4a943dcd1e52859ec010d8dbdbab537aa7f5dd7303b1b822f20445a9139dde87cf81af0357472ada49be3ab5549b6b53890632b4bf51a6019f0"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "17f52736befdaaa6d7618207300b9c0d03462ac605e2af6b048dd6577bad9d62f5621d37f09950eb850f3529034643d0"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "b8d09623ab2b5bed3b9c6f8ac440671c5e373ce10557905978a44cba4129858493d2fb89b612a67b80b8bcb6b84c43cd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-aws-traits@1.75.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-build@1.75.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-build",
+      "version": "1.75.1",
+      "description": "This module is a library used to validate Smithy models, create filtered projections of a model, and generate build artifacts.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "7d56b0a984da38cb76ecf21f0d960661"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "b8a57768fb5a74f8a2b04b352c4b54bfd446d5b4"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "4d83264beee79e716ad1e8c3d5ee85f982f524550e8d86feca26eca406b0dcea"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "75b7e81918b9a45a57d22bf78f066716a4cfb455c7dae3bbfb862c7b22ed652e65122e39a9e90656b296acc35e01e211e6b5aaf6b1cf7ccbd4a8764a383d63f5"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "2724feaf1527cb93a9b6209349a976a5cf86008cf3b5397a13359c46db75e70e"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "1ee73c4a7b9dce9f57b2dba20ed4262a055349ee3529781c511998bc32b70931f64c9ce55a0a28e31848caebf65f17be3369f0400839626a3edde6d44be0f57f"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "c5e70a07378a5a131902774f50beb229e6fd00f1518670cf0b0e211fa1fa60e2fc334bad8113692bd298f75b75016d89"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "85fc0d25051127a6c1bdeee2045c4c3e8824b7f4d18d614e657284ff1626f9f72d7a920492c618bcbce50d5bcd0cbd89"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-build@1.75.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-cli@1.75.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-cli",
+      "version": "1.75.1",
+      "description": "This module implements the Smithy command line interface.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "7d60be143c6824d9e79d5ae16500ea7d"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "65630779790eb3743fa74b1348fdfb58f373e801"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "cf0809fc1db3085c3103dae061e513b219a78bd103fa041b1556429831068913"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "5d7cfce7ba58f39fb11834588207260c50fd7ff8f4064d60c7463480e349501121e53441455c392c3695267349910ccb6507cc25da31e0052d8f64146afb52af"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "5d1c6dbcd8a864c44aee75fc2d9479f175475243ccdf05078e6f33c9fcc6522c"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "bff696f42d42e5b724df155c37eb8735052826b7f628db5cb2894e1594309983199e63766d28a5ddcafffd2d68766ed82c1a69235a5f266645d1a3c58b6df448"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "8349811a3bbf1bfa1e24c8bc6bf744677762ff81e0347ae146535c4ebb869a8ef69ba6d707ed35f3f1e088ed687a4ffb"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "e64939ceca5af1b07e1f73e4d33fce29974a27db7e9f26ec6fb55820f6302623c20c34496b311452c20ccefc32bd1c69"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-cli@1.75.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-diff@1.75.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-diff",
+      "version": "1.75.1",
+      "description": "This module detects differences between two Smithy models, identifying changes that are safe and changes that are backward incompatible.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "4331df41ed0b15bde9eb1bd73923fb9d"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "b6505167c709a0e3e1390ac05cc0dba6f2d6f7d9"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "731d102e058ca71355b1ca0748e60ad6ac89c02a81ef724264edcb0725c5114d"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "89cfc07f66fcd328dbb2c3520ae6e7634f88b481daa55f69f12292cfa7f44044c4a8054fcbc3ef56655925e118b49302aaeecbf5f3e47bb3b812283f9ce6c6f8"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "3b9b9d5a75b6ccb55c80b833beb16f0271a5acaccf985a791c8df331a062f61f"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "44e74746f02f3e54ada4018ef268a063a618eab7bcded9076792f7f008b715101e9ed47f93b2b9570d6797eb11b2266468295d6d41b9566ad8ae3b4da9f4605c"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "09f7162ef541bf15963f83e305f9bd1bcc312619db99115554d6232ff845b1c1975e60dc62429051e446b030fff2170c"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "156c18b3b355dd561e3f1158f5f12bc15688d15914cef9383391a4a795c506034307cbdfadcb2b8e7183faadef1a0536"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-diff@1.75.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-jmespath@1.74.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-jmespath",
+      "version": "1.74.1",
+      "description": "A standalone JMESPath parser",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "847be2b8cdfe440f99c45cbbe4419f50"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "fdce6b89b838c0ca16eb302e873fef493a187ac3"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "2abf99938ae88132c976d73880d42d75018ea9c68bab08c9e48d205306a381d6"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "5c9f5b5264ea653940f5b9066bd289159534e1cc6cf6efc0358d517c40fe8e8c14a14b08c12140f3053344f215941d422528d987bc318969f89edb5682b3cd2a"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "0b23ed18c21b926c75433b41f89ee044c16501e11ba1f5edc6d18ef4891422f5"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "723b0b3641a5c897978d925c840bef4101274cb13b0b4749d5841baa1585ce9b17cfd2cd37653ee2051173afe6bb4ebc40199c86454f2ff621abea654d4bb8ec"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "04ab83528a343c310979437ba65a8ab962cb84f5d792f3f7bd0db0c6df657a7a02167ab418f43a5e1ad646024d2f834e"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "df620e9899bcd03f1d1f7ad41485e9f9cc8a3cdf1c3898ba64b94ade79eb433b847e31938514cd03a0715746305e3e22"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-jmespath@1.74.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-jmespath@1.75.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-jmespath",
+      "version": "1.75.1",
+      "description": "A standalone JMESPath parser",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "d48984b7e63d6ddbc167c55d94d13d80"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "a805023d43d3af14605a721b9e93e9d291faa033"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "07d048deb3aa13fb1188332514c028e02da79dff151885a8c62ea15f25476aee"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "6ee99a4e205d3c85a3f6456c377ad258c1a48c756f3b24868039c83660d177b97ccc0e6c9d3ccde72b018fd120065d234c9467703d6c381cb3b6268d8eec13a2"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "9e7812fa5fc26fe5ec6375f9d971d2a21a35a71ed14c59ae7943d9d24f73e8f0"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "c1857583581a59e2e4c2c9bb21bf4bb12ca983bb34dc6473b21b440903a5a0c960920a070992c7453bcee8e75b51f205013e00c8f1b95e26edd83418ec57853b"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "56e162df607b57e5441c1e21cb0c41331ea3672e9d5101ea2cd562a3291455dd2b42e852167196554aa8ab5a3fda911a"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "204b0454147059a0edde3db9e9fecbfbadeb8eeee0096aeabe9f520719c0654832e73a5f0c96da4431483743d33a068d"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-jmespath@1.75.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-model@1.74.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-model",
+      "version": "1.74.1",
+      "description": "This module provides the core implementation of loading, validating, traversing, mutating, and serializing a Smithy model.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "aac696b7a853eea8fa9d20fdec5baa1a"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "5733ab524008736131f5410309564b7c2a2b50d3"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "d04a2c5ad5a727b619ed82ef87035e7e282c40e632cb06d9993e53049720c883"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "1894388a032fa51970d84a31f0a232bea4924cdd17ff1390764e7f82a52e7bc61198ca9fa037b57aa90be4c65bb82076720db539f703942c17677ddd6245b42a"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "23b138de998c3bfac1c595bd532f02a0ecb85de33d8a47dcff338efb34aefd65"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "753a2087650afd268da9472263622bd8de535ef6926901a56292225b1393e307b763dbae9492f084f342adeb33a357a9501c67f1a960861c53aba400cc286059"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "e6d92ffac9e7ba4ef7b0166561401ab0d6c0b92c97fad963a65466a02eb2649b749be1281bcc2e4ef356bc7a2885d183"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "50f45eae59acc654bdb6a4d29d7b4b3469f3d9aed25e723f36d838455b7e7bf76ae73e0ca47445dca0988d36b5183fbc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-model@1.74.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-model@1.75.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-model",
+      "version": "1.75.1",
+      "description": "This module provides the core implementation of loading, validating, traversing, mutating, and serializing a Smithy model.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "7f19afc67ea08ed00b60525a238184a4"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "3b217ff9d714b65fdb164bfafdb7aa77097b61e3"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "0bae1221e522cd5cce27eb12bb4006c6b0329a8b528819c4070088f84e982f2c"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "7bf1d6ed2b22c950b55221790c0df4dab74fb7b003dc0d92eef0d73f3aaf23466b9ed2a30250fefeb68d2ff07b41ed45ca360f12cf7a0e3f2af42cb484dfe162"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "65fd87ade3c92f032bedb1dc325e997bbe2a07e0fc989313e2c504c9b0c29c91"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "ebe1af22d3e32590e04156122798e1172774fc99c2006fb83ad5ec737a5dd894a2afad5e0c855d1f830ebef7e77ee760cf8ae9cf93a887e230a31c34d9eb019b"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "c7262374130dd3d43dc8f36dde5a3e0c9872f0da0ffa9e2721c172b8b65a3b8e68f0f007d15d159f801f373cd54e09d2"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "4adceeeea50efd0816a66d8945739db3488f5d2fdf69282f34f1580f6726da8af28d6c24ca6cca800ee5a937183391d9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-model@1.75.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-protocol-test-traits@1.75.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-protocol-test-traits",
+      "version": "1.75.1",
+      "description": "Defines protocol test traits.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "e73eed6321b5faeac10a314b8e191cea"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "1377631f9473e2f987448ba1a7d054220bd182bf"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "be0af3d1c6d05981e6ae4f4d980a156e21d93be8c7d2a5e5eaab57b24d140b5e"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "a926238af13432f49fe5afeb2922fa2936ccdaa534afc1d2c882e3f3f072114b5754f403b835413e128fed2e0363ea854685bc9a819591dc0faa87fd952902d4"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "904fd3b8324d28022b08ee87be2ef7c6fb5d9c060b27d9d6b7bae09bb45f29a1"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "68b57f68c1808dd902ab34cb70bfe24413cdf731eddd6dbafbc56893602f3d87dd8c42451a57b75d356334838159406cf0df439d13476b6c318ff679839a832d"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "23a2fcaf48488b958ed03362562e5435ec4a6e88fcbc7408f9a89341f1c4cf7ed8ba62936e0b536fe5a94e97b8d82094"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "982dbd5574a49d93e044533608a5de26f646eddc8e3efb76c8c5c536e003495eea7e6b4ecdb21809d3e8e8b04f013dd3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-protocol-test-traits@1.75.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-protocol-traits@1.75.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-protocol-traits",
+      "version": "1.75.1",
+      "description": "This module provides the implementation of protocol traits for Smithy.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "a398b6d5c0492defbffe4dca34d65e18"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "4c4682210dca24be1eb0227938ebe5540fce8b0f"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "7cf911f666b35ae9731bda015d3a0070c03a8499d98f0bbcf6bfab5e550d7c68"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "af44a8bd1fe8532eb91a1a4a7177d3ed381806f3fb71186a3150e5b86d26b0e6f5e88e23446a4aeb88f0211272f443cd6436d543f895d3f75fc2ea0c118910b9"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "b9b1bdcdbf7a111128814e31b4e6c1a289d395c15525e01101816aa29c88803d"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "61a18709cdb8ef8a97e45a689bc1ae27d522ec2aab3480eeeeaf28c5badd7f21d832af48b909af66c1b95a22cf79859cc0e652d70993f02a05e4e5349205be3d"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "cdfb827547ccca75e4e406ebe6f4f85a71a8f94db13c34b7813770342635e0b5eb2abb81ba85d6823935586d1f75e952"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "014860b5d14f0ce3e701e779c88be1b614ef857265e178fc7913aa1548b3882414068e9195828607ab33065094108b43"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-protocol-traits@1.75.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-syntax@1.75.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-syntax",
+      "version": "1.75.1",
+      "description": "Provides a parse tree and formatter for Smithy models.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "d29202fe8b49b3d5343baf6a482a5334"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "9aacfe174441bf410ca10ba7ebf57b0833b65cb8"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "e50373bc02a568cac4275b02db963c733bbad7f9534999c2f8e6be57c655e41f"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "ac0d44dc94e8a179a0d8b7f99773daedc8c63a72f1fc1069f9d3d95ad3e77a1e3f64546f9d5d2fa4749cbf734f904fcaa08b98ebf83527601aa80480a5fe4759"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "dfd3641c2ef4c337dea50325d1241da34231b8d45f207624e59f7d1666ba5802"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "71fc3aaf5e8f73279b309618f996237ba14d3c6e302394c099f6a511511f050035f4bc537adc323d9fc94765d4d890bda0e88099d529c7d05d2abd2614d68ca3"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "420039a0cecf8e2a84ba72fa22ad364f3f54329947d7192e2a9d1f5b0cf933abf4ef87a2581497150cbae285a96ff1bf"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "ce67938b94432468aae2fe5df7368161fd9dcba5ddcd602c97882b1774c9b5917fe5bef961d8d79b844aee15f324d42f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-syntax@1.75.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-utils@1.74.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-utils",
+      "version": "1.74.1",
+      "description": "This module contains utility classes and interfaces for Smithy.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "9edb118337e6a93b245ee901fd93fe0c"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "8fdbbb9337f698e1441daa2c1a378ad641570b1f"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "40854236654b9122bb99079c3f4be8af009dedb20f5e11ea14a19deb1de62a52"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "eff773b8de6b1b82bd68e05899359dd9524f3def782307570a36ceedb1c55551b360d7af33e8e851c62d48dd03c434887d1ce6aed12dd70363b8ed37971546f9"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "0efb0cb4ee61028163bffde1b106c430246e4e05b397455953b9fad4ce36ac7f"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "a1506c58f826a534f796ec01829cc6c693c1edbf81e06c75dc49247287885cb549dfb88268f7411f8387c0b6b93d7886c1dd568196d34961b5a80dc39d3f70dc"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "56edb9cb6556806fe3522c901ac46e3f0b72c7ed6eebcdacf8d2e93f2976919e8f8cd1836a32b2e3bef305cedb8d2f06"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "fa6459615df81446757a4121265af5ffd0fdffc6b3d97c5327668902688e659bd5257b57def1c0c2182c13df47cb64f3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-utils@1.74.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-utils@1.75.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-utils",
+      "version": "1.75.1",
+      "description": "This module contains utility classes and interfaces for Smithy.",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "9edb118337e6a93b245ee901fd93fe0c"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "8fdbbb9337f698e1441daa2c1a378ad641570b1f"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "40854236654b9122bb99079c3f4be8af009dedb20f5e11ea14a19deb1de62a52"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "eff773b8de6b1b82bd68e05899359dd9524f3def782307570a36ceedb1c55551b360d7af33e8e851c62d48dd03c434887d1ce6aed12dd70363b8ed37971546f9"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "0efb0cb4ee61028163bffde1b106c430246e4e05b397455953b9fad4ce36ac7f"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "a1506c58f826a534f796ec01829cc6c693c1edbf81e06c75dc49247287885cb549dfb88268f7411f8387c0b6b93d7886c1dd568196d34961b5a80dc39d3f70dc"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "56edb9cb6556806fe3522c901ac46e3f0b72c7ed6eebcdacf8d2e93f2976919e8f8cd1836a32b2e3bef305cedb8d2f06"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "fa6459615df81446757a4121265af5ffd0fdffc6b3d97c5327668902688e659bd5257b57def1c0c2182c13df47cb64f3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-utils@1.75.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-validation-model@1.74.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-validation-model",
+      "version": "1.74.1",
+      "description": "This module provides support for validation in Smithy server SDKs",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "e8f5ab0e78bc213adb5d22810d1b5f3b"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "f0c464623609f4fc530cfb7f5fbbfc6bd9eebf55"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "1d3c817a205800b9f418ee7767cfac1526f195b4e5c8681beafb53076cae7610"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "64170b5e967fe5efc23dff0cb6363e7bcb177ceb9b1d69e31b19256b2a702d58adf505b9f49bb351486cdc741f734b1caf0a87ab82eec233f35d10b7ec558b08"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "141b51ebc807626cce7e0ac3e0c0d0c2c373d27ce304f50301a651a9c75933fc"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "b9ba3fb0247d712fcdee16cc2bde47b97360b4787d18077efe668606cff1db89d2ec55fdea373a2cb0f7720172f22ac59f108b6bd765c2ca46c88dacb44237d5"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "d2df108185d62171079006298ff3e226362938224e6d727a0253d5cf1d93516319a117fc1d620c4e9990d93aadd3c588"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "7846cbf5b1a59403f391ac2b05383014c0ce28fbd17fc657c700ab57eeca64bd9b86bf506192f43233d8c7a7bdb29b14"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-validation-model@1.74.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/software.amazon.smithy/smithy-validation-model@1.75.1?type=jar",
+      "group": "software.amazon.smithy",
+      "name": "smithy-validation-model",
+      "version": "1.75.1",
+      "description": "This module provides support for validation in Smithy server SDKs",
+      "hashes": [
+        {
+          "alg": "MD5",
+          "content": "8241b1cd3c2a2dc5ca29eac3ded5e456"
+        },
+        {
+          "alg": "SHA-1",
+          "content": "604643d37bc29a6dd0f0f25536884c35bc90a6e1"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "ab8c3024abc05305dd11bc86d30b36b56386df8d80b298fdb48f14dc95413079"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "d6fc3c2e3b920430ad342200f162ad52596eb8151009e30d90c277d9b629c54355b405492ea9a0a2037dba2025a079d78713b4613c867012ac375bcf04ea28be"
+        },
+        {
+          "alg": "SHA3-256",
+          "content": "b76ecb8b256caaa13c0c44d7204afe991fdca83c6e5bd6764037b734c715eb58"
+        },
+        {
+          "alg": "SHA3-512",
+          "content": "ac2b2a8cecf9eb4b6c63e344cc6d2aa0a01b8b6cab236ab3036ae6af02847025b3ca28c89fd2c936f6b6552acab630f6a25ba84336891cdb7970a6bfae1b939a"
+        },
+        {
+          "alg": "SHA-384",
+          "content": "e8c0faaffe39410339997228e3cc98805a11b859374ca756bf7044408d6f6d4e155393bd0772ba73f5e6458f5e6f082c"
+        },
+        {
+          "alg": "SHA3-384",
+          "content": "ffb1d52b759aee9e65abfe91ee896aaa32f8c5e1aa68adc8d9aa443f1a241cbaadade8e1bc83d671e9ff1aa3c6eae901"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/software.amazon.smithy/smithy-validation-model@1.75.1?type=jar",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithy-lang/smithy.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:maven:package:test",
+          "value": "false"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:maven/com.amazonaws/aws-lambda-java-core@1.4.1?type=jar",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/com.amazonaws/aws-lambda-java-events@3.16.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/joda-time/joda-time@2.10.8?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/helios-cloud-lambda/admin-api@unspecified?project_path=%3Aadmin-api",
+      "dependsOn": [
+        "pkg:maven/helios-cloud-lambda/common@unspecified?project_path=%3Acommon",
+        "pkg:maven/software.amazon.awssdk/bom@2.60.4?type=pom",
+        "pkg:maven/software.amazon.awssdk/dynamodb@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/url-connection-client@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/helios-cloud-lambda/common@unspecified?project_path=%3Acommon",
+      "dependsOn": [
+        "pkg:maven/com.amazonaws/aws-lambda-java-core@1.4.1?type=jar",
+        "pkg:maven/com.amazonaws/aws-lambda-java-events@3.16.1?type=jar",
+        "pkg:maven/helios-cloud-lambda/model@unspecified?project_path=%3Amodel"
+      ]
+    },
+    {
+      "ref": "pkg:maven/helios-cloud-lambda/control-api@unspecified?project_path=%3Acontrol-api",
+      "dependsOn": [
+        "pkg:maven/helios-cloud-lambda/common@unspecified?project_path=%3Acommon",
+        "pkg:maven/software.amazon.awssdk/bom@2.60.4?type=pom",
+        "pkg:maven/software.amazon.awssdk/dynamodb@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/iot@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/iotdataplane@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/iotjobsdataplane@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/url-connection-client@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/helios-cloud-lambda/device-api@unspecified?project_path=%3Adevice-api",
+      "dependsOn": [
+        "pkg:maven/helios-cloud-lambda/common@unspecified?project_path=%3Acommon",
+        "pkg:maven/software.amazon.awssdk/bom@2.60.4?type=pom",
+        "pkg:maven/software.amazon.awssdk/dynamodb@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/url-connection-client@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/helios-cloud-lambda/model@unspecified?project_path=%3Amodel",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy.java/core@1.9.1?type=jar",
+        "pkg:maven/software.amazon.smithy.java/framework-errors@1.9.1?type=jar",
+        "pkg:maven/software.amazon.smithy.java/json-codec@1.9.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-aws-traits@1.75.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-protocol-test-traits@1.75.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-validation-model@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/joda-time/joda-time@2.10.8?type=jar",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/org.reactivestreams/reactive-streams@1.0.4?type=jar",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/org.slf4j/slf4j-api@1.7.36?type=jar",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/auth@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/checksums-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/eventstream@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-aws-eventstream@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-aws@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/json-utils@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/profiles@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/regions@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/sdk-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/aws-core@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/auth@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/endpoints-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/eventstream@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/metrics-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/profiles@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/regions@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/retries-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/retries@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/sdk-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils-lite@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/aws-json-protocol@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/aws-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/json-utils@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/protocol-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/sdk-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/third-party-jackson-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/bom@2.60.4?type=pom",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/checksums-spi@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/checksums@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/checksums-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/dynamodb@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/auth@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/aws-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/aws-json-protocol@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/endpoints-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-aws@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/json-utils@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/metrics-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/profiles@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/protocol-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/regions@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/retries-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/sdk-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/endpoints-spi@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/eventstream@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/http-auth-aws-eventstream@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/eventstream@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/http-auth-aws@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/checksums-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/checksums@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/http-auth-spi@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/org.reactivestreams/reactive-streams@1.0.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/checksums-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/http-auth@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/org.reactivestreams/reactive-streams@1.0.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/metrics-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/iot@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/auth@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/aws-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/aws-json-protocol@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/endpoints-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-aws@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/json-utils@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/metrics-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/protocol-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/regions@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/retries-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/sdk-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/iotdataplane@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/auth@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/aws-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/aws-json-protocol@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/endpoints-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-aws@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/json-utils@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/metrics-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/protocol-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/regions@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/retries-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/sdk-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/iotjobsdataplane@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/auth@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/aws-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/aws-json-protocol@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/endpoints-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-aws@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/json-utils@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/metrics-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/protocol-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/regions@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/retries-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/sdk-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/json-utils@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/third-party-jackson-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/metrics-spi@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/profiles@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/protocol-core@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/sdk-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/regions@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/org.slf4j/slf4j-api@1.7.36?type=jar",
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/json-utils@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/profiles@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/sdk-core@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/retries-spi@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/retries@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/retries-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/sdk-core@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/org.reactivestreams/reactive-streams@1.0.4?type=jar",
+        "pkg:maven/org.slf4j/slf4j-api@1.7.36?type=jar",
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/checksums-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/checksums@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/endpoints-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-aws@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-auth-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/identity-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/metrics-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/profiles@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/retries-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/retries@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/third-party-jackson-core@2.60.4?type=jar",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/url-connection-client@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/http-client-spi@2.60.4?type=jar",
+        "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/utils-lite@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.awssdk/utils@2.60.4?type=jar",
+      "dependsOn": [
+        "pkg:maven/org.reactivestreams/reactive-streams@1.0.4?type=jar",
+        "pkg:maven/org.slf4j/slf4j-api@1.7.36?type=jar",
+        "pkg:maven/software.amazon.awssdk/annotations@2.60.4?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy.java/bom@1.9.1?type=pom",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy.java/codec-commons@1.9.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy.java/bom@1.9.1?type=pom",
+        "pkg:maven/software.amazon.smithy/smithy-utils@1.74.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-utils@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy.java/core@1.9.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy.java/bom@1.9.1?type=pom",
+        "pkg:maven/software.amazon.smithy.java/io@1.9.1?type=jar",
+        "pkg:maven/software.amazon.smithy.java/logging@1.9.1?type=jar",
+        "pkg:maven/software.amazon.smithy.java/retries-api@1.9.1?type=jar",
+        "pkg:maven/software.amazon.smithy.java/version-spi@1.9.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-model@1.74.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-model@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy.java/framework-errors@1.9.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy.java/bom@1.9.1?type=pom",
+        "pkg:maven/software.amazon.smithy.java/core@1.9.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-validation-model@1.74.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-validation-model@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy.java/io@1.9.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy.java/bom@1.9.1?type=pom",
+        "pkg:maven/software.amazon.smithy.java/version-spi@1.9.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy.java/json-codec@1.9.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy.java/bom@1.9.1?type=pom",
+        "pkg:maven/software.amazon.smithy.java/codec-commons@1.9.1?type=jar",
+        "pkg:maven/software.amazon.smithy.java/core@1.9.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy.java/logging@1.9.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy.java/bom@1.9.1?type=pom",
+        "pkg:maven/software.amazon.smithy.java/version-spi@1.9.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy.java/retries-api@1.9.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy.java/bom@1.9.1?type=pom",
+        "pkg:maven/software.amazon.smithy.java/version-spi@1.9.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy.java/version-spi@1.9.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy.java/bom@1.9.1?type=pom"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-aws-traits@1.75.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy/smithy-diff@1.75.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-model@1.75.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-protocol-traits@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-build@1.75.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy/smithy-model@1.75.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-utils@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-cli@1.75.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy/smithy-build@1.75.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-diff@1.75.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-model@1.75.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-syntax@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-diff@1.75.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy/smithy-model@1.75.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-utils@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-jmespath@1.74.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy/smithy-utils@1.74.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-jmespath@1.75.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy/smithy-utils@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-model@1.74.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy/smithy-jmespath@1.74.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-utils@1.74.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-model@1.75.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy/smithy-jmespath@1.75.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-utils@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-protocol-test-traits@1.75.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy/smithy-model@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-protocol-traits@1.75.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy/smithy-model@1.75.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-utils@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-syntax@1.75.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy/smithy-model@1.75.1?type=jar",
+        "pkg:maven/software.amazon.smithy/smithy-utils@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-utils@1.74.1?type=jar",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-utils@1.75.1?type=jar",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-validation-model@1.74.1?type=jar",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/software.amazon.smithy/smithy-validation-model@1.75.1?type=jar",
+      "dependsOn": [
+        "pkg:maven/software.amazon.smithy/smithy-cli@1.75.1?type=jar"
+      ]
+    }
+  ]
+}
