@@ -1,0 +1,57 @@
+# Checks that cdk/sbom.cdx.json and lambda/sbom.cdx.json (the CycloneDX SBOMs, from
+# .github/scripts/sbom.sh) are current when the dependencies or the script change, so a pull
+# request that changes them updates the SBOMs in the same change.
+name: SBOM
+
+on:
+  pull_request:
+    paths:
+      - cdk/package.json
+      - cdk/package-lock.json
+      - cdk/sbom.cdx.json
+      - lambda/**/*.gradle.kts
+      - lambda/gradle/**
+      - lambda/sbom.cdx.json
+      - .github/scripts/sbom.sh
+      - .github/workflows/sbom.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sbom:
+    name: SBOM is current
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: cdk/.nvmrc
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Regenerate the SBOMs
+        run: .github/scripts/sbom.sh
+
+      - name: Check they match the committed ones
+        run: |
+          if [ -n "$(git status --porcelain -- cdk/sbom.cdx.json lambda/sbom.cdx.json)" ]; then
+            git diff --stat -- cdk/sbom.cdx.json lambda/sbom.cdx.json
+            echo "::error::The SBOMs are out of date: run .github/scripts/sbom.sh and commit them"
+            exit 1
+          fi

@@ -60,3 +60,7 @@ through GitHub OIDC with this repository's immutable subject.
 - TypeScript: Google style (gts), named exports, `snake_case` files. Java: Google Java Style,
   current stable Gradle, JUnit, JaCoCo and Mockito.
 - IAM grants stay least-privilege and are asserted exactly in the tests.
+- SBOMs: `cdk/sbom.cdx.json` (the CDK app's npm packages) and `lambda/sbom.cdx.json` (the
+  Lambdas' runtime jars), both CycloneDX. A PR that changes `cdk/package*.json` or the Lambdas'
+  Gradle files or versions regenerates them with `.github/scripts/sbom.sh` (needs npm, `jq` and
+  JDK 25); the SBOM workflow fails otherwise.
