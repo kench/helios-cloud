@@ -1,8 +1,10 @@
 package tv.kenley.helios.cloud.control;
 
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import software.amazon.smithy.java.core.serde.document.Document;
 import tv.kenley.helios.cloud.control.model.BitrateSetting;
 import tv.kenley.helios.cloud.control.model.DeleteDeviceNameOutput;
@@ -98,36 +100,42 @@ final class ControlService {
   }
 
   ListInputsOutput listInputs(String deviceId) {
-    StreamShadow shadow = reportedShadow(deviceId);
+    DeviceSummary device = device(deviceId);
+    StreamShadow shadow = reportedShadow(device);
     if (!shadow.reportsInputs()) {
       throw unavailable(
           "The device doesn't report its inputs (its Helios predates the Control API).");
     }
-    return ListInputsOutput.builder().inputs(shadow.inputs()).build();
+    ListInputsOutput.Builder output = ListInputsOutput.builder().inputs(shadow.inputs());
+    connection(device, output::connected, output::connectionChangedAt);
+    return output.build();
   }
 
   ListProfilesOutput listProfiles(String deviceId) {
-    StreamShadow shadow = reportedShadow(deviceId);
+    DeviceSummary device = device(deviceId);
+    StreamShadow shadow = reportedShadow(device);
     if (!shadow.reportsProfiles()) {
       throw unavailable(
           "The device doesn't report its profiles (its Helios predates the Control API).");
     }
-    return ListProfilesOutput.builder().profiles(shadow.profiles()).build();
+    ListProfilesOutput.Builder output = ListProfilesOutput.builder().profiles(shadow.profiles());
+    connection(device, output::connected, output::connectionChangedAt);
+    return output.build();
   }
 
   /** The device's gps fix (LLD 10). Its exact position: never logged. */
   GetDeviceLocationOutput getDeviceLocation(String deviceId) {
+    DeviceSummary device = device(deviceId);
     GpsShadow shadow =
         new GpsShadow(
-            shadows
-                .get(device(deviceId).getThingName(), GPS_SHADOW)
-                .map(ShadowJson::parse)
-                .orElse(null));
+            shadows.get(device.getThingName(), GPS_SHADOW).map(ShadowJson::parse).orElse(null));
     if (!shadow.reported()) {
       throw unavailable(
           "The device hasn't reported a gps state (no gps module, or a Helios before 0.8.0).");
     }
-    return shadow.location();
+    GetDeviceLocationOutput.Builder output = shadow.location().toBuilder();
+    connection(device, output::connected, output::connectionChangedAt);
+    return output.build();
   }
 
   /**
@@ -135,7 +143,8 @@ final class ControlService {
    * when {@code includePublicAddresses}; they're never logged.
    */
   GetDeviceUplinksOutput getDeviceUplinks(String deviceId, boolean includePublicAddresses) {
-    String thing = device(deviceId).getThingName();
+    DeviceSummary device = device(deviceId);
+    String thing = device.getThingName();
     UplinksShadow shadow =
         new UplinksShadow(
             shadows.get(thing, NET_SHADOW).map(ShadowJson::parse).orElse(null),
@@ -144,12 +153,14 @@ final class ControlService {
       throw unavailable(
           "The device hasn't reported its interfaces (no net module, or a Helios before 0.5.0).");
     }
-    return shadow.uplinks(includePublicAddresses);
+    GetDeviceUplinksOutput.Builder output = shadow.uplinks(includePublicAddresses).toBuilder();
+    connection(device, output::connected, output::connectionChangedAt);
+    return output.build();
   }
 
   ListStreamsOutput listStreams(String deviceId) {
-    StreamShadow shadow = reportedShadow(deviceId);
     DeviceSummary device = device(deviceId);
+    StreamShadow shadow = reportedShadow(device);
     ListStreamsOutput.Builder output =
         ListStreamsOutput.builder()
             .streams(
@@ -157,13 +168,17 @@ final class ControlService {
                     .map(id -> streams.describe(device, shadow, id))
                     .toList());
     shadow.recordingStorage().ifPresent(output::recording);
+    connection(device, output::connected, output::connectionChangedAt);
     return output.build();
   }
 
   GetStreamOutput getStream(String deviceId, String streamId) {
-    StreamShadow shadow = existing(deviceId, streamId);
     DeviceSummary device = device(deviceId);
-    return GetStreamOutput.builder().stream(streams.describe(device, shadow, streamId)).build();
+    StreamShadow shadow = existing(device, streamId);
+    GetStreamOutput.Builder output =
+        GetStreamOutput.builder().stream(streams.describe(device, shadow, streamId));
+    connection(device, output::connected, output::connectionChangedAt);
+    return output.build();
   }
 
   /**
@@ -345,6 +360,17 @@ final class ControlService {
     return args;
   }
 
+  /**
+   * Passes on the device's connection (from AWS IoT's lifecycle events) to a read served from its
+   * last report, so a client can say the report may be stale while it's offline. Nothing when the
+   * device hasn't connected or disconnected since presence was recorded.
+   */
+  static void connection(
+      DeviceSummary device, Consumer<Boolean> connected, Consumer<Instant> changedAt) {
+    Optional.ofNullable(device.isConnected()).ifPresent(connected);
+    Optional.ofNullable(device.getConnectionChangedAt()).ifPresent(changedAt);
+  }
+
   private DeviceSummary device(String deviceId) {
     return devices
         .get(deviceId)
@@ -352,13 +378,10 @@ final class ControlService {
   }
 
   /** The device's stream shadow, which must have its reported streams. */
-  private StreamShadow reportedShadow(String deviceId) {
+  private StreamShadow reportedShadow(DeviceSummary device) {
     StreamShadow shadow =
         new StreamShadow(
-            shadows
-                .get(device(deviceId).getThingName(), STREAM_SHADOW)
-                .map(ShadowJson::parse)
-                .orElse(null));
+            shadows.get(device.getThingName(), STREAM_SHADOW).map(ShadowJson::parse).orElse(null));
     if (!shadow.reported()) {
       throw unavailable("The device hasn't reported its streams (it may never have connected).");
     }
@@ -367,12 +390,14 @@ final class ControlService {
 
   /** The shadow of a device that reports stream {@code streamId}. */
   private StreamShadow existing(String deviceId, String streamId) {
+    return existing(device(deviceId), streamId);
+  }
+
+  /** The device's stream shadow, which must report {@code streamId}. */
+  private StreamShadow existing(DeviceSummary device, String streamId) {
     StreamShadow shadow =
         new StreamShadow(
-            shadows
-                .get(device(deviceId).getThingName(), STREAM_SHADOW)
-                .map(ShadowJson::parse)
-                .orElse(null));
+            shadows.get(device.getThingName(), STREAM_SHADOW).map(ShadowJson::parse).orElse(null));
     if (!shadow.hasStream(streamId)) {
       throw StreamNotFound.builder()
           .message("The device reports no stream " + streamId + ".")
