@@ -191,7 +191,9 @@ class WifiControlTest {
         ]}}}}
         """
             .getBytes(StandardCharsets.UTF_8));
-    var networks = wifi.list(ID).getNetworks();
+    var listed = wifi.list(ID);
+    assertNull(listed.isConnected(), "the device's connection isn't known");
+    var networks = listed.getNetworks();
     assertEquals(2, networks.size());
     assertEquals("Home", networks.get(0).getSsid());
     assertEquals(WifiSecurity.PERSONAL, networks.get(0).getSecurity());

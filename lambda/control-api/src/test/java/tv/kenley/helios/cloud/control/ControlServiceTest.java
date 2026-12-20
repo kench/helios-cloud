@@ -113,6 +113,44 @@ class ControlServiceTest {
   }
 
   @Test
+  void readsFromTheLastReportSayWhetherTheDeviceIsConnected() {
+    Instant gone = Instant.parse("2026-12-20T01:17:56Z");
+    when(devices.get(ID))
+        .thenReturn(
+            Optional.of(
+                DeviceSummary.builder()
+                    .deviceId(ID)
+                    .thingName(THING)
+                    .role(DeviceRole.TRANSCODER)
+                    .status(DeviceStatus.ACTIVE)
+                    .connected(false)
+                    .connectionChangedAt(gone)
+                    .build()));
+    streamShadow("stream-shadow-control.json");
+    shadows.documents.put(THING + "/gps", StreamShadowTest.fixture("gps-shadow-fix.json"));
+    shadows.documents.put(THING + "/net", StreamShadowTest.fixture("net-shadow-uplinks.json"));
+
+    var inputs = service.listInputs(ID);
+    assertEquals(false, inputs.isConnected());
+    assertEquals(gone, inputs.getConnectionChangedAt());
+    assertEquals(false, service.listProfiles(ID).isConnected());
+    assertEquals(gone, service.getDeviceLocation(ID).getConnectionChangedAt());
+    assertEquals(false, service.getDeviceUplinks(ID, false).isConnected());
+    assertEquals(false, service.listStreams(ID).isConnected());
+    assertEquals(gone, service.getStream(ID, "pocket").getConnectionChangedAt());
+  }
+
+  @Test
+  void readsLeaveTheConnectionOutWhenItIsntKnown() {
+    streamShadow("stream-shadow-control.json");
+    shadows.documents.put(THING + "/gps", StreamShadowTest.fixture("gps-shadow-fix.json"));
+    var location = service.getDeviceLocation(ID);
+    assertNull(location.isConnected());
+    assertNull(location.getConnectionChangedAt());
+    assertNull(service.listStreams(ID).isConnected());
+  }
+
+  @Test
   void listsAndGetsStreams() {
     streamShadow("stream-shadow-control.json");
     assertEquals(3, service.listStreams(ID).getStreams().size());

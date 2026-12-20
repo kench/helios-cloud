@@ -46,8 +46,10 @@ The `HeliosCloud` stack holds one nested stack for each group of resources:
   A topic rule on AWS IoT's lifecycle events (`$aws/events/presence/+/+`) invokes the presence
   Lambda (the control API's package, `PresenceHandler`), which keeps each device's `presence`
   (connected or not, and when that changed) in its `devices` record; the control API returns it
-  as `connected` and `connectionChangedAt`. It may only query the `thingName` index and write
-  `presence`. A device's state is unknown until it next connects or disconnects.
+  as `connected` and `connectionChangedAt`, in GetDevice and ListDevices and in every read served
+  from the device's last report (inputs, profiles, location, uplinks, Wi-Fi, streams). It may
+  only query the `thingName` index and write `presence`. A device's state is unknown until it next
+  connects or disconnects.
   The same control routes are also served for browsers (the console) by an HTTP API,
   `helios-control-tokens` (output `ControlTokenApiUrl`; dual-stack, throttled like the REST API):
   its JWT authorizer takes access tokens from kench/identity-provider (Cognito; issuer in

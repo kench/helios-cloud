@@ -103,7 +103,12 @@ class ReportVectorsTest {
         type == null ? null : type.split(":")[0],
         name);
     if (expected.getMember("body").isPresent() && response.status() == 200) {
-      Node body = Node.parse(response.body());
+      // The device's connection is the cloud's, not part of its report: not compared, but there.
+      ObjectNode answered = Node.parse(response.body()).expectObjectNode();
+      answered
+          .getMember("connected")
+          .ifPresent(connected -> assertEquals(Node.from(false), connected, name));
+      Node body = answered.withoutMember("connected").withoutMember("connectionChangedAt");
       assertTrue(
           expected.expectMember("body").equals(body),
           () ->
@@ -125,6 +130,8 @@ class ReportVectorsTest {
                     .thingName(THING)
                     .role(DeviceRole.TRANSCODER)
                     .status(DeviceStatus.ACTIVE)
+                    .connected(false)
+                    .connectionChangedAt(Instant.parse("2026-11-22T20:00:00Z"))
                     .build()));
     WifiControlTest.FakeCommands commands = new WifiControlTest.FakeCommands();
     return new ControlApi(

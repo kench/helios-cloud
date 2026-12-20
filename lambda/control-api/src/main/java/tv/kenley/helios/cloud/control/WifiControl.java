@@ -12,6 +12,7 @@ import software.amazon.smithy.java.core.serde.document.Document;
 import tv.kenley.helios.cloud.control.model.DeleteWifiNetworkOutput;
 import tv.kenley.helios.cloud.control.model.DeviceNotFound;
 import tv.kenley.helios.cloud.control.model.DeviceStateUnavailable;
+import tv.kenley.helios.cloud.control.model.DeviceSummary;
 import tv.kenley.helios.cloud.control.model.ListWifiNetworksOutput;
 import tv.kenley.helios.cloud.control.model.SetWifiNetworkInput;
 import tv.kenley.helios.cloud.control.model.SetWifiNetworkOutput;
@@ -55,7 +56,8 @@ final class WifiControl {
   }
 
   ListWifiNetworksOutput list(String deviceId) {
-    String thing = thing(deviceId);
+    DeviceSummary device = device(deviceId);
+    String thing = device.getThingName();
     Document net =
         shadows
             .get(thing, NET_SHADOW)
@@ -73,7 +75,9 @@ final class WifiControl {
     for (Document network : ShadowJson.list(net, "networks")) {
       network(network, kept).ifPresent(networks::add);
     }
-    return ListWifiNetworksOutput.builder().networks(networks).build();
+    ListWifiNetworksOutput.Builder output = ListWifiNetworksOutput.builder().networks(networks);
+    ControlService.connection(device, output::connected, output::connectionChangedAt);
+    return output.build();
   }
 
   SetWifiNetworkOutput set(SetWifiNetworkInput input) {
@@ -188,10 +192,13 @@ final class WifiControl {
   }
 
   private String thing(String deviceId) {
+    return device(deviceId).getThingName();
+  }
+
+  private DeviceSummary device(String deviceId) {
     return devices
         .get(deviceId)
-        .orElseThrow(() -> DeviceNotFound.builder().message("No device " + deviceId + ".").build())
-        .getThingName();
+        .orElseThrow(() -> DeviceNotFound.builder().message("No device " + deviceId + ".").build());
   }
 
   private static WifiNetworkRefused refused(String reason, String message) {
