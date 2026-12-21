@@ -1,8 +1,8 @@
 # Versions for the Helios Lambdas (HLD section 12, "Java style guide").
 [versions]
 aws-lambda-core = "1.4.1"
-aws-lambda-events = "3.16.1"
-aws-sdk = "2.60.4"
+aws-lambda-events = "3.17.0"
+aws-sdk = "2.61.3"
 checkstyle = "14.4.0"
 google-java-format = "2.0.0"
 jacoco = "0.8.16"
