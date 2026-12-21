@@ -47,7 +47,7 @@ The `HeliosCloud` stack holds one nested stack for each group of resources:
   Lambda (the control API's package, `PresenceHandler`), which keeps each device's `presence`
   (connected or not, and when that changed) in its `devices` record; the control API returns it
   as `connected` and `connectionChangedAt`, in GetDevice and ListDevices and in every read served
-  from the device's last report (inputs, profiles, location, uplinks, Wi-Fi, streams). It may
+  from the device's last report (inputs, profiles, location, uplinks, Wi-Fi, streams, cameras). It may
   only query the `thingName` index and write `presence`. A device's state is unknown until it next
   connects or disconnects.
   The same control routes are also served for browsers (the console) by an HTTP API,
@@ -255,6 +255,17 @@ The device answers at once and goes down about 5 s later: 202 `{action, at}`. Wi
 refuses while a stream is live (409 `DevicePowerRefused`, `streams_live` with `liveStreams`); a
 Helios without the power module gives `unsupported`. They're never retried, since a device that
 didn't answer in time may still be going down. The audit line records whether it was forced.
+
+Cameras (contract `Camera` resource): PTZ cameras on a device's LAN that take VISCA over IP.
+`ListCameras` (`GET …/cameras`) reads the `ptz` shadow, in camera ID order, leaving out entries
+that don't fit `CameraSummary`. `PutCamera` and `DeleteCamera` (`PUT`/`DELETE …/cameras/{cameraId}`),
+`HomeCamera` (`POST …/home`), `RecallCameraPreset` and `SaveCameraPreset`
+(`POST …/presets/{preset}/recall` and `…/save`) run `helios-ptz-camera-set-v1`,
+`-camera-remove-v1`, `-home-v1`, `-preset-recall-v1` and `-preset-save-v1` the same way and answer
+200. The device sends the VISCA command and checks the camera's address is a local one; the cloud
+never contacts a camera. Its refusals become `CameraRefused` (409, `reason`), `unknown_camera`
+becomes `CameraNotFound` (404), and a Helios without the ptz module gives `unsupported`. The
+audit line records the camera and preset.
 
 ## Standards
 

@@ -60,6 +60,8 @@ class ControlApiTest {
         service,
         new WifiControl(devices, shadows, commands, Clock.systemUTC(), duration -> {}),
         new PowerControl(devices, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
+        new CameraControl(
+            devices, shadows, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
         audit::add,
         errors::add,
         Clock.fixed(Instant.parse("2026-11-21T23:00:00Z"), ZoneOffset.UTC));
@@ -380,6 +382,74 @@ class ControlApiTest {
     RestJson.Response weak =
         call("PUT", BASE + "/wifi/networks", "{\"ssid\": \"Home\", \"passphrase\": \"short\"}");
     assertEquals(400, weak.status(), "the model's rules: " + weak.body());
+  }
+
+  @Test
+  void routesTheCameraOperationsWithTheirParameters() {
+    String camera = BASE + "/cameras/stage-left";
+    assertEquals(
+        "ListCameras", ControlApi.route("GET", BASE + "/cameras").orElseThrow().operation());
+    for (String[] route :
+        new String[][] {
+          {"PUT", camera, "PutCamera"},
+          {"DELETE", camera, "DeleteCamera"},
+          {"POST", camera + "/home", "HomeCamera"},
+          {"POST", camera + "/presets/3/recall", "RecallCameraPreset"},
+          {"POST", camera + "/presets/3/save", "SaveCameraPreset"}
+        }) {
+      ControlApi.Route found = ControlApi.route(route[0], route[1]).orElseThrow();
+      assertEquals(route[2], found.operation());
+      assertEquals(ID, found.deviceId());
+      assertEquals("stage-left", found.cameraId());
+      assertEquals(null, found.streamId());
+    }
+    assertEquals(
+        "3", ControlApi.route("POST", camera + "/presets/3/recall").orElseThrow().preset());
+    assertTrue(ControlApi.route("GET", camera).isEmpty(), "ListCameras has them");
+    assertTrue(ControlApi.route("GET", camera + "/presets/3/recall").isEmpty());
+  }
+
+  @Test
+  void recallsPresetAndAuditsTheCameraAndPreset() {
+    commands.answer(
+        new Commands.Execution(
+            "SUCCEEDED", null, null, "{\"accepted\":true,\"at\":\"2026-12-21T07:00:00.120Z\"}"));
+    RestJson.Response recalled = call("POST", BASE + "/cameras/stage-left/presets/3/recall", "");
+    assertEquals(200, recalled.status(), recalled.body());
+    assertTrue(recalled.body().contains("\"at\":\"2026-12-21T07:00:00.12Z\""), recalled.body());
+    assertEquals(CameraControl.RECALL_COMMAND, commands.started.getLast().command());
+    assertEquals(
+        Map.of("camera_id", "stage-left", "preset", 3),
+        Map.of(
+            "camera_id",
+            ShadowJson.string(commands.args(), "camera_id").orElseThrow(),
+            "preset",
+            ShadowJson.integer(commands.args(), "preset").orElseThrow()));
+    assertTrue(audit.getLast().contains("\"operation\":\"RecallCameraPreset\""), audit.getLast());
+    assertTrue(audit.getLast().contains("\"cameraId\":\"stage-left\""), audit.getLast());
+    assertTrue(audit.getLast().contains("\"preset\":\"3\""), audit.getLast());
+  }
+
+  @Test
+  void refusesPresetOutsideZeroTo255WithoutSendingIt() {
+    for (String preset : new String[] {"256", "-1", "x", "1e2", "+3", "0003"}) {
+      RestJson.Response refused =
+          call("POST", BASE + "/cameras/stage-left/presets/" + preset + "/recall", "");
+      assertEquals(400, refused.status(), preset + ": " + refused.body());
+    }
+    assertTrue(commands.started.isEmpty(), "nothing was sent");
+  }
+
+  @Test
+  void refusesCameraIdOrAddressOutsideTheContractWithoutSendingIt() {
+    assertEquals(
+        400, call("PUT", BASE + "/cameras/Stage", "{\"address\":\"192.168.5.40\"}").status());
+    assertEquals(
+        400, call("PUT", BASE + "/cameras/stage", "{\"address\":\"birddog.local\"}").status());
+    assertEquals(
+        400,
+        call("PUT", BASE + "/cameras/stage", "{\"address\":\"192.168.5.40\",\"port\":0}").status());
+    assertTrue(commands.started.isEmpty(), "nothing was sent");
   }
 
   @Test
