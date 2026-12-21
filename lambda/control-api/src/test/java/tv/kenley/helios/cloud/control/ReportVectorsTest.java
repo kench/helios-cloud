@@ -139,6 +139,8 @@ class ReportVectorsTest {
             devices, shadows, commands, new StreamCommandsTest.MemorySettings()),
         new WifiControl(devices, shadows, commands, Clock.systemUTC(), duration -> {}),
         new PowerControl(devices, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
+        new CameraControl(
+            devices, shadows, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
         line -> {},
         line -> {},
         Clock.fixed(Instant.parse("2026-11-22T21:00:00Z"), ZoneOffset.UTC));

@@ -291,6 +291,7 @@ describe('BootstrapStack', () => {
           `${thing}/*/gps`,
           `${thing}/*/helios`,
           `${thing}/*/net`,
+          `${thing}/*/ptz`,
           `${thing}/*/stream`,
         ],
       },
@@ -306,6 +307,11 @@ describe('BootstrapStack', () => {
           `${command}/helios-stream-status-v1`,
           `${command}/helios-power-reboot-v1`,
           `${command}/helios-power-poweroff-v1`,
+          `${command}/helios-ptz-camera-set-v1`,
+          `${command}/helios-ptz-camera-remove-v1`,
+          `${command}/helios-ptz-preset-recall-v1`,
+          `${command}/helios-ptz-preset-save-v1`,
+          `${command}/helios-ptz-home-v1`,
           `${thing}/*`,
         ],
       },
@@ -393,6 +399,11 @@ describe('BootstrapStack', () => {
       'helios-net-wifi-set-v1',
       'helios-power-poweroff-v1',
       'helios-power-reboot-v1',
+      'helios-ptz-camera-remove-v1',
+      'helios-ptz-camera-set-v1',
+      'helios-ptz-home-v1',
+      'helios-ptz-preset-recall-v1',
+      'helios-ptz-preset-save-v1',
       'helios-stream-start-v1',
       'helios-stream-status-v1',
       'helios-stream-stop-v1',
@@ -407,6 +418,11 @@ describe('BootstrapStack', () => {
       'helios-stream-status-v1': ['stream', 'status'],
       'helios-power-reboot-v1': ['power', 'reboot'],
       'helios-power-poweroff-v1': ['power', 'poweroff'],
+      'helios-ptz-camera-set-v1': ['ptz', 'camera.set'],
+      'helios-ptz-camera-remove-v1': ['ptz', 'camera.remove'],
+      'helios-ptz-preset-recall-v1': ['ptz', 'preset.recall'],
+      'helios-ptz-preset-save-v1': ['ptz', 'preset.save'],
+      'helios-ptz-home-v1': ['ptz', 'home'],
     };
     for (const command of commands) {
       const properties = command['Properties'];
@@ -456,8 +472,15 @@ describe('BootstrapStack', () => {
         ['GET', 'AWS_IAM'],
         // Control: ten reads (a stream's status among them), an update,
         // start, stop, the destination, setting and removing a Wi-Fi
-        // network, naming a device and removing its name, and rebooting and
-        // powering it off.
+        // network, naming a device and removing its name, rebooting and
+        // powering it off, and the cameras: list, put, delete, home, recall
+        // and save.
+        ['GET', 'AWS_IAM'],
+        ['PUT', 'AWS_IAM'],
+        ['DELETE', 'AWS_IAM'],
+        ['POST', 'AWS_IAM'],
+        ['POST', 'AWS_IAM'],
+        ['POST', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
         ['PUT', 'AWS_IAM'],
         ['DELETE', 'AWS_IAM'],
@@ -520,6 +543,13 @@ describe('BootstrapStack', () => {
         'stop',
         'destination',
         'status',
+        'cameras',
+        '{cameraId}',
+        'home',
+        'presets',
+        '{preset}',
+        'recall',
+        'save',
       ].sort(),
     );
   });

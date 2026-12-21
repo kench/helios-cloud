@@ -50,6 +50,7 @@ export interface ControlRoute {
 
 const DEVICE = '/v1/control/devices/{deviceId}';
 const STREAM = `${DEVICE}/streams/{streamId}`;
+const CAMERA = `${DEVICE}/cameras/{cameraId}`;
 
 /** Every Control API route (HLD section 7.3), as the REST API has them. */
 export const CONTROL_ROUTES: ReadonlyArray<ControlRoute> = [
@@ -73,6 +74,20 @@ export const CONTROL_ROUTES: ReadonlyArray<ControlRoute> = [
   {method: HttpMethod.POST, path: `${STREAM}/stop`, scope: 'write'},
   {method: HttpMethod.PUT, path: `${STREAM}/destination`, scope: 'write'},
   {method: HttpMethod.GET, path: `${STREAM}/status`, scope: 'read'},
+  {method: HttpMethod.GET, path: `${DEVICE}/cameras`, scope: 'read'},
+  {method: HttpMethod.PUT, path: CAMERA, scope: 'write'},
+  {method: HttpMethod.DELETE, path: CAMERA, scope: 'write'},
+  {method: HttpMethod.POST, path: `${CAMERA}/home`, scope: 'write'},
+  {
+    method: HttpMethod.POST,
+    path: `${CAMERA}/presets/{preset}/recall`,
+    scope: 'write',
+  },
+  {
+    method: HttpMethod.POST,
+    path: `${CAMERA}/presets/{preset}/save`,
+    scope: 'write',
+  },
 ];
 
 /** Settings for {@link ControlTokenApi}. */

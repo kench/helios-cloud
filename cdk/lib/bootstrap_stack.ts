@@ -87,13 +87,14 @@ export const PRESENCE_RULE_SQL =
 
 /**
  * The device shadows the control API reads (`net` for the Wi-Fi networks and
- * GetDeviceUplinks, `gps` for GetDeviceLocation); it writes none: changes are
- * commands.
+ * GetDeviceUplinks, `gps` for GetDeviceLocation, `ptz` for ListCameras); it
+ * writes none: changes are commands.
  */
 export const CONTROL_READ_SHADOWS: ReadonlyArray<string> = [
   'gps',
   'helios',
   'net',
+  'ptz',
   'stream',
 ];
 
@@ -110,6 +111,11 @@ export const IOT_COMMANDS: ReadonlyArray<[string, string]> = [
   ['stream', 'status'],
   ['power', 'reboot'],
   ['power', 'poweroff'],
+  ['ptz', 'camera.set'],
+  ['ptz', 'camera.remove'],
+  ['ptz', 'preset.recall'],
+  ['ptz', 'preset.save'],
+  ['ptz', 'home'],
 ];
 
 /**
@@ -523,6 +529,15 @@ export class BootstrapStack extends NestedStack {
     stream.addResource('stop').addMethod('POST', control, iam);
     stream.addResource('destination').addMethod('PUT', control, iam);
     stream.addResource('status').addMethod('GET', control, iam);
+    const cameras = controlDevice.addResource('cameras');
+    cameras.addMethod('GET', control, iam);
+    const camera = cameras.addResource('{cameraId}');
+    camera.addMethod('PUT', control, iam);
+    camera.addMethod('DELETE', control, iam);
+    camera.addResource('home').addMethod('POST', control, iam);
+    const preset = camera.addResource('presets').addResource('{preset}');
+    preset.addResource('recall').addMethod('POST', control, iam);
+    preset.addResource('save').addMethod('POST', control, iam);
 
     this.bootstrapUrl = `${this.api.url}v1`;
 

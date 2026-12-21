@@ -11,6 +11,8 @@ import java.util.regex.Pattern;
 import software.amazon.smithy.java.core.error.ModeledException;
 import tv.kenley.helios.cloud.common.Json;
 import tv.kenley.helios.cloud.common.RestJson;
+import tv.kenley.helios.cloud.control.model.CameraPresetInput;
+import tv.kenley.helios.cloud.control.model.DeleteCameraInput;
 import tv.kenley.helios.cloud.control.model.DeleteDeviceNameInput;
 import tv.kenley.helios.cloud.control.model.DeleteWifiNetworkInput;
 import tv.kenley.helios.cloud.control.model.DevicePowerInput;
@@ -19,11 +21,14 @@ import tv.kenley.helios.cloud.control.model.GetDeviceLocationInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceUplinksInput;
 import tv.kenley.helios.cloud.control.model.GetStreamInput;
 import tv.kenley.helios.cloud.control.model.GetStreamStatusInput;
+import tv.kenley.helios.cloud.control.model.HomeCameraInput;
+import tv.kenley.helios.cloud.control.model.ListCamerasInput;
 import tv.kenley.helios.cloud.control.model.ListDevicesInput;
 import tv.kenley.helios.cloud.control.model.ListInputsInput;
 import tv.kenley.helios.cloud.control.model.ListProfilesInput;
 import tv.kenley.helios.cloud.control.model.ListStreamsInput;
 import tv.kenley.helios.cloud.control.model.ListWifiNetworksInput;
+import tv.kenley.helios.cloud.control.model.PutCameraInput;
 import tv.kenley.helios.cloud.control.model.SetDeviceNameInput;
 import tv.kenley.helios.cloud.control.model.SetStreamDestinationInput;
 import tv.kenley.helios.cloud.control.model.SetWifiNetworkInput;
@@ -37,13 +42,14 @@ import tv.kenley.helios.cloud.control.model.UpdateStreamInput;
  * access token with the route's scope (the HTTP API for browsers). Every call writes one audit line
  * with the caller (an IAM ARN, or {@code <idp_iss>#<idp_sub>} for a token), and a destination
  * change also records the new destination (its SRT passphrase as {@code ***}), a Wi-Fi change the
- * SSID (never the passphrase), a rename the new name, and a reboot or power-off whether it was
- * forced.
+ * SSID (never the passphrase), a rename the new name, a reboot or power-off whether it was forced,
+ * and a camera command the camera and preset.
  */
 final class ControlApi {
   private static final String DEVICES = "^/v1/control/devices";
   private static final String DEVICE = DEVICES + "/([^/]+)";
   private static final String STREAM = DEVICE + "/streams/([^/]+)";
+  private static final String CAMERA = DEVICE + "/cameras/([^/]+)";
 
   private static final Pattern LIST_DEVICES = Pattern.compile(DEVICES + "$");
   private static final Pattern GET_DEVICE = Pattern.compile(DEVICE + "$");
@@ -61,10 +67,16 @@ final class ControlApi {
   private static final Pattern STOP = Pattern.compile(STREAM + "/stop$");
   private static final Pattern DESTINATION = Pattern.compile(STREAM + "/destination$");
   private static final Pattern STATUS = Pattern.compile(STREAM + "/status$");
+  private static final Pattern CAMERAS = Pattern.compile(DEVICE + "/cameras$");
+  private static final Pattern ONE_CAMERA = Pattern.compile(CAMERA + "$");
+  private static final Pattern HOME = Pattern.compile(CAMERA + "/home$");
+  private static final Pattern RECALL = Pattern.compile(CAMERA + "/presets/([^/]+)/recall$");
+  private static final Pattern SAVE = Pattern.compile(CAMERA + "/presets/([^/]+)/save$");
 
   private final ControlService service;
   private final WifiControl wifi;
   private final PowerControl power;
+  private final CameraControl cameras;
   private final Consumer<String> auditLog;
   private final Consumer<String> errorLog;
   private final Clock clock;
@@ -73,12 +85,14 @@ final class ControlApi {
       ControlService service,
       WifiControl wifi,
       PowerControl power,
+      CameraControl cameras,
       Consumer<String> auditLog,
       Consumer<String> errorLog,
       Clock clock) {
     this.service = service;
     this.wifi = wifi;
     this.power = power;
+    this.cameras = cameras;
     this.auditLog = auditLog;
     this.errorLog = errorLog;
     this.clock = clock;
@@ -101,6 +115,7 @@ final class ControlApi {
       byte[] body = request.body();
       String device = route.deviceId();
       String stream = route.streamId();
+      String camera = route.cameraId();
       response =
           switch (route.operation()) {
             case "ListDevices" -> {
@@ -198,6 +213,45 @@ final class ControlApi {
               ssid = input.getSsid();
               yield RestJson.ok(200, wifi.delete(input.getDeviceId(), input.getSsid()));
             }
+            case "ListCameras" -> {
+              ListCamerasInput input =
+                  RestJson.decode(new byte[0], ListCamerasInput.builder(), b -> b.deviceId(device));
+              yield RestJson.ok(200, cameras.list(input.getDeviceId()));
+            }
+            case "PutCamera" -> {
+              PutCameraInput input =
+                  RestJson.decode(
+                      body, PutCameraInput.builder(), b -> b.deviceId(device).cameraId(camera));
+              yield RestJson.ok(200, cameras.put(input));
+            }
+            case "DeleteCamera" -> {
+              DeleteCameraInput input =
+                  RestJson.decode(
+                      new byte[0],
+                      DeleteCameraInput.builder(),
+                      b -> b.deviceId(device).cameraId(camera));
+              yield RestJson.ok(200, cameras.delete(input.getDeviceId(), input.getCameraId()));
+            }
+            case "RecallCameraPreset", "SaveCameraPreset" -> {
+              CameraPresetInput input =
+                  RestJson.decode(
+                      new byte[0],
+                      CameraPresetInput.builder(),
+                      b -> b.deviceId(device).cameraId(camera).preset(preset(route.preset())));
+              yield RestJson.ok(
+                  200,
+                  route.operation().equals("RecallCameraPreset")
+                      ? cameras.recall(input.getDeviceId(), input.getCameraId(), input.getPreset())
+                      : cameras.save(input.getDeviceId(), input.getCameraId(), input.getPreset()));
+            }
+            case "HomeCamera" -> {
+              HomeCameraInput input =
+                  RestJson.decode(
+                      new byte[0],
+                      HomeCameraInput.builder(),
+                      b -> b.deviceId(device).cameraId(camera));
+              yield RestJson.ok(200, cameras.home(input.getDeviceId(), input.getCameraId()));
+            }
             case "ListStreams" -> {
               ListStreamsInput input =
                   RestJson.decode(new byte[0], ListStreamsInput.builder(), b -> b.deviceId(device));
@@ -275,6 +329,16 @@ final class ControlApi {
     }
   }
 
+  /** A preset number from the path: digits only, so the range check sees what was sent. */
+  private static Integer preset(String text) {
+    if (text == null || !text.matches("[0-9]{1,3}")) {
+      throw software.amazon.smithy.java.framework.model.ValidationException.builder()
+          .message("preset must be a number from 0 to 255.")
+          .build();
+    }
+    return Integer.valueOf(text);
+  }
+
   private static Boolean bool(String name, String text) {
     if (text == null) {
       return null;
@@ -289,10 +353,19 @@ final class ControlApi {
     };
   }
 
-  record Route(String operation, String deviceId, String streamId) {}
+  /**
+   * A request's operation and path parameters: a stream's ID, or a camera's ID and preset number,
+   * when the path has them.
+   */
+  record Route(
+      String operation, String deviceId, String streamId, String cameraId, String preset) {}
 
   static Optional<Route> route(String method, String path) {
-    record Rule(String method, Pattern pattern, String operation) {}
+    record Rule(String method, Pattern pattern, String operation, boolean camera) {
+      Rule(String method, Pattern pattern, String operation) {
+        this(method, pattern, operation, false);
+      }
+    }
 
     List<Rule> rules =
         List.of(
@@ -315,13 +388,23 @@ final class ControlApi {
             new Rule("GET", STATUS, "GetStreamStatus"),
             new Rule("POST", START, "StartStream"),
             new Rule("POST", STOP, "StopStream"),
-            new Rule("PUT", DESTINATION, "SetStreamDestination"));
+            new Rule("PUT", DESTINATION, "SetStreamDestination"),
+            new Rule("GET", CAMERAS, "ListCameras"),
+            new Rule("PUT", ONE_CAMERA, "PutCamera", true),
+            new Rule("DELETE", ONE_CAMERA, "DeleteCamera", true),
+            new Rule("POST", HOME, "HomeCamera", true),
+            new Rule("POST", RECALL, "RecallCameraPreset", true),
+            new Rule("POST", SAVE, "SaveCameraPreset", true));
     for (Rule rule : rules) {
       Matcher matcher = rule.pattern().matcher(path);
       if (rule.method().equals(method) && matcher.matches()) {
         String deviceId = matcher.groupCount() >= 1 ? matcher.group(1) : null;
-        String streamId = matcher.groupCount() >= 2 ? matcher.group(2) : null;
-        return Optional.of(new Route(rule.operation(), deviceId, streamId));
+        String second = matcher.groupCount() >= 2 ? matcher.group(2) : null;
+        String third = matcher.groupCount() >= 3 ? matcher.group(3) : null;
+        return Optional.of(
+            rule.camera()
+                ? new Route(rule.operation(), deviceId, null, second, third)
+                : new Route(rule.operation(), deviceId, second, null, null));
       }
     }
     return Optional.empty();
@@ -347,6 +430,12 @@ final class ControlApi {
     }
     if (route.streamId() != null) {
       fields.add(Json.field("streamId", route.streamId()));
+    }
+    if (route.cameraId() != null) {
+      fields.add(Json.field("cameraId", route.cameraId()));
+    }
+    if (route.preset() != null) {
+      fields.add(Json.field("preset", route.preset()));
     }
     if (destination != null) {
       fields.add(Json.field("destination", destination));
