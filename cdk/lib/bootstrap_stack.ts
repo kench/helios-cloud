@@ -495,8 +495,22 @@ export class BootstrapStack extends NestedStack {
 
     // Control routes (HLD section 7.3): SigV4 too; callers assume
     // helios-operator (grantControl).
-    const control = new LambdaIntegration(this.controlApi, {
-      allowTestInvoke: false,
+    // One invoke permission for all the control routes, not one a method: the
+    // Lambda's resource policy is capped at 20 KB, and the token API's routes
+    // share it. So the integration gets a reference that adds no permissions.
+    const control = new LambdaIntegration(
+      Function.fromFunctionAttributes(this, 'ControlApiIntegration', {
+        functionArn: this.controlApi.functionArn,
+        // Not "same environment": a reference that may not add permissions.
+        sameEnvironment: false,
+        skipPermissions: true,
+      }),
+      {allowTestInvoke: false},
+    );
+    this.controlApi.addPermission('ControlRestApiInvoke', {
+      principal: new ServicePrincipal('apigateway.amazonaws.com'),
+      // Any stage and method, the /v1/control/ routes only.
+      sourceArn: this.api.arnForExecuteApi('*', '/v1/control/*', '*'),
     });
     const controlDevices = this.api.root
       .getResource('v1')!
