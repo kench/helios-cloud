@@ -337,6 +337,41 @@ describe('BootstrapStack', () => {
     );
   });
 
+  it('gives the control Lambda one invoke permission per API, for its /v1/control/ routes only', () => {
+    // One a route would outgrow the Lambda's 20 KB resource policy.
+    const template = synthesize();
+    const control = Object.keys(
+      template.findResources('AWS::Lambda::Function', {
+        Properties: {Handler: CONTROL_API_HANDLER},
+      }),
+    );
+    expect(control).toHaveLength(1);
+    const permissions = Object.values(
+      template.findResources('AWS::Lambda::Permission', {
+        Properties: {FunctionName: {'Fn::GetAtt': [control[0], 'Arn']}},
+      }),
+    ).map(resource => resource.Properties);
+    expect(permissions).toHaveLength(2);
+    const sources = permissions.map(permission => {
+      expect(permission.Action).toBe('lambda:InvokeFunction');
+      expect(permission.Principal).toBe('apigateway.amazonaws.com');
+      return JSON.stringify(permission.SourceArn);
+    });
+    // The REST API's (stage/method/path) and the token API's.
+    const restApi = Object.keys(
+      template.findResources('AWS::ApiGateway::RestApi'),
+    )[0];
+    const tokenApi = Object.keys(
+      template.findResources('AWS::ApiGatewayV2::Api'),
+    )[0];
+    expect(sources.filter(s => s.includes(`"Ref":"${restApi}"`))).toEqual([
+      expect.stringContaining('/*/*/v1/control/*'),
+    ]);
+    expect(sources.filter(s => s.includes(`"Ref":"${tokenApi}"`))).toEqual([
+      expect.stringContaining('/*/*/v1/control/*'),
+    ]);
+  });
+
   it("sends every client's lifecycle events to the presence Lambda, and only that rule may invoke it", () => {
     const template = synthesize();
     const presence = Object.keys(

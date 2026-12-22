@@ -15,7 +15,7 @@
  * signs in may use it for now (owner, 2026-11-27); finer access comes later.
  */
 
-import {Duration} from 'aws-cdk-lib';
+import {Duration, Stack} from 'aws-cdk-lib';
 import {
   CorsHttpMethod,
   HttpApi,
@@ -25,6 +25,8 @@ import {
 } from 'aws-cdk-lib/aws-apigatewayv2';
 import {HttpJwtAuthorizer} from 'aws-cdk-lib/aws-apigatewayv2-authorizers';
 import {HttpLambdaIntegration} from 'aws-cdk-lib/aws-apigatewayv2-integrations';
+import {ServicePrincipal} from 'aws-cdk-lib/aws-iam';
+import {Function} from 'aws-cdk-lib/aws-lambda';
 import type {IFunction} from 'aws-cdk-lib/aws-lambda';
 import {PayloadFormatVersion} from 'aws-cdk-lib/aws-apigatewayv2';
 import {Construct} from 'constructs';
@@ -151,8 +153,28 @@ export class ControlTokenApi extends Construct {
     });
     // Payload format 1.0: the REST API's event shape, so the Lambda reads
     // both the same way (the token's claims are under the authorizer).
-    const integration = new HttpLambdaIntegration('Control', props.handler, {
-      payloadFormatVersion: PayloadFormatVersion.VERSION_1_0,
+    //
+    // One invoke permission for all the routes, not one a route: the Lambda's
+    // resource policy is capped at 20 KB, and the REST API's routes share it.
+    // So the integration gets a reference that adds no permissions.
+    const integration = new HttpLambdaIntegration(
+      'Control',
+      Function.fromFunctionAttributes(this, 'Handler', {
+        functionArn: props.handler.functionArn,
+        // Not "same environment": a reference that may not add permissions.
+        sameEnvironment: false,
+        skipPermissions: true,
+      }),
+      {payloadFormatVersion: PayloadFormatVersion.VERSION_1_0},
+    );
+    props.handler.addPermission('ControlTokenApiInvoke', {
+      principal: new ServicePrincipal('apigateway.amazonaws.com'),
+      // Any stage and method, the /v1/control/ routes only.
+      sourceArn: Stack.of(this).formatArn({
+        service: 'execute-api',
+        resource: this.api.apiId,
+        resourceName: '*/*/v1/control/*',
+      }),
     });
     for (const route of CONTROL_ROUTES) {
       this.api.addRoutes({
