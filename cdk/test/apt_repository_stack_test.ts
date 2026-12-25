@@ -165,7 +165,7 @@ describe('AptRepositoryStack', () => {
     expect(publisher.Properties['MaxSessionDuration']).toBe(3600);
   });
 
-  it('keeps the helios publisher to its own pool, suite and key', () => {
+  it('keeps the helios publisher to its own pool, suite, key and Synology source', () => {
     const template = synthesize();
     const [id] = role(template, APT_PUBLISHER_ROLE_NAME);
     const policy = statements(template, id);
@@ -179,6 +179,7 @@ describe('AptRepositoryStack', () => {
         's3:prefix': [
           'pool/main/h/helios/*',
           'dists/stable/*',
+          'synology/*',
           'keys/helios-archive-keyring.asc',
         ],
       },
@@ -187,6 +188,7 @@ describe('AptRepositoryStack', () => {
     for (const path of [
       '/pool/main/h/helios/*',
       '/dists/stable/*',
+      '/synology/*',
       '/keys/helios-archive-keyring.asc',
     ]) {
       expect(objects).toContain(path);

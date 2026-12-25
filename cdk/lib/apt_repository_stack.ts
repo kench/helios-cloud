@@ -22,6 +22,13 @@
  *  - `dists/stable/...`: Helios's indices and `InRelease`, replaced at each
  *    release.
  *  - `keys/helios-archive-keyring.asc`: Helios's public signing key.
+ *  - `synology/`: Helios's Synology package source for DSM's Package Center:
+ *    `packages.json` (the catalog, replaced at each release), the `.spk`
+ *    files (never changed once uploaded) and the icon. DSM asks for the
+ *    catalog with a GET (its details in the query string, which the cache
+ *    ignores) and checks the `.spk` against the catalog's `md5`. The `.spk`
+ *    isn't signed (DSM 7 dropped package signing), so this path relies on
+ *    HTTPS and on only the release workflow being able to write it.
  *  - `pool/trixie/...`, `dists/trixie/...`: helios-packages' suite.
  *  - `keys/helios-packages-archive-keyring.asc`: its public signing key.
  *  - `pool/console/...`, `dists/console/...`: helios-console's suite.
@@ -60,10 +67,15 @@ export const APT_BUCKET_PREFIX = 'helios-apt';
 export const APT_PUBLISHER_ROLE_NAME = 'helios-apt-publisher';
 
 /**
- * The key prefixes the publisher may write: Helios's own pool and suite, not
- * the other publishers' (`trixie`, `console`).
+ * The key prefixes the publisher may write: Helios's own pool and suite, and
+ * its Synology package source, not the other publishers' (`trixie`,
+ * `console`).
  */
-export const APT_PUBLISHED_PREFIXES = ['pool/main/h/helios/', 'dists/stable/'];
+export const APT_PUBLISHED_PREFIXES = [
+  'pool/main/h/helios/',
+  'dists/stable/',
+  'synology/',
+];
 
 /** Helios's public key, the one other object the publisher may write. */
 export const APT_KEY_OBJECT = 'keys/helios-archive-keyring.asc';
