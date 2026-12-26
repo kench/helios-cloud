@@ -99,6 +99,46 @@ class ControlServiceTest {
             .getBytes(StandardCharsets.UTF_8));
     assertEquals(Map.of("usb", "running"), service.getDevice(ID).getModules());
     assertThrows(DeviceNotFound.class, () -> service.getDevice("d-01M80KB9C9T0ZSPC64NZVY0000"));
+    assertNull(service.getDevice(ID).getSynology(), "not a NAS");
+  }
+
+  @Test
+  void getsNasDsmVersionAndModel() {
+    shadows.documents.put(
+        THING + "/synology",
+        ("{\"state\":{\"reported\":{\"dsm\":{\"version\":\"7.2.2\",\"build\":72806,"
+                + "\"update\":11},\"model\":\"DS220+\",\"platform\":\"geminilake\","
+                + "\"read_at\":\"2026-12-26T01:00:00Z\"}}}")
+            .getBytes(StandardCharsets.UTF_8));
+    assertNull(service.getDevice(ID).getSynology(), "no helios shadow, so no synology module");
+    shadows.documents.put(
+        THING + "/helios",
+        "{\"state\":{\"reported\":{\"modules\":{\"synology\":{\"state\":\"running\"}}}}}"
+            .getBytes(StandardCharsets.UTF_8));
+    var synology = service.getDevice(ID).getSynology();
+    assertEquals("7.2.2", synology.getDsmVersion());
+    assertEquals(72806, synology.getDsmBuild());
+    assertEquals(11, synology.getDsmUpdate());
+    assertEquals("DS220+", synology.getModel());
+    assertEquals("geminilake", synology.getPlatform());
+    assertEquals(java.time.Instant.parse("2026-12-26T01:00:00Z"), synology.getReadAt());
+
+    shadows.documents.put(
+        THING + "/synology",
+        ("{\"state\":{\"reported\":{\"dsm\":{\"version\":\"7.2.1\",\"build\":-1,"
+                + "\"update\":\"x\"},\"model\":\"\",\"read_at\":\"later\"}}}")
+            .getBytes(StandardCharsets.UTF_8));
+    synology = service.getDevice(ID).getSynology();
+    assertEquals("7.2.1", synology.getDsmVersion());
+    assertNull(synology.getDsmBuild(), "out of range");
+    assertNull(synology.getDsmUpdate(), "not a number");
+    assertNull(synology.getModel(), "empty");
+    assertNull(synology.getReadAt(), "not a time");
+
+    shadows.documents.put(
+        THING + "/synology",
+        "{\"state\":{\"reported\":{\"model\":\"DS220+\"}}}".getBytes(StandardCharsets.UTF_8));
+    assertNull(service.getDevice(ID).getSynology(), "no DSM version");
   }
 
   @Test
