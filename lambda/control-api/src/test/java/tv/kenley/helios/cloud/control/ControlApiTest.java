@@ -62,6 +62,8 @@ class ControlApiTest {
         new PowerControl(devices, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
         new CameraControl(
             devices, shadows, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
+        new ShapingControl(
+            devices, shadows, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
         audit::add,
         errors::add,
         Clock.fixed(Instant.parse("2026-11-21T23:00:00Z"), ZoneOffset.UTC));

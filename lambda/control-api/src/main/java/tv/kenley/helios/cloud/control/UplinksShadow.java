@@ -94,6 +94,7 @@ record UplinksShadow(Document net, Document stream) {
         .filter(ShadowJson::isMap)
         .map(p -> publicCheck(name, p, publicAddresses, includePublicAddresses))
         .ifPresent(uplink::publicIpv4);
+    ShadowJson.at(i, "shaping").flatMap(ShapingControl::uplink).ifPresent(uplink::shaping);
     return uplink.build();
   }
 

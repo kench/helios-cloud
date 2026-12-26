@@ -301,6 +301,7 @@ describe('BootstrapStack', () => {
         Resource: [
           `${command}/helios-net-wifi-set-v1`,
           `${command}/helios-net-wifi-remove-v1`,
+          `${command}/helios-net-shaping-set-v1`,
           `${command}/helios-stream-start-v1`,
           `${command}/helios-stream-stop-v1`,
           `${command}/helios-stream-update-v1`,
@@ -430,6 +431,7 @@ describe('BootstrapStack', () => {
     const template = synthesize();
     const commands = Object.values(template.findResources('AWS::IoT::Command'));
     expect(commands.map(c => c['Properties']['CommandId']).sort()).toEqual([
+      'helios-net-shaping-set-v1',
       'helios-net-wifi-remove-v1',
       'helios-net-wifi-set-v1',
       'helios-power-poweroff-v1',
@@ -447,6 +449,7 @@ describe('BootstrapStack', () => {
     const names: Record<string, [string, string]> = {
       'helios-net-wifi-set-v1': ['net', 'wifi.set'],
       'helios-net-wifi-remove-v1': ['net', 'wifi.remove'],
+      'helios-net-shaping-set-v1': ['net', 'shaping.set'],
       'helios-stream-start-v1': ['stream', 'start'],
       'helios-stream-stop-v1': ['stream', 'stop'],
       'helios-stream-update-v1': ['stream', 'update'],
@@ -508,8 +511,11 @@ describe('BootstrapStack', () => {
         // Control: ten reads (a stream's status among them), an update,
         // start, stop, the destination, setting and removing a Wi-Fi
         // network, naming a device and removing its name, rebooting and
-        // powering it off, and the cameras: list, put, delete, home, recall
-        // and save.
+        // powering it off, the cameras: list, put, delete, home, recall
+        // and save, and uplink shaping: get, put and reset.
+        ['GET', 'AWS_IAM'],
+        ['PUT', 'AWS_IAM'],
+        ['DELETE', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
         ['PUT', 'AWS_IAM'],
         ['DELETE', 'AWS_IAM'],
@@ -568,6 +574,7 @@ describe('BootstrapStack', () => {
         'profiles',
         'location',
         'uplinks',
+        'shaping',
         'reboot',
         'power-off',
         'wifi',
