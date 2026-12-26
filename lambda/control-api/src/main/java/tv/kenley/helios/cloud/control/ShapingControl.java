@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import software.amazon.smithy.java.core.serde.document.Document;
 import tv.kenley.helios.cloud.control.model.DeviceNotFound;
@@ -14,6 +15,8 @@ import tv.kenley.helios.cloud.control.model.DeviceSummary;
 import tv.kenley.helios.cloud.control.model.GetUplinkShapingOutput;
 import tv.kenley.helios.cloud.control.model.PutUplinkShapingOutput;
 import tv.kenley.helios.cloud.control.model.ResetUplinkShapingOutput;
+import tv.kenley.helios.cloud.control.model.ShapingAutoPhase;
+import tv.kenley.helios.cloud.control.model.ShapingAutoSignal;
 import tv.kenley.helios.cloud.control.model.ShapingClassStats;
 import tv.kenley.helios.cloud.control.model.ShapingQueue;
 import tv.kenley.helios.cloud.control.model.ShapingRefusalReason;
@@ -21,13 +24,14 @@ import tv.kenley.helios.cloud.control.model.ShapingRefused;
 import tv.kenley.helios.cloud.control.model.ShapingRule;
 import tv.kenley.helios.cloud.control.model.ShapingSource;
 import tv.kenley.helios.cloud.control.model.UplinkShaping;
+import tv.kenley.helios.cloud.control.model.UplinkShapingAuto;
 import tv.kenley.helios.cloud.control.model.UplinkShapingState;
 
 /**
- * The Control API's uplink shaping (LLD 3, section 11.10): the rules from the device's {@code net}
- * shadow, and changes as the {@code helios-net-shaping-set-v1} command, answered by Helios's net
- * module. The device saves the rules and {@code helios-routes} applies them; the cloud keeps
- * nothing.
+ * The Control API's uplink shaping (LLD 3, sections 11.10 and 11.11): the rules and the automatic
+ * rules' delay threshold from the device's {@code net} shadow, and changes as the {@code
+ * helios-net-shaping-set-v1} command, answered by Helios's net module. The device saves them and
+ * {@code helios-routes} applies them; the cloud keeps nothing.
  */
 final class ShapingControl {
   static final String SET_COMMAND = "helios-net-shaping-set-v1";
@@ -38,6 +42,9 @@ final class ShapingControl {
       Pattern.compile("^([A-Za-z0-9_.-]{1,15}|[A-Za-z0-9_.-]{0,14}\\*)$");
   private static final long MIN_RATE = 100;
   private static final long MAX_RATE = 1_000_000;
+  // ShapingDelayThresholdMs.
+  private static final long MIN_THRESHOLD = 10;
+  private static final long MAX_THRESHOLD = 500;
 
   private final DeviceDirectory devices;
   private final Shadows shadows;
@@ -64,6 +71,7 @@ final class ShapingControl {
                     .build());
     GetUplinkShapingOutput.Builder output =
         GetUplinkShapingOutput.builder().rules(rules(shaping)).source(source(shaping));
+    threshold(shaping, output::delayThresholdMs, output::delayThresholdSource);
     net.flatMap(document ->
             ShadowJson.whole(document, "metadata", "reported", "shaping", "source", "timestamp"))
         .map(Instant::ofEpochSecond)
@@ -72,21 +80,77 @@ final class ShapingControl {
     return output.build();
   }
 
-  PutUplinkShapingOutput put(String deviceId, List<ShapingRule> rules) {
+  /**
+   * Sets the rules, and the delay threshold if one is given (null: the device's {@code helios.toml}
+   * one).
+   *
+   * @throws ShapingRefused if a rule's automatic fields don't fit together ({@code invalid_rule},
+   *     before anything is sent), or the device can't take them ({@code unsupported})
+   */
+  PutUplinkShapingOutput put(String deviceId, List<ShapingRule> rules, Integer delayThresholdMs) {
+    boolean automatic = delayThresholdMs != null;
     List<Map<String, Object>> set = new ArrayList<>();
     for (ShapingRule rule : rules) {
+      check(rule);
       Map<String, Object> arg = new LinkedHashMap<>();
       arg.put("match", rule.getMatch());
       arg.put("rate_kbps", rule.getRateKbps());
+      // A fixed rule goes as before, without `auto`, so a Helios older than automatic shaping
+      // still takes it.
+      if (Boolean.TRUE.equals(rule.isAuto())) {
+        automatic = true;
+        arg.put("auto", true);
+        if (Boolean.TRUE.equals(rule.isStartFromStream())) {
+          arg.put("start_from_stream", true);
+        }
+        if (rule.getMinKbps() != null) {
+          arg.put("min_kbps", rule.getMinKbps());
+        }
+        if (rule.getMaxKbps() != null) {
+          arg.put("max_kbps", rule.getMaxKbps());
+        }
+      }
       set.add(arg);
     }
-    Document result = run(deviceId, Map.of("rules", Map.of("set", set)));
-    return PutUplinkShapingOutput.builder().rules(rules(result)).source(source(result)).build();
+    Map<String, Object> args = new LinkedHashMap<>();
+    args.put("rules", Map.of("set", set));
+    if (delayThresholdMs != null) {
+      args.put("delay_threshold_ms", delayThresholdMs);
+    }
+    Document result = run(deviceId, args, automatic);
+    PutUplinkShapingOutput.Builder output =
+        PutUplinkShapingOutput.builder().rules(rules(result)).source(source(result));
+    threshold(result, output::delayThresholdMs, output::delayThresholdSource);
+    return output.build();
   }
 
   ResetUplinkShapingOutput reset(String deviceId) {
-    Document result = run(deviceId, Map.of("rules", Map.of("configured", Map.of())));
-    return ResetUplinkShapingOutput.builder().rules(rules(result)).source(source(result)).build();
+    Document result = run(deviceId, Map.of("rules", Map.of("configured", Map.of())), false);
+    ResetUplinkShapingOutput.Builder output =
+        ResetUplinkShapingOutput.builder().rules(rules(result)).source(source(result));
+    threshold(result, output::delayThresholdMs, output::delayThresholdSource);
+    return output.build();
+  }
+
+  /** Refuses a rule whose automatic fields don't fit together, as the device would. */
+  private static void check(ShapingRule rule) {
+    boolean auto = Boolean.TRUE.equals(rule.isAuto());
+    boolean autoFields =
+        rule.isStartFromStream() != null || rule.getMinKbps() != null || rule.getMaxKbps() != null;
+    String problem = null;
+    if (!auto && autoFields) {
+      problem = "startFromStream, minKbps and maxKbps need auto: true";
+    } else if (rule.getMinKbps() != null && rule.getMinKbps() > rule.getRateKbps()) {
+      problem = "minKbps is above rateKbps";
+    } else if (rule.getMaxKbps() != null && rule.getMaxKbps() < rule.getRateKbps()) {
+      problem = "maxKbps is below rateKbps";
+    }
+    if (problem != null) {
+      throw ShapingRefused.builder()
+          .reason(ShapingRefusalReason.INVALID_RULE)
+          .message("The rule for " + rule.getMatch() + ": " + problem + ". Nothing was changed.")
+          .build();
+    }
   }
 
   /**
@@ -94,9 +158,10 @@ final class ShapingControl {
    *
    * @throws DeviceNotFound if there's no such device
    * @throws tv.kenley.helios.cloud.control.model.DeviceUnreachable if it doesn't answer in time
-   * @throws ShapingRefused if its Helios has no uplink shaping
+   * @throws ShapingRefused if its Helios has no uplink shaping, or, for a call that uses automatic
+   *     shaping, refuses the arguments (it predates them)
    */
-  private Document run(String deviceId, Map<String, Object> args) {
+  private Document run(String deviceId, Map<String, Object> args, boolean automatic) {
     Commands.Execution execution = runner.run(device(deviceId).getThingName(), SET_COMMAND, args);
     if ("SUCCEEDED".equals(execution.status())) {
       return CommandRunner.result(execution);
@@ -113,6 +178,17 @@ final class ShapingControl {
                   + ". Nothing was changed.")
           .build();
     }
+    if (automatic && "INVALID_MESSAGE".equals(code)) {
+      // The cloud sends only what the contract allows, so a device that refuses it is one whose
+      // Helios predates automatic shaping (it refuses fields it doesn't know).
+      throw ShapingRefused.builder()
+          .reason(ShapingRefusalReason.UNSUPPORTED)
+          .message(
+              "The device's Helios predates automatic uplink shaping (0.27.2): "
+                  + description
+                  + ". Nothing was changed.")
+          .build();
+    }
     throw new IllegalStateException("the device failed the command: " + code + " " + description);
   }
 
@@ -124,10 +200,39 @@ final class ShapingControl {
           ShadowJson.string(rule, "match").filter(m -> MATCH.matcher(m).matches());
       Optional<Long> rate = ShadowJson.whole(rule, "rate_kbps").filter(ShapingControl::rateFits);
       if (match.isPresent() && rate.isPresent()) {
-        rules.add(ShapingRule.builder().match(match.get()).rateKbps(rate.get().intValue()).build());
+        ShapingRule.Builder out =
+            ShapingRule.builder().match(match.get()).rateKbps(rate.get().intValue());
+        if (ShadowJson.bool(rule, "auto").orElse(false)) {
+          out.auto(true);
+          ShadowJson.bool(rule, "start_from_stream")
+              .filter(Boolean::booleanValue)
+              .ifPresent(out::startFromStream);
+          ShadowJson.whole(rule, "min_kbps")
+              .filter(ShapingControl::rateFits)
+              .ifPresent(n -> out.minKbps(n.intValue()));
+          ShadowJson.whole(rule, "max_kbps")
+              .filter(ShapingControl::rateFits)
+              .ifPresent(n -> out.maxKbps(n.intValue()));
+        }
+        rules.add(out.build());
       }
     }
     return rules;
+  }
+
+  /** The delay threshold and its source in a report or an answer, when the device gives one. */
+  private static void threshold(
+      Document document, Consumer<Integer> threshold, Consumer<ShapingSource> source) {
+    Optional<Long> ms =
+        ShadowJson.whole(document, "delay_threshold_ms")
+            .filter(n -> n >= MIN_THRESHOLD && n <= MAX_THRESHOLD);
+    if (ms.isPresent()) {
+      threshold.accept(ms.get().intValue());
+      source.accept(
+          "control".equals(ShadowJson.string(document, "delay_threshold_source").orElse(""))
+              ? ShapingSource.CONTROL
+              : ShapingSource.CONFIG);
+    }
   }
 
   private static ShapingSource source(Document document) {
@@ -168,9 +273,46 @@ final class ShapingControl {
               default -> null;
             })
         .ifPresent(out::queue);
+    ShadowJson.at(shaping, "auto").flatMap(ShapingControl::auto).ifPresent(out::auto);
     ShadowJson.at(shaping, "control").flatMap(ShapingControl::stats).ifPresent(out::control);
     ShadowJson.at(shaping, "stream").flatMap(ShapingControl::stats).ifPresent(out::stream);
     ShadowJson.string(shaping, "error").ifPresent(out::error);
+    return Optional.of(out.build());
+  }
+
+  /** An automatic uplink's controller, if its rates, phase and signal fit. */
+  private static Optional<UplinkShapingAuto> auto(Document auto) {
+    Optional<Long> start = ShadowJson.whole(auto, "start_kbps").filter(ShapingControl::rateFits);
+    Optional<Long> min = ShadowJson.whole(auto, "min_kbps").filter(ShapingControl::rateFits);
+    Optional<Long> max = ShadowJson.whole(auto, "max_kbps").filter(ShapingControl::rateFits);
+    Optional<ShapingAutoPhase> phase =
+        ShadowJson.string(auto, "phase")
+            .map(p ->
+                switch (p) {
+                  case "fast_start" -> ShapingAutoPhase.FAST_START;
+                  case "tracking" -> ShapingAutoPhase.TRACKING;
+                  default -> null;
+                });
+    Optional<ShapingAutoSignal> signal =
+        ShadowJson.string(auto, "signal")
+            .map(s ->
+                switch (s) {
+                  case "srtla" -> ShapingAutoSignal.SRTLA;
+                  case "none" -> ShapingAutoSignal.NONE;
+                  default -> null;
+                });
+    if (start.isEmpty() || min.isEmpty() || max.isEmpty() || phase.isEmpty() || signal.isEmpty()) {
+      return Optional.empty();
+    }
+    UplinkShapingAuto.Builder out =
+        UplinkShapingAuto.builder()
+            .startKbps(start.get().intValue())
+            .minKbps(min.get().intValue())
+            .maxKbps(max.get().intValue())
+            .phase(phase.get())
+            .signal(signal.get());
+    ShadowJson.integer(auto, "delay_ms").ifPresent(out::delayMs);
+    ShadowJson.integer(auto, "baseline_ms").ifPresent(out::baselineMs);
     return Optional.of(out.build());
   }
 

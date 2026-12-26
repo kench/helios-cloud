@@ -196,7 +196,9 @@ final class ControlApi {
             case "PutUplinkShaping" -> {
               PutUplinkShapingInput input =
                   RestJson.decode(body, PutUplinkShapingInput.builder(), b -> b.deviceId(device));
-              yield RestJson.ok(200, shaping.put(input.getDeviceId(), input.getRules()));
+              yield RestJson.ok(
+                  200,
+                  shaping.put(input.getDeviceId(), input.getRules(), input.getDelayThresholdMs()));
             }
             case "ResetUplinkShaping" -> {
               ResetUplinkShapingInput input =
