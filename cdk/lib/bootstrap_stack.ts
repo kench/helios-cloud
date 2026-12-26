@@ -105,6 +105,7 @@ export const CONTROL_READ_SHADOWS: ReadonlyArray<string> = [
 export const IOT_COMMANDS: ReadonlyArray<[string, string]> = [
   ['net', 'wifi.set'],
   ['net', 'wifi.remove'],
+  ['net', 'shaping.set'],
   ['stream', 'start'],
   ['stream', 'stop'],
   ['stream', 'update'],
@@ -526,6 +527,10 @@ export class BootstrapStack extends NestedStack {
     controlDevice.addResource('profiles').addMethod('GET', control, iam);
     controlDevice.addResource('location').addMethod('GET', control, iam);
     controlDevice.addResource('uplinks').addMethod('GET', control, iam);
+    const shaping = controlDevice.addResource('shaping');
+    for (const method of ['GET', 'PUT', 'DELETE']) {
+      shaping.addMethod(method, control, iam);
+    }
     controlDevice.addResource('reboot').addMethod('POST', control, iam);
     controlDevice.addResource('power-off').addMethod('POST', control, iam);
     const wifiNetworks = controlDevice

@@ -76,6 +76,7 @@ public final class ControlApiHandler
         new WifiControl(devices, shadows, runner, settings),
         new PowerControl(devices, runner),
         new CameraControl(devices, shadows, runner),
+        new ShapingControl(devices, shadows, runner),
         System.out::println,
         System.err::println,
         Clock.systemUTC());

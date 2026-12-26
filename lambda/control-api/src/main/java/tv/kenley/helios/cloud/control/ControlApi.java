@@ -21,6 +21,7 @@ import tv.kenley.helios.cloud.control.model.GetDeviceLocationInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceUplinksInput;
 import tv.kenley.helios.cloud.control.model.GetStreamInput;
 import tv.kenley.helios.cloud.control.model.GetStreamStatusInput;
+import tv.kenley.helios.cloud.control.model.GetUplinkShapingInput;
 import tv.kenley.helios.cloud.control.model.HomeCameraInput;
 import tv.kenley.helios.cloud.control.model.ListCamerasInput;
 import tv.kenley.helios.cloud.control.model.ListDevicesInput;
@@ -29,6 +30,8 @@ import tv.kenley.helios.cloud.control.model.ListProfilesInput;
 import tv.kenley.helios.cloud.control.model.ListStreamsInput;
 import tv.kenley.helios.cloud.control.model.ListWifiNetworksInput;
 import tv.kenley.helios.cloud.control.model.PutCameraInput;
+import tv.kenley.helios.cloud.control.model.PutUplinkShapingInput;
+import tv.kenley.helios.cloud.control.model.ResetUplinkShapingInput;
 import tv.kenley.helios.cloud.control.model.SetDeviceNameInput;
 import tv.kenley.helios.cloud.control.model.SetStreamDestinationInput;
 import tv.kenley.helios.cloud.control.model.SetWifiNetworkInput;
@@ -58,6 +61,7 @@ final class ControlApi {
   private static final Pattern PROFILES = Pattern.compile(DEVICE + "/profiles$");
   private static final Pattern LOCATION = Pattern.compile(DEVICE + "/location$");
   private static final Pattern UPLINKS = Pattern.compile(DEVICE + "/uplinks$");
+  private static final Pattern SHAPING = Pattern.compile(DEVICE + "/shaping$");
   private static final Pattern REBOOT = Pattern.compile(DEVICE + "/reboot$");
   private static final Pattern POWER_OFF = Pattern.compile(DEVICE + "/power-off$");
   private static final Pattern WIFI = Pattern.compile(DEVICE + "/wifi/networks$");
@@ -77,6 +81,7 @@ final class ControlApi {
   private final WifiControl wifi;
   private final PowerControl power;
   private final CameraControl cameras;
+  private final ShapingControl shaping;
   private final Consumer<String> auditLog;
   private final Consumer<String> errorLog;
   private final Clock clock;
@@ -86,6 +91,7 @@ final class ControlApi {
       WifiControl wifi,
       PowerControl power,
       CameraControl cameras,
+      ShapingControl shaping,
       Consumer<String> auditLog,
       Consumer<String> errorLog,
       Clock clock) {
@@ -93,6 +99,7 @@ final class ControlApi {
     this.wifi = wifi;
     this.power = power;
     this.cameras = cameras;
+    this.shaping = shaping;
     this.auditLog = auditLog;
     this.errorLog = errorLog;
     this.clock = clock;
@@ -179,6 +186,23 @@ final class ControlApi {
                   200,
                   service.getDeviceUplinks(
                       input.getDeviceId(), Boolean.TRUE.equals(input.isIncludePublicAddresses())));
+            }
+            case "GetUplinkShaping" -> {
+              GetUplinkShapingInput input =
+                  RestJson.decode(
+                      new byte[0], GetUplinkShapingInput.builder(), b -> b.deviceId(device));
+              yield RestJson.ok(200, shaping.get(input.getDeviceId()));
+            }
+            case "PutUplinkShaping" -> {
+              PutUplinkShapingInput input =
+                  RestJson.decode(body, PutUplinkShapingInput.builder(), b -> b.deviceId(device));
+              yield RestJson.ok(200, shaping.put(input.getDeviceId(), input.getRules()));
+            }
+            case "ResetUplinkShaping" -> {
+              ResetUplinkShapingInput input =
+                  RestJson.decode(
+                      new byte[0], ResetUplinkShapingInput.builder(), b -> b.deviceId(device));
+              yield RestJson.ok(200, shaping.reset(input.getDeviceId()));
             }
             case "RebootDevice" -> {
               DevicePowerInput input =
@@ -377,6 +401,9 @@ final class ControlApi {
             new Rule("GET", PROFILES, "ListProfiles"),
             new Rule("GET", LOCATION, "GetDeviceLocation"),
             new Rule("GET", UPLINKS, "GetDeviceUplinks"),
+            new Rule("GET", SHAPING, "GetUplinkShaping"),
+            new Rule("PUT", SHAPING, "PutUplinkShaping"),
+            new Rule("DELETE", SHAPING, "ResetUplinkShaping"),
             new Rule("POST", REBOOT, "RebootDevice"),
             new Rule("POST", POWER_OFF, "PowerOffDevice"),
             new Rule("GET", WIFI, "ListWifiNetworks"),
