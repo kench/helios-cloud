@@ -87,8 +87,9 @@ export const PRESENCE_RULE_SQL =
 
 /**
  * The device shadows the control API reads (`net` for the Wi-Fi networks and
- * GetDeviceUplinks, `gps` for GetDeviceLocation, `ptz` for ListCameras); it
- * writes none: changes are commands.
+ * GetDeviceUplinks, `gps` for GetDeviceLocation, `ptz` for ListCameras,
+ * `synology` for a NAS's DSM in GetDevice); it writes none: changes are
+ * commands.
  */
 export const CONTROL_READ_SHADOWS: ReadonlyArray<string> = [
   'gps',
@@ -96,6 +97,7 @@ export const CONTROL_READ_SHADOWS: ReadonlyArray<string> = [
   'net',
   'ptz',
   'stream',
+  'synology',
 ];
 
 /**

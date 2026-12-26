@@ -293,6 +293,7 @@ describe('BootstrapStack', () => {
           `${thing}/*/net`,
           `${thing}/*/ptz`,
           `${thing}/*/stream`,
+          `${thing}/*/synology`,
         ],
       },
       {

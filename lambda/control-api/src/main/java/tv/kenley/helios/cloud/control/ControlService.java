@@ -46,6 +46,7 @@ final class ControlService {
   static final String HELIOS_SHADOW = "helios";
   static final String GPS_SHADOW = "gps";
   static final String NET_SHADOW = "net";
+  static final String SYNOLOGY_SHADOW = "synology";
   static final int DEFAULT_PAGE = 50;
 
   private final DeviceDirectory devices;
@@ -79,6 +80,16 @@ final class ControlService {
           .forEach((name, status) ->
               ShadowJson.string(status, "state").ifPresent(state -> modules.put(name, state)));
       output.modules(modules);
+      // Only a NAS's Helios has the synology module: other devices cost no second read.
+      if (modules.containsKey(SYNOLOGY_SHADOW)) {
+        new SynologyShadow(
+                shadows
+                    .get(device.getThingName(), SYNOLOGY_SHADOW)
+                    .map(ShadowJson::parse)
+                    .orElse(null))
+            .system()
+            .ifPresent(output::synology);
+      }
     }
     return output.build();
   }
