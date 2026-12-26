@@ -11,6 +11,7 @@ import java.util.TreeSet;
 import software.amazon.smithy.java.core.schema.Unit;
 import software.amazon.smithy.java.core.serde.document.Document;
 import tv.kenley.helios.cloud.control.model.AudioInput;
+import tv.kenley.helios.cloud.control.model.BitrateCapReason;
 import tv.kenley.helios.cloud.control.model.BitrateMode;
 import tv.kenley.helios.cloud.control.model.BitrateSetting;
 import tv.kenley.helios.cloud.control.model.CameraInput;
@@ -234,6 +235,10 @@ record StreamShadow(Document document) {
             .bitrateKbps(bitrate.get());
     ShadowJson.integer(r, "bitrate_override_kbps").ifPresent(reported::bitrateOverrideKbps);
     ShadowJson.integer(r, "bitrate_ceiling_kbps").ifPresent(reported::bitrateCeilingKbps);
+    ShadowJson.integer(r, "bitrate_cap_kbps").ifPresent(reported::bitrateCapKbps);
+    ShadowJson.string(r, "bitrate_cap_reason")
+        .filter("shaping"::equals)
+        .ifPresent(reason -> reported.bitrateCapReason(BitrateCapReason.SHAPING));
     ShadowJson.integer(r, "source_kbps").ifPresent(reported::sourceKbps);
     ShadowJson.string(r, "last_error").ifPresent(reported::lastError);
     ShadowJson.at(r, "encoder")

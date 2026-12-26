@@ -1,6 +1,7 @@
 package tv.kenley.helios.cloud.control;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -22,6 +23,8 @@ import tv.kenley.helios.cloud.control.model.DeviceUnreachable;
 import tv.kenley.helios.cloud.control.model.GetUplinkShapingOutput;
 import tv.kenley.helios.cloud.control.model.PutUplinkShapingOutput;
 import tv.kenley.helios.cloud.control.model.ResetUplinkShapingOutput;
+import tv.kenley.helios.cloud.control.model.ShapingAutoPhase;
+import tv.kenley.helios.cloud.control.model.ShapingAutoSignal;
 import tv.kenley.helios.cloud.control.model.ShapingClassStats;
 import tv.kenley.helios.cloud.control.model.ShapingQueue;
 import tv.kenley.helios.cloud.control.model.ShapingRefusalReason;
@@ -29,6 +32,7 @@ import tv.kenley.helios.cloud.control.model.ShapingRefused;
 import tv.kenley.helios.cloud.control.model.ShapingRule;
 import tv.kenley.helios.cloud.control.model.ShapingSource;
 import tv.kenley.helios.cloud.control.model.UplinkShaping;
+import tv.kenley.helios.cloud.control.model.UplinkShapingAuto;
 import tv.kenley.helios.cloud.control.model.UplinkShapingState;
 
 class ShapingControlTest {
@@ -110,7 +114,7 @@ class ShapingControlTest {
         "{\"rules\":[{\"match\":\"enx*\",\"rate_kbps\":5000},{\"match\":\"wwan0\","
             + "\"rate_kbps\":4000}],\"source\":\"control\"}");
     PutUplinkShapingOutput output =
-        shaping.put(ID, List.of(rule("enx*", 5000), rule("wwan0", 4000)));
+        shaping.put(ID, List.of(rule("enx*", 5000), rule("wwan0", 4000)), null);
     assertEquals(ShapingControl.SET_COMMAND, commands.started.getLast().command());
     assertEquals(
         "{\"rules\":{\"set\":[{\"match\":\"enx*\",\"rate_kbps\":5000},"
@@ -137,9 +141,9 @@ class ShapingControlTest {
     assertEquals(ShapingRefusalReason.UNSUPPORTED, refused.getReason());
     commands.answer(
         new Commands.Execution("FAILED", "MODULE_UNAVAILABLE", "net isn't running", null));
-    assertThrows(ShapingRefused.class, () -> shaping.put(ID, List.of()));
+    assertThrows(ShapingRefused.class, () -> shaping.put(ID, List.of(), null));
     commands.answer(new Commands.Execution("IN_PROGRESS", null, null, null));
-    assertThrows(DeviceUnreachable.class, () -> shaping.put(ID, List.of()));
+    assertThrows(DeviceUnreachable.class, () -> shaping.put(ID, List.of(), null));
   }
 
   @Test
@@ -168,6 +172,155 @@ class ShapingControlTest {
           Optional.empty(),
           ShapingControl.uplink(ShadowJson.parse(bad.getBytes(StandardCharsets.UTF_8))),
           bad);
+    }
+  }
+
+  private static ShapingRule auto(String match, int rate) {
+    return ShapingRule.builder().match(match).rateKbps(rate).auto(true).build();
+  }
+
+  @Test
+  void putsAutomaticRulesAndTheDelayThreshold() {
+    answers(
+        "{\"rules\":[{\"match\":\"wwan*\",\"rate_kbps\":500,\"auto\":true,"
+            + "\"start_from_stream\":true,\"min_kbps\":500,\"max_kbps\":100000},"
+            + "{\"match\":\"eth0\",\"rate_kbps\":20000}],\"source\":\"control\","
+            + "\"delay_threshold_ms\":40,\"delay_threshold_source\":\"control\"}");
+    ShapingRule wwan =
+        auto("wwan*", 500).toBuilder().startFromStream(true).minKbps(500).maxKbps(100000).build();
+    ShapingRule fixed = rule("eth0", 20000).toBuilder().auto(false).build();
+    PutUplinkShapingOutput output = shaping.put(ID, List.of(wwan, fixed), 40);
+    assertEquals(
+        "{\"rules\":{\"set\":[{\"match\":\"wwan*\",\"rate_kbps\":500,\"auto\":true,"
+            + "\"start_from_stream\":true,\"min_kbps\":500,\"max_kbps\":100000},"
+            + "{\"match\":\"eth0\",\"rate_kbps\":20000}]},\"delay_threshold_ms\":40}",
+        rawArgs(),
+        "auto: false goes as a fixed rule, which any Helios with shaping takes");
+    assertEquals(List.of(wwan, rule("eth0", 20000)), output.getRules());
+    assertEquals(40, output.getDelayThresholdMs());
+    assertEquals(ShapingSource.CONTROL, output.getDelayThresholdSource());
+  }
+
+  @Test
+  void putWithoutThresholdLeavesItToTheDevice() {
+    answers(
+        "{\"rules\":[{\"match\":\"usb0\",\"rate_kbps\":3000,\"auto\":true}],"
+            + "\"source\":\"control\",\"delay_threshold_ms\":30,"
+            + "\"delay_threshold_source\":\"config\"}");
+    PutUplinkShapingOutput output = shaping.put(ID, List.of(auto("usb0", 3000)), null);
+    assertEquals(
+        "{\"rules\":{\"set\":[{\"match\":\"usb0\",\"rate_kbps\":3000,\"auto\":true}]}}", rawArgs());
+    assertEquals(30, output.getDelayThresholdMs());
+    assertEquals(ShapingSource.CONFIG, output.getDelayThresholdSource());
+  }
+
+  @Test
+  void resetAnswersTheConfiguredThresholdAndAnOlderDeviceNone() {
+    answers(
+        "{\"rules\":[],\"source\":\"config\",\"delay_threshold_ms\":25,"
+            + "\"delay_threshold_source\":\"config\"}");
+    ResetUplinkShapingOutput output = shaping.reset(ID);
+    assertEquals(25, output.getDelayThresholdMs());
+    assertEquals(ShapingSource.CONFIG, output.getDelayThresholdSource());
+    answers("{\"rules\":[],\"source\":\"config\",\"delay_threshold_ms\":5}");
+    output = shaping.reset(ID);
+    assertNull(output.getDelayThresholdMs(), "out of range");
+    assertNull(output.getDelayThresholdSource());
+  }
+
+  @Test
+  void refusesAutomaticFieldsThatDontFitBeforeSending() {
+    for (ShapingRule bad :
+        List.of(
+            rule("eth0", 5000).toBuilder().minKbps(500).build(),
+            rule("eth0", 5000).toBuilder().auto(false).maxKbps(9000).build(),
+            rule("eth0", 5000).toBuilder().startFromStream(true).build(),
+            auto("eth0", 5000).toBuilder().minKbps(6000).build(),
+            auto("eth0", 5000).toBuilder().maxKbps(4000).build())) {
+      ShapingRefused refused =
+          assertThrows(ShapingRefused.class, () -> shaping.put(ID, List.of(bad), null), "" + bad);
+      assertEquals(ShapingRefusalReason.INVALID_RULE, refused.getReason());
+    }
+    assertTrue(commands.started.isEmpty(), "nothing is sent");
+    answers("{\"rules\":[],\"source\":\"control\"}");
+    shaping.put(
+        ID, List.of(auto("eth0", 5000).toBuilder().minKbps(5000).maxKbps(5000).build()), null);
+    assertEquals(1, commands.started.size(), "bounds equal to the rate fit");
+  }
+
+  @Test
+  void heliosOlderThanAutomaticShapingRefusesItsFields() {
+    commands.answer(
+        new Commands.Execution("FAILED", "INVALID_MESSAGE", "unknown field `auto`", null));
+    ShapingRefused refused =
+        assertThrows(ShapingRefused.class, () -> shaping.put(ID, List.of(auto("eth0", 500)), null));
+    assertEquals(ShapingRefusalReason.UNSUPPORTED, refused.getReason());
+    commands.answer(
+        new Commands.Execution(
+            "FAILED", "INVALID_MESSAGE", "unknown field `delay_threshold_ms`", null));
+    assertThrows(ShapingRefused.class, () -> shaping.put(ID, List.of(), 40));
+    commands.answer(new Commands.Execution("FAILED", "INVALID_MESSAGE", "odd", null));
+    assertThrows(
+        IllegalStateException.class,
+        () -> shaping.put(ID, List.of(rule("eth0", 500)), null),
+        "a fixed rule it refuses is the cloud's fault");
+  }
+
+  @Test
+  void getsAutomaticRulesAndDropsAutoFieldsOfFixedOnes() {
+    shadows.documents.put(
+        THING + "/net",
+        ("{\"state\":{\"reported\":{\"shaping\":{\"rules\":["
+                + "{\"match\":\"usb0\",\"rate_kbps\":3000,\"auto\":true,"
+                + "\"start_from_stream\":false,\"min_kbps\":50,\"max_kbps\":9000},"
+                + "{\"match\":\"eth0\",\"rate_kbps\":3000,\"auto\":false,\"min_kbps\":500}],"
+                + "\"source\":\"config\",\"delay_threshold_ms\":30}}}}")
+            .getBytes(StandardCharsets.UTF_8));
+    GetUplinkShapingOutput output = shaping.get(ID);
+    assertEquals(
+        List.of(auto("usb0", 3000).toBuilder().maxKbps(9000).build(), rule("eth0", 3000)),
+        output.getRules());
+    assertEquals(30, output.getDelayThresholdMs());
+    assertEquals(ShapingSource.CONFIG, output.getDelayThresholdSource());
+  }
+
+  @Test
+  void mapsAnAutomaticUplinksControllerAndDropsOneThatDoesntFit() {
+    UplinkShaping shaped =
+        ShapingControl.uplink(
+                ShadowJson.parse(
+                    ("{\"rate_kbps\":3600,\"state\":\"applied\",\"auto\":{\"start_kbps\":3750,"
+                            + "\"min_kbps\":500,\"max_kbps\":100000,\"phase\":\"tracking\","
+                            + "\"signal\":\"srtla\",\"delay_ms\":12,\"baseline_ms\":48}}")
+                        .getBytes(StandardCharsets.UTF_8)))
+            .orElseThrow();
+    assertEquals(
+        UplinkShapingAuto.builder()
+            .startKbps(3750)
+            .minKbps(500)
+            .maxKbps(100000)
+            .phase(ShapingAutoPhase.TRACKING)
+            .signal(ShapingAutoSignal.SRTLA)
+            .delayMs(12)
+            .baselineMs(48)
+            .build(),
+        shaped.getAuto());
+    for (String bad :
+        List.of(
+            "{\"start_kbps\":500,\"min_kbps\":500,\"max_kbps\":9000,\"phase\":\"warp\","
+                + "\"signal\":\"none\"}",
+            "{\"start_kbps\":500,\"min_kbps\":500,\"max_kbps\":9000,\"phase\":\"fast_start\","
+                + "\"signal\":\"icmp\"}",
+            "{\"start_kbps\":50,\"min_kbps\":500,\"max_kbps\":9000,\"phase\":\"fast_start\","
+                + "\"signal\":\"none\"}",
+            "{\"min_kbps\":500,\"max_kbps\":9000,\"phase\":\"fast_start\",\"signal\":\"none\"}")) {
+      UplinkShaping uplink =
+          ShapingControl.uplink(
+                  ShadowJson.parse(
+                      ("{\"rate_kbps\":500,\"state\":\"applied\",\"auto\":" + bad + "}")
+                          .getBytes(StandardCharsets.UTF_8)))
+              .orElseThrow();
+      assertNull(uplink.getAuto(), bad);
     }
   }
 }
