@@ -8204,8 +8204,8 @@
     {
       "type": "library",
       "name": "aws-cdk",
-      "version": "2.1151.0",
-      "bom-ref": "helios-cloud-cdk@0.1.0|aws-cdk@2.1151.0",
+      "version": "2.1152.0",
+      "bom-ref": "helios-cloud-cdk@0.1.0|aws-cdk@2.1152.0",
       "licenses": [
         {
           "license": {
@@ -8214,15 +8214,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/aws-cdk@2.1151.0",
+      "purl": "pkg:npm/aws-cdk@2.1152.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/aws-cdk/-/aws-cdk-2.1151.0.tgz",
+          "url": "https://registry.npmjs.org/aws-cdk/-/aws-cdk-2.1152.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e2847f0107da8e716ce71ebdcffbbaaa0b229ab1bd5afe5f7aa8c2aa78486dda2346a24a9c02415bc96a16057ffbb0567e9b4a959c81c8cff77f7dc3832d03d0"
+              "content": "dcbde9d82d050badab7a377d8db2693da515c73ad233309f0dd0a93557bb266367c567cd7d7fa5c1c6bd608a841fb08925a5d7527066a6fc7a187c4ce90c43ad"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -20291,7 +20291,7 @@
         "helios-cloud-cdk@0.1.0|@types/jest@30.0.0",
         "helios-cloud-cdk@0.1.0|@types/node@26.6.12",
         "helios-cloud-cdk@0.1.0|aws-cdk-lib@2.279.0",
-        "helios-cloud-cdk@0.1.0|aws-cdk@2.1151.0",
+        "helios-cloud-cdk@0.1.0|aws-cdk@2.1152.0",
         "helios-cloud-cdk@0.1.0|constructs@10.8.1",
         "helios-cloud-cdk@0.1.0|gts@7.0.0",
         "helios-cloud-cdk@0.1.0|jest@30.5.2",
@@ -21496,7 +21496,7 @@
       "ref": "helios-cloud-cdk@0.1.0|aws-cdk-lib@2.279.0|yaml@1.10.3"
     },
     {
-      "ref": "helios-cloud-cdk@0.1.0|aws-cdk@2.1151.0"
+      "ref": "helios-cloud-cdk@0.1.0|aws-cdk@2.1152.0"
     },
     {
       "ref": "helios-cloud-cdk@0.1.0|babel-jest@30.5.2",
