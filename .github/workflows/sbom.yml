@@ -1,6 +1,9 @@
 # Checks that cdk/sbom.cdx.json and lambda/sbom.cdx.json (the CycloneDX SBOMs, from
 # .github/scripts/sbom.sh) are current when the dependencies or the script change, so a pull
 # request that changes them updates the SBOMs in the same change.
+#
+# Dependabot can't run the script, so on its pull requests the update job commits the regenerated
+# SBOMs to the branch.
 name: SBOM
 
 on:
@@ -49,9 +52,75 @@ jobs:
         run: .github/scripts/sbom.sh
 
       - name: Check they match the committed ones
+        id: check
         run: |
           if [ -n "$(git status --porcelain -- cdk/sbom.cdx.json lambda/sbom.cdx.json)" ]; then
             git diff --stat -- cdk/sbom.cdx.json lambda/sbom.cdx.json
             echo "::error::The SBOMs are out of date: run .github/scripts/sbom.sh and commit them"
             exit 1
           fi
+
+      # For the update job.
+      - name: Upload the regenerated SBOMs
+        if: failure() && steps.check.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom
+          path: |
+            cdk/sbom.cdx.json
+            lambda/sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 1
+
+  # Separate from the job above, which runs the updated dependencies' code (npx, Gradle or Cargo),
+  # so that code never has a token that can write.
+  update:
+    name: Update the SBOMs for Dependabot
+    needs: sbom
+    if: >-
+      failure()
+      && github.event_name == 'pull_request'
+      && github.event.pull_request.user.login == 'dependabot[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Checkout the pull request's branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Download the regenerated SBOMs
+        uses: actions/download-artifact@v8
+        with:
+          name: sbom
+          path: ${{ runner.temp }}/sbom
+
+      # [dependabot skip] lets Dependabot still rebase the branch, replacing this commit. The push
+      # is refused if the branch has moved on; the run for its new commit updates them instead.
+      - name: Commit and push them
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -eu
+          cp "$RUNNER_TEMP/sbom/cdk/sbom.cdx.json" cdk/sbom.cdx.json
+          cp "$RUNNER_TEMP/sbom/lambda/sbom.cdx.json" lambda/sbom.cdx.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cdk/sbom.cdx.json lambda/sbom.cdx.json
+          git commit -m "chore(deps): regenerate the SBOMs" -m "[dependabot skip]"
+          git push origin "HEAD:refs/heads/$BRANCH"
+
+      # A push with GITHUB_TOKEN doesn't start the pull request's checks by itself, but
+      # workflow_dispatch does. List every workflow that a dependency update runs.
+      - name: Run the checks on the new commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -eu
+          for workflow in ci.yml sbom.yml; do
+            gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          done

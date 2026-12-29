@@ -63,4 +63,5 @@ through GitHub OIDC with this repository's immutable subject.
 - SBOMs: `cdk/sbom.cdx.json` (the CDK app's npm packages) and `lambda/sbom.cdx.json` (the
   Lambdas' runtime jars), both CycloneDX. A PR that changes `cdk/package*.json` or the Lambdas'
   Gradle files or versions regenerates them with `.github/scripts/sbom.sh` (needs npm, `jq` and
-  JDK 25); the SBOM workflow fails otherwise.
+  JDK 25); the SBOM workflow fails otherwise. On
+  Dependabot PRs the workflow commits them itself.
