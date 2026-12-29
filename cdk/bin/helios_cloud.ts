@@ -76,6 +76,7 @@ new HeliosCloudStack(app, 'HeliosCloud', {
   deviceApiCode: lambdaPackage('device-api'),
   adminApiCode: lambdaPackage('admin-api'),
   controlApiCode: lambdaPackage('control-api'),
+  streamMetricsCode: lambdaPackage('stream-metrics'),
   iotEndpoints: IOT_ENDPOINTS,
   identityProvider: IDENTITY_PROVIDER,
   console: consoleSite(),

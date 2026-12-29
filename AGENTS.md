@@ -17,6 +17,7 @@ instructions (read the construct READMEs first, style, checks).
 | Provisioning | `cdk/lib/provisioning_stack.ts` | `helios-provisioning` role and `helios-provisioner` user |
 | Operator | `cdk/lib/operator_stack.ts` | `helios-operator` role for device commands |
 | Bootstrap | `cdk/lib/bootstrap_stack.ts` | Device, admin and control APIs (one REST API, java25 ARM64 Lambdas, DynamoDB) |
+| StreamMetrics | `cdk/lib/stream_metrics_stack.ts` | Stream metrics (LLD 15): IoT rule → SQS → `StreamMetrics` Lambda → DynamoDB, a DLQ alarm (not deployed yet) |
 | AptRepository | `cdk/lib/apt_repository_stack.ts` | Helios APT repository (S3 + CloudFront) and `helios-apt-publisher` for helios's `v*` tags, plus `helios-packages-publisher` and `helios-console-publisher` |
 
 ## Check your work

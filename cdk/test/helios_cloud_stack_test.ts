@@ -20,9 +20,9 @@ describe('HeliosCloudStack', () => {
       synthesize().toJSON()['Resources'] ?? {};
     const types = Object.values(resources).map(resource => resource.Type);
     // Device identity, scanner access, provisioning, operator, console,
-    // bootstrap, APT and the console's config.
+    // bootstrap, stream metrics, APT and the console's config.
     expect(types.filter(type => type !== CDK_METADATA)).toEqual(
-      Array(8).fill('AWS::CloudFormation::Stack'),
+      Array(9).fill('AWS::CloudFormation::Stack'),
     );
   });
 

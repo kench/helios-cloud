@@ -61,6 +61,23 @@ The `HeliosCloud` stack holds one nested stack for each group of resources:
   names a token's caller as `<idp_iss>#<idp_sub>`. `helios-provisioning` may read the control API's
   log group, the audit log (output `ControlAuditLogGroup`; `FilterLogEvents`, `GetLogEvents` and
   `DescribeLogStreams` on it only). Anyone the identity provider signs in may use it for now.
+- `StreamMetrics`: stream metrics (Helios LLD 15). The topic rule `StreamMetricsRule` takes
+  every device's `stream.metrics` events (`helios/+/evt/stream`; one 10 s window each, while a
+  stream is live) with the topic's thing as `topic_thing` and puts them on an SQS queue (SSE-SQS,
+  4 days; a dead-letter queue after 5 receives, 14 days); its errors go to the log group
+  `/helios/iot-rules/stream-metrics-errors`, and its role may only send to that queue and write
+  that log group. The `StreamMetrics` Lambda (`java25`, ARM64, `lambda/stream-metrics`; batches of
+  up to 100, 10 s window, partial batch failures, at most 2 at once) checks each event against the
+  contract (invalid ones, windows from things that aren't registered devices and windows older
+  than 14 days are logged and dropped, not retried), then stores the window and its session's
+  summary in the table in one transaction, so a duplicate is never counted twice. No CloudWatch
+  metrics per device or stream (owner, 2026-12-28): per-stream figures live in DynamoDB only.
+  The table `helios-stream-metrics` (on-demand, Standard, no PITR, retained; named, so the
+  Control API can be given it without the two nested stacks referring to each other) holds session summaries
+  (`DEVICE#<device>#STREAM#<stream>`, `SESSION#<ulid>`, 28 days) and windows (`SESSION#<ulid>`,
+  `W#<seq>`, 14 days), both expired by TTL (`expires_at`). The Lambda may only query the devices
+  table's `thingName` index and get and put items in its own table. The alarm `StreamMetricsDlq`
+  watches the dead-letter queue (no actions yet; its state changes reach EventBridge).
 - `AptRepository`: the public APT repository the Debian devices (relay and transcoder) install
   Helios from. A private, versioned S3 bucket in the account-regional namespace
   (`helios-apt-<account>-<region>-an`; replaced versions kept 30 days) behind a CloudFront
@@ -111,6 +128,7 @@ lambda/               the Lambdas (Java 25, Gradle)
   admin-api/            the admin API Lambda: RegisterDevice, GetDevice, SetDeviceStatus, DeleteDevice
   control-api/          the control API Lambda: devices, inputs, profiles and streams for operators,
                         and the presence Lambda that records whether devices are connected
+  stream-metrics/       the stream metrics Lambda: stores stream.metrics windows and session summaries
 cdk/                  CDK app (TypeScript), generated with `cdk init app --language typescript`
   bin/helios_cloud.ts   entry point: the HeliosCloud stack in us-west-2
   lib/                  the stack and its nested stacks
