@@ -35,6 +35,18 @@
           "selector": ":is([id|namespace = 'tv.kenley.helios.control'], [id|namespace = 'tv.kenley.helios.control'] ~> *)"
         }
       }
+    },
+    "events": {
+      "plugins": {
+        "java-codegen": {
+          "service": "tv.kenley.helios.device#HeliosDeviceEvents",
+          "namespace": "tv.kenley.helios.cloud.events",
+          "modes": [
+            "types"
+          ],
+          "selector": ":is([id = tv.kenley.helios.device#HeliosDeviceEvents], [id = tv.kenley.helios.device#HeliosDeviceEvents] ~> *)"
+        }
+      }
     }
   }
 }

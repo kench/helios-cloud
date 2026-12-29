@@ -2,8 +2,8 @@
  * @fileoverview The CloudFormation stack for the Helios cloud resources.
  *
  * Each group of resources is a nested stack: device identity, provisioning,
- * operating devices, the bootstrap service (Bootstrap API, section 7), the
- * APT repository for Helios releases, and the console (the Control API's web
+ * operating devices, the bootstrap service (Bootstrap API, section 7), stream
+ * metrics (LLD 15), the APT repository for Helios releases, and the console (the Control API's web
  * UI).
  */
 
@@ -29,6 +29,7 @@ import {
   SCANNER_ROLE_ALIAS_NAME,
   ScannerAccessStack,
 } from './scanner_access_stack';
+import {StreamMetricsStack} from './stream_metrics_stack';
 
 /** The account's AWS IoT endpoints, which devices are told to use. */
 export interface IotEndpoints {
@@ -56,6 +57,8 @@ export interface HeliosCloudStackProps extends StackProps {
   readonly adminApiCode: Code;
   /** The control API Lambda's deployment package. */
   readonly controlApiCode: Code;
+  /** The stream metrics Lambda's deployment package. */
+  readonly streamMetricsCode: Code;
   /** The account's AWS IoT endpoints. */
   readonly iotEndpoints: IotEndpoints;
   /** The identity provider the console signs in with (kench/identity-provider). */
@@ -86,6 +89,9 @@ export class HeliosCloudStack extends Stack {
 
   /** The bootstrap service. */
   readonly bootstrap: BootstrapStack;
+
+  /** Stream metrics: the rule, queue, Lambda, table, alarms and dashboard. */
+  readonly streamMetrics: StreamMetricsStack;
 
   /** The APT repository for Helios releases. */
   readonly aptRepository: AptRepositoryStack;
@@ -131,6 +137,11 @@ export class HeliosCloudStack extends Stack {
         issuer: props.identityProvider.issuer,
         allowedOrigins: [this.console.origin, CONSOLE_DEV_ORIGIN],
       },
+    });
+
+    this.streamMetrics = new StreamMetricsStack(this, 'StreamMetrics', {
+      code: props.streamMetricsCode,
+      devices: this.bootstrap.devices,
     });
 
     this.aptRepository = new AptRepositoryStack(this, 'AptRepository');

@@ -40,16 +40,18 @@ smithy {
     format = false
 }
 
-// Two generated trees: the Bootstrap API's types (the source projection, package
-// tv.kenley.helios.cloud.model) and the Control API's (the "control" projection, package
-// tv.kenley.helios.cloud.control.model), which reuses names such as GetDeviceInput.
+// Three generated trees: the Bootstrap API's types (the source projection, package
+// tv.kenley.helios.cloud.model), the Control API's (the "control" projection, package
+// tv.kenley.helios.cloud.control.model), which reuses names such as GetDeviceInput, and the
+// device events' (the "events" projection, package tv.kenley.helios.cloud.events.model: the
+// stream.metrics payload, StreamMetricsInput).
 // Each tree registers its GeneratedSchemaIndex in the same META-INF/services file, so the two
 // are merged into one (both lines) rather than one overwriting the other.
 val schemaIndexService = "META-INF/services/software.amazon.smithy.java.core.schema.SchemaIndex"
 val mergedResources = layout.buildDirectory.dir("generated/merged-resources")
 
 afterEvaluate {
-    val generated = listOf(smithy.sourceProjection.get(), "control").map {
+    val generated = listOf(smithy.sourceProjection.get(), "control", "events").map {
         smithy.getPluginProjectionPath(it, "java-codegen").get()
     }
     val mergeSchemaIndexes = tasks.register("mergeSchemaIndexes") {

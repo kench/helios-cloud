@@ -29,3 +29,7 @@ include("admin-api")
 
 // The control API Lambda: devices and their streams for operators and agents (HLD section 7.3).
 include("control-api")
+
+// The stream metrics Lambda: stores devices' stream.metrics windows and their sessions' summaries
+// (LLD 15, section 5.3).
+include("stream-metrics")

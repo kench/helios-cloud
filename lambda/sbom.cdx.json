@@ -237,6 +237,21 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:maven/helios-cloud-lambda/stream-metrics@unspecified?project_path=%3Astream-metrics",
+      "group": "helios-cloud-lambda",
+      "name": "stream-metrics",
+      "version": "unspecified",
+      "purl": "pkg:maven/helios-cloud-lambda/stream-metrics@unspecified?project_path=%3Astream-metrics",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/kench/helios-cloud"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:maven/joda-time/joda-time@2.10.8?type=jar",
       "publisher": "Joda.org",
       "group": "joda-time",
@@ -3678,7 +3693,9 @@
       "dependsOn": [
         "pkg:maven/com.amazonaws/aws-lambda-java-core@1.4.1?type=jar",
         "pkg:maven/com.amazonaws/aws-lambda-java-events@3.17.0?type=jar",
-        "pkg:maven/helios-cloud-lambda/model@unspecified?project_path=%3Amodel"
+        "pkg:maven/helios-cloud-lambda/model@unspecified?project_path=%3Amodel",
+        "pkg:maven/software.amazon.awssdk/bom@2.61.7?type=pom",
+        "pkg:maven/software.amazon.awssdk/dynamodb@2.61.7?type=jar"
       ]
     },
     {
@@ -3711,6 +3728,13 @@
         "pkg:maven/software.amazon.smithy/smithy-aws-traits@1.75.1?type=jar",
         "pkg:maven/software.amazon.smithy/smithy-protocol-test-traits@1.75.1?type=jar",
         "pkg:maven/software.amazon.smithy/smithy-validation-model@1.75.1?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/helios-cloud-lambda/stream-metrics@unspecified?project_path=%3Astream-metrics",
+      "dependsOn": [
+        "pkg:maven/helios-cloud-lambda/common@unspecified?project_path=%3Acommon",
+        "pkg:maven/software.amazon.awssdk/url-connection-client@2.61.7?type=jar"
       ]
     },
     {
