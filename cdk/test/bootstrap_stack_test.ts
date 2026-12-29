@@ -12,6 +12,7 @@ import {
   EGRESS_RESPONSE_TEMPLATE,
 } from '../lib/bootstrap_stack';
 import {DEVICE_ROLE_ALIAS_NAME} from '../lib/device_identity_stack';
+import {METRICS_TABLE_NAME} from '../lib/stream_metrics_stack';
 import {
   ACCOUNT,
   IOT_ENDPOINTS,
@@ -237,6 +238,7 @@ describe('BootstrapStack', () => {
         Variables: {
           DEVICES_TABLE: {Ref: tableKeyedBy(template, 'deviceId')},
           SETTINGS_TABLE: {Ref: controlSettingsTable(template)},
+          METRICS_TABLE: METRICS_TABLE_NAME,
           IOT_DATA_ENDPOINT: IOT_ENDPOINTS.data,
         },
       },
@@ -283,6 +285,11 @@ describe('BootstrapStack', () => {
         ],
         Effect: 'Allow',
         Resource: {'Fn::GetAtt': [controlSettingsTable(template), 'Arn']},
+      },
+      {
+        Action: ['dynamodb:GetItem', 'dynamodb:Query'],
+        Effect: 'Allow',
+        Resource: `arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/${METRICS_TABLE_NAME}`,
       },
       {
         Action: 'iot:GetThingShadow',
@@ -509,11 +516,14 @@ describe('BootstrapStack', () => {
         ['POST', 'NONE'],
         ['POST', 'NONE'],
         ['GET', 'AWS_IAM'],
-        // Control: ten reads (a stream's status among them), an update,
+        // Control: twelve reads (a stream's status, sessions and metrics
+        // among them), an update,
         // start, stop, the destination, setting and removing a Wi-Fi
         // network, naming a device and removing its name, rebooting and
         // powering it off, the cameras: list, put, delete, home, recall
         // and save, and uplink shaping: get, put and reset.
+        ['GET', 'AWS_IAM'],
+        ['GET', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
         ['PUT', 'AWS_IAM'],
         ['DELETE', 'AWS_IAM'],
@@ -586,6 +596,8 @@ describe('BootstrapStack', () => {
         'stop',
         'destination',
         'status',
+        'sessions',
+        'metrics',
         'cameras',
         '{cameraId}',
         'home',

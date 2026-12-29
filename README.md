@@ -75,9 +75,11 @@ The `HeliosCloud` stack holds one nested stack for each group of resources:
   The table `helios-stream-metrics` (on-demand, Standard, no PITR, retained; named, so the
   Control API can be given it without the two nested stacks referring to each other) holds session summaries
   (`DEVICE#<device>#STREAM#<stream>`, `SESSION#<ulid>`, 28 days) and windows (`SESSION#<ulid>`,
-  `W#<seq>`, 14 days), both expired by TTL (`expires_at`). The Lambda may only query the devices
-  table's `thingName` index and get and put items in its own table. The alarm `StreamMetricsDlq`
-  watches the dead-letter queue (no actions yet; its state changes reach EventBridge).
+  `W#<seq>`, 14 days), both expired by TTL (`expires_at`). The Control API's `ListStreamSessions`
+  and `GetStreamMetrics` (`GET …/streams/{streamId}/sessions` and `…/metrics`) read it, and may
+  only get and query it. The Lambda may only query the devices table's `thingName` index and get
+  and put items in its own table. The alarm `StreamMetricsDlq` watches the dead-letter queue (no
+  actions yet; its state changes reach EventBridge).
 - `AptRepository`: the public APT repository the Debian devices (relay and transcoder) install
   Helios from. A private, versioned S3 bucket in the account-regional namespace
   (`helios-apt-<account>-<region>-an`; replaced versions kept 30 days) behind a CloudFront

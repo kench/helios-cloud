@@ -3,7 +3,10 @@ package tv.kenley.helios.cloud.control;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.nio.charset.StandardCharsets;
@@ -20,6 +23,13 @@ import tv.kenley.helios.cloud.common.RestJson;
 import tv.kenley.helios.cloud.control.model.DeviceRole;
 import tv.kenley.helios.cloud.control.model.DeviceStatus;
 import tv.kenley.helios.cloud.control.model.DeviceSummary;
+import tv.kenley.helios.cloud.control.model.GetStreamMetricsInput;
+import tv.kenley.helios.cloud.control.model.GetStreamMetricsOutput;
+import tv.kenley.helios.cloud.control.model.ListStreamSessionsInput;
+import tv.kenley.helios.cloud.control.model.ListStreamSessionsOutput;
+import tv.kenley.helios.cloud.control.model.MetricsStep;
+import tv.kenley.helios.cloud.control.model.StreamSession;
+import tv.kenley.helios.cloud.control.model.StreamSessionNotFound;
 
 class ControlApiTest {
   static final String ID = DeviceDirectoryTest.ID;
@@ -31,6 +41,7 @@ class ControlApiTest {
   private final List<String> audit = new ArrayList<>();
   private final List<String> errors = new ArrayList<>();
   private ControlApi api;
+  private final StreamMetricsReader metrics = mock(StreamMetricsReader.class);
   private final WifiControlTest.FakeCommands commands = new WifiControlTest.FakeCommands();
   private final StreamCommandsTest.MemorySettings settings =
       new StreamCommandsTest.MemorySettings();
@@ -64,6 +75,7 @@ class ControlApiTest {
             devices, shadows, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
         new ShapingControl(
             devices, shadows, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
+        metrics,
         audit::add,
         errors::add,
         Clock.fixed(Instant.parse("2026-11-21T23:00:00Z"), ZoneOffset.UTC));
@@ -130,8 +142,99 @@ class ControlApiTest {
     assertEquals("GetStreamStatus", status.operation());
     assertEquals("pocket", status.streamId());
     assertTrue(ControlApi.route("POST", BASE + "/streams/pocket/status").isEmpty());
+    assertEquals(
+        "ListStreamSessions",
+        ControlApi.route("GET", BASE + "/streams/pocket/sessions").orElseThrow().operation());
+    ControlApi.Route metricsRoute =
+        ControlApi.route("GET", BASE + "/streams/pocket/metrics").orElseThrow();
+    assertEquals("GetStreamMetrics", metricsRoute.operation());
+    assertEquals("pocket", metricsRoute.streamId());
     assertEquals(404, call("GET", "/v1/admin/devices", "").status());
     assertTrue(audit.isEmpty(), "unknown routes aren't operations");
+  }
+
+  @Test
+  void readsStreamMetricsWithTheirQuery() {
+    String session = "01JDA0000000000000000000S1";
+    StreamSession summary =
+        StreamSession.builder()
+            .sessionId(session)
+            .streamId("pocket")
+            .startedAt(Instant.parse("2026-12-28T20:00:00Z"))
+            .lastWindowAt(Instant.parse("2026-12-28T20:00:10Z"))
+            .windowsReceived(1)
+            .windowsMissing(0)
+            .windowsAvailable(true)
+            .liveSeconds(10)
+            .links(List.of())
+            .build();
+    GetStreamMetricsInput expected =
+        GetStreamMetricsInput.builder()
+            .deviceId(ID)
+            .streamId("pocket")
+            .sessionId(session)
+            .windows(true)
+            .afterSeq(41L)
+            .step(MetricsStep.ONE_MINUTE)
+            .nextToken("t")
+            .maxResults(100)
+            .build();
+    when(metrics.get(expected))
+        .thenReturn(GetStreamMetricsOutput.builder().session(summary).windows(List.of()).build());
+    when(metrics.list(
+            ListStreamSessionsInput.builder()
+                .deviceId(ID)
+                .streamId("pocket")
+                .maxResults(5)
+                .build()))
+        .thenReturn(ListStreamSessionsOutput.builder().sessions(List.of(summary)).build());
+
+    RestJson.Response got =
+        call(
+            "GET",
+            BASE + "/streams/pocket/metrics",
+            "",
+            Map.of(
+                "sessionId", session,
+                "windows", "true",
+                "afterSeq", "41",
+                "step", "1m",
+                "nextToken", "t",
+                "maxResults", "100"));
+    assertEquals(200, got.status());
+    assertTrue(got.body().contains("\"windows\":[]"), got.body());
+    assertTrue(audit.getLast().contains("\"operation\":\"GetStreamMetrics\""), audit.getLast());
+    RestJson.Response listed =
+        call("GET", BASE + "/streams/pocket/sessions", "", Map.of("maxResults", "5"));
+    assertEquals(200, listed.status());
+    assertTrue(listed.body().contains(session), listed.body());
+    assertTrue(audit.getLast().contains("\"operation\":\"ListStreamSessions\""));
+  }
+
+  @Test
+  void refusesBadMetricsQueries() {
+    for (Map<String, String> query :
+        List.of(
+            Map.of("afterSeq", "x"),
+            Map.of("afterSeq", "-1"),
+            Map.of("windows", "yes"),
+            Map.of("step", "2h"),
+            Map.of("sessionId", "lowercase"),
+            Map.of("maxResults", "501"))) {
+      assertEquals(
+          400, call("GET", BASE + "/streams/pocket/metrics", "", query).status(), query.toString());
+    }
+    assertEquals(
+        400,
+        call("GET", BASE + "/streams/pocket/sessions", "", Map.of("maxResults", "101")).status());
+    verify(metrics, never()).get(any());
+    verify(metrics, never()).list(any());
+
+    when(metrics.get(any()))
+        .thenThrow(StreamSessionNotFound.builder().message("No sessions.").build());
+    RestJson.Response missing = call("GET", BASE + "/streams/pocket/metrics", "");
+    assertEquals(404, missing.status());
+    assertEquals("StreamSessionNotFound", missing.headers().get("X-Amzn-Errortype"));
   }
 
   @Test

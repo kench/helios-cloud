@@ -20,6 +20,7 @@ import tv.kenley.helios.cloud.control.model.GetDeviceInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceLocationInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceUplinksInput;
 import tv.kenley.helios.cloud.control.model.GetStreamInput;
+import tv.kenley.helios.cloud.control.model.GetStreamMetricsInput;
 import tv.kenley.helios.cloud.control.model.GetStreamStatusInput;
 import tv.kenley.helios.cloud.control.model.GetUplinkShapingInput;
 import tv.kenley.helios.cloud.control.model.HomeCameraInput;
@@ -27,8 +28,10 @@ import tv.kenley.helios.cloud.control.model.ListCamerasInput;
 import tv.kenley.helios.cloud.control.model.ListDevicesInput;
 import tv.kenley.helios.cloud.control.model.ListInputsInput;
 import tv.kenley.helios.cloud.control.model.ListProfilesInput;
+import tv.kenley.helios.cloud.control.model.ListStreamSessionsInput;
 import tv.kenley.helios.cloud.control.model.ListStreamsInput;
 import tv.kenley.helios.cloud.control.model.ListWifiNetworksInput;
+import tv.kenley.helios.cloud.control.model.MetricsStep;
 import tv.kenley.helios.cloud.control.model.PutCameraInput;
 import tv.kenley.helios.cloud.control.model.PutUplinkShapingInput;
 import tv.kenley.helios.cloud.control.model.ResetUplinkShapingInput;
@@ -71,6 +74,8 @@ final class ControlApi {
   private static final Pattern STOP = Pattern.compile(STREAM + "/stop$");
   private static final Pattern DESTINATION = Pattern.compile(STREAM + "/destination$");
   private static final Pattern STATUS = Pattern.compile(STREAM + "/status$");
+  private static final Pattern SESSIONS = Pattern.compile(STREAM + "/sessions$");
+  private static final Pattern METRICS = Pattern.compile(STREAM + "/metrics$");
   private static final Pattern CAMERAS = Pattern.compile(DEVICE + "/cameras$");
   private static final Pattern ONE_CAMERA = Pattern.compile(CAMERA + "$");
   private static final Pattern HOME = Pattern.compile(CAMERA + "/home$");
@@ -82,6 +87,7 @@ final class ControlApi {
   private final PowerControl power;
   private final CameraControl cameras;
   private final ShapingControl shaping;
+  private final StreamMetricsReader metrics;
   private final Consumer<String> auditLog;
   private final Consumer<String> errorLog;
   private final Clock clock;
@@ -92,6 +98,7 @@ final class ControlApi {
       PowerControl power,
       CameraControl cameras,
       ShapingControl shaping,
+      StreamMetricsReader metrics,
       Consumer<String> auditLog,
       Consumer<String> errorLog,
       Clock clock) {
@@ -100,6 +107,7 @@ final class ControlApi {
     this.power = power;
     this.cameras = cameras;
     this.shaping = shaping;
+    this.metrics = metrics;
     this.auditLog = auditLog;
     this.errorLog = errorLog;
     this.clock = clock;
@@ -300,6 +308,37 @@ final class ControlApi {
               yield RestJson.ok(
                   200, service.getStreamStatus(input.getDeviceId(), input.getStreamId()));
             }
+            case "ListStreamSessions" -> {
+              ListStreamSessionsInput input =
+                  RestJson.decode(
+                      new byte[0],
+                      ListStreamSessionsInput.builder(),
+                      b ->
+                          b.deviceId(device)
+                              .streamId(stream)
+                              .nextToken(query.get("nextToken"))
+                              .maxResults(integer(query.get("maxResults"))));
+              yield RestJson.ok(200, metrics.list(input));
+            }
+            case "GetStreamMetrics" -> {
+              GetStreamMetricsInput input =
+                  RestJson.decode(
+                      new byte[0],
+                      GetStreamMetricsInput.builder(),
+                      b ->
+                          b.deviceId(device)
+                              .streamId(stream)
+                              .sessionId(query.get("sessionId"))
+                              .windows(bool("windows", query.get("windows")))
+                              .afterSeq(whole("afterSeq", query.get("afterSeq")))
+                              .step(
+                                  query.get("step") == null
+                                      ? null
+                                      : MetricsStep.from(query.get("step")))
+                              .nextToken(query.get("nextToken"))
+                              .maxResults(integer(query.get("maxResults"))));
+              yield RestJson.ok(200, metrics.get(input));
+            }
             case "StartStream" -> {
               StartStreamInput input =
                   RestJson.decode(
@@ -351,6 +390,20 @@ final class ControlApi {
     } catch (NumberFormatException e) {
       throw software.amazon.smithy.java.framework.model.ValidationException.builder()
           .message("maxResults must be a number.")
+          .build();
+    }
+  }
+
+  /** {@code text} as a long, or {@code null}; a non-number becomes a validation error. */
+  private static Long whole(String name, String text) {
+    if (text == null) {
+      return null;
+    }
+    try {
+      return Long.valueOf(text);
+    } catch (NumberFormatException e) {
+      throw software.amazon.smithy.java.framework.model.ValidationException.builder()
+          .message(name + " must be a number.")
           .build();
     }
   }
@@ -415,6 +468,8 @@ final class ControlApi {
             new Rule("GET", ONE_STREAM, "GetStream"),
             new Rule("PATCH", ONE_STREAM, "UpdateStream"),
             new Rule("GET", STATUS, "GetStreamStatus"),
+            new Rule("GET", SESSIONS, "ListStreamSessions"),
+            new Rule("GET", METRICS, "GetStreamMetrics"),
             new Rule("POST", START, "StartStream"),
             new Rule("POST", STOP, "StopStream"),
             new Rule("PUT", DESTINATION, "SetStreamDestination"),
