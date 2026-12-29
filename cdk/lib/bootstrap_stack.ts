@@ -40,6 +40,7 @@ import {LogGroup, RetentionDays} from 'aws-cdk-lib/aws-logs';
 import type {Construct} from 'constructs';
 
 import {ControlTokenApi} from './control_token_api';
+import {METRICS_TABLE_NAME} from './stream_metrics_stack';
 
 /**
  * The API stage. With the default execute-api domain the stage is part of
@@ -360,6 +361,9 @@ export class BootstrapStack extends NestedStack {
       environment: {
         DEVICES_TABLE: this.devices.tableName,
         SETTINGS_TABLE: this.controlSettings.tableName,
+        // ListStreamSessions and GetStreamMetrics (LLD 15), from the
+        // StreamMetrics stack's table, by name.
+        METRICS_TABLE: METRICS_TABLE_NAME,
         IOT_DATA_ENDPOINT: props.defaultAws.iotEndpoint,
         // For the Helios commands' and things' ARNs.
         IOT_ARN_PREFIX: `arn:${this.partition}:iot:${this.region}:${this.account}`,
@@ -550,6 +554,8 @@ export class BootstrapStack extends NestedStack {
     stream.addResource('stop').addMethod('POST', control, iam);
     stream.addResource('destination').addMethod('PUT', control, iam);
     stream.addResource('status').addMethod('GET', control, iam);
+    stream.addResource('sessions').addMethod('GET', control, iam);
+    stream.addResource('metrics').addMethod('GET', control, iam);
     const cameras = controlDevice.addResource('cameras');
     cameras.addMethod('GET', control, iam);
     const camera = cameras.addResource('{cameraId}');
@@ -653,7 +659,7 @@ export class BootstrapStack extends NestedStack {
 
   /**
    * Only what ControlService does: read device records (never write them),
-   * read the `gps`, `helios`, `net` and `stream` shadows, write the `stream` shadow,
+   * read stream metrics sessions and windows, read the `gps`, `helios`, `net` and `stream` shadows, write the `stream` shadow,
    * and start and read executions of the Helios commands.
    */
   private grantControlApi(): void {
@@ -690,6 +696,17 @@ export class BootstrapStack extends NestedStack {
           'dynamodb:Query',
         ],
         resources: [this.controlSettings.tableArn],
+      }),
+      // ListStreamSessions and GetStreamMetrics: read only.
+      new PolicyStatement({
+        actions: ['dynamodb:GetItem', 'dynamodb:Query'],
+        resources: [
+          this.formatArn({
+            service: 'dynamodb',
+            resource: 'table',
+            resourceName: METRICS_TABLE_NAME,
+          }),
+        ],
       }),
       new PolicyStatement({
         actions: ['iot:GetThingShadow'],

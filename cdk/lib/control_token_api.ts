@@ -79,6 +79,8 @@ export const CONTROL_ROUTES: ReadonlyArray<ControlRoute> = [
   {method: HttpMethod.POST, path: `${STREAM}/stop`, scope: 'write'},
   {method: HttpMethod.PUT, path: `${STREAM}/destination`, scope: 'write'},
   {method: HttpMethod.GET, path: `${STREAM}/status`, scope: 'read'},
+  {method: HttpMethod.GET, path: `${STREAM}/sessions`, scope: 'read'},
+  {method: HttpMethod.GET, path: `${STREAM}/metrics`, scope: 'read'},
   {method: HttpMethod.GET, path: `${DEVICE}/cameras`, scope: 'read'},
   {method: HttpMethod.PUT, path: CAMERA, scope: 'write'},
   {method: HttpMethod.DELETE, path: CAMERA, scope: 'write'},

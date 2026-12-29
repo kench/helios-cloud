@@ -143,6 +143,7 @@ class ReportVectorsTest {
             devices, shadows, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
         new ShapingControl(
             devices, shadows, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
+        null,
         line -> {},
         line -> {},
         Clock.fixed(Instant.parse("2026-11-22T21:00:00Z"), ZoneOffset.UTC));
