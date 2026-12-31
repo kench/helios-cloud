@@ -40,7 +40,8 @@ The `HeliosCloud` stack holds one nested stack for each group of resources:
   3.1): an IAM-signed mock integration that only the device role may call, answering
   `{"address": <the caller's address as API Gateway saw it>, "atMs": <request time>}` so
   Helios learns each uplink's public address; the admin routes (`/v1/admin/devices…`) need a
-  SigV4 signature, and `helios-provisioning` may call `RegisterDevice` and `GetDevice` only. The
+  SigV4 signature, and `helios-provisioning` may call the routes in `PROVISIONING_ROUTES` only
+  (not `DeleteDevice` or `SetDeviceStatus`). The
   control routes (`/v1/control/…`) need a SigV4 signature too, and `helios-operator` may call
   them all.
   A topic rule on AWS IoT's lifecycle events (`$aws/events/presence/+/+`) invokes the presence
@@ -60,7 +61,17 @@ The `HeliosCloud` stack holds one nested stack for each group of resources:
   `http://localhost:5173`. It calls the same Lambda with payload format 1.0, and the audit line
   names a token's caller as `<idp_iss>#<idp_sub>`. `helios-provisioning` may read the control API's
   log group, the audit log (output `ControlAuditLogGroup`; `FilterLogEvents`, `GetLogEvents` and
-  `DescribeLogStreams` on it only). Anyone the identity provider signs in may use it for now.
+  `DescribeLogStreams` on it only).
+  Which devices a token's caller may use comes from their teams (Helios LLD 16): the identity
+  provider puts each team in the token as a scope (`…/team/<team ID>`), and each `devices` record's
+  `access` map, set with the admin API's `SetDeviceAccess` (`PUT /v1/admin/devices/{id}/access`),
+  gives teams `read` or `write` (`write` implies `read`). The admin team, whose ID is the SSM
+  parameter `/helios-cloud/admin-team-id` (made by hand, read at each deploy, kept out of this
+  repository), may use every device. A device the caller can't read is `DeviceNotFound`, one they
+  can only read is `AccessDenied` (403), and ListDevices lists only what they can read.
+  `TEAM_ACCESS_MODE` in `lib/bootstrap_stack.ts` is `off`, `log` (decide and write the decision
+  in the audit line as `teams`, `access` and `grantedBy`, but refuse nothing) or `on`. IAM callers
+  may use every device.
 - `StreamMetrics`: stream metrics (Helios LLD 15). The topic rule `StreamMetricsRule` takes
   every device's `stream.metrics` events (`helios/+/evt/stream`; one 10 s window each, while a
   stream is live) with the topic's thing as `topic_thing` and puts them on an SQS queue (SSE-SQS,
@@ -209,7 +220,8 @@ from environment variables (`Settings.java`), and the item layout is documented 
 `DeviceStore.java`. Tests use Mockito, loaded as a Java agent.
 
 `lambda/admin-api` is the admin API Lambda (Bootstrap API, section 4), for provisioning scripts
-and operators: `RegisterDevice`, `GetDevice`, `SetDeviceStatus` and `DeleteDevice` so far. Its
+and operators: `RegisterDevice`, `GetDevice`, `SetDeviceStatus`, `SetDeviceAccess` and
+`DeleteDevice` so far. Its
 handler is `tv.kenley.helios.cloud.admin.AdminApiHandler::handleRequest`, and
 `./gradlew :admin-api:lambdaZip` builds `admin-api/build/lambda/admin-api.zip`. Registration and
 deletion are DynamoDB transactions over the device record and its `mac_index` entries, so a MAC

@@ -39,10 +39,25 @@ public final class RestJson {
    * @param body the body bytes, empty if there was none
    * @param sourceIp the caller's address
    * @param requestId the Lambda request ID
-   * @param caller the IAM principal that signed the request, or {@code null} for unsigned routes
+   * @param caller the IAM principal that signed the request, the user for a token ({@code
+   *     <idp_iss>#<idp_sub>}), or {@code null} for unsigned routes
+   * @param scopes the scopes of the access token the request carried, or {@code null} if it carried
+   *     none (signed and unsigned routes)
    */
   public record Request(
-      String method, String path, byte[] body, String sourceIp, String requestId, String caller) {}
+      String method,
+      String path,
+      byte[] body,
+      String sourceIp,
+      String requestId,
+      String caller,
+      List<String> scopes) {
+    /** A request without an access token. */
+    public Request(
+        String method, String path, byte[] body, String sourceIp, String requestId, String caller) {
+      this(method, path, body, sourceIp, requestId, caller, null);
+    }
+  }
 
   /**
    * An HTTP response with a JSON body (or none, for 204).

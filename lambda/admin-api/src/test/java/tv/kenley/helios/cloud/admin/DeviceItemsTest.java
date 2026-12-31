@@ -112,6 +112,31 @@ final class DeviceItemsTest {
   }
 
   @Test
+  void describesTheAccessLeavingOutUnknownLevels() {
+    Map<String, AttributeValue> item =
+        new HashMap<>(DeviceItems.item(newDevice(Optional.empty(), Optional.empty())));
+    item.put(
+        "access",
+        AttributeValue.fromM(
+            Map.of(
+                "01900000-0000-7000-8000-00000000000c", AttributeValue.fromS("write"),
+                "3f2b8c1e-5d4a-4b6f-9e7d-000000000001", AttributeValue.fromS("owner"))));
+    assertEquals(
+        Map.of(
+            "01900000-0000-7000-8000-00000000000c", tv.kenley.helios.cloud.model.AccessLevel.WRITE),
+        DeviceItems.describe(item).getAccess());
+
+    // Nothing known, or not a map: no access at all.
+    item.put(
+        "access",
+        AttributeValue.fromM(
+            Map.of("3f2b8c1e-5d4a-4b6f-9e7d-000000000001", AttributeValue.fromS("owner"))));
+    assertFalse(DeviceItems.describe(item).hasAccess());
+    item.put("access", AttributeValue.fromS("write"));
+    assertFalse(DeviceItems.describe(item).hasAccess());
+  }
+
+  @Test
   void storesAndDescribesTheName() {
     DeviceItems.NewDevice named =
         new DeviceItems.NewDevice(

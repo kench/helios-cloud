@@ -184,6 +184,43 @@ final class AdminStore {
     }
   }
 
+  /**
+   * Replaces the device's {@code access} map (team ID to {@code read} or {@code write}), or removes
+   * it when {@code access} is empty. Only if the device exists.
+   *
+   * @return the record as it is now, or empty if there's no such device
+   */
+  Optional<Map<String, AttributeValue>> setAccess(
+      String deviceId, Map<String, String> access, Instant now) {
+    Map<String, AttributeValue> values = new HashMap<>();
+    values.put(":now", str(now.toString()));
+    String expression;
+    if (access.isEmpty()) {
+      expression = "SET updatedAt = :now REMOVE #access";
+    } else {
+      Map<String, AttributeValue> teams = new HashMap<>();
+      access.forEach((team, level) -> teams.put(team, str(level)));
+      values.put(":access", AttributeValue.fromM(teams));
+      expression = "SET #access = :access, updatedAt = :now";
+    }
+    try {
+      return Optional.of(
+          db.updateItem(
+                  UpdateItemRequest.builder()
+                      .tableName(tables.devices())
+                      .key(Map.of("deviceId", str(deviceId)))
+                      .updateExpression(expression)
+                      .conditionExpression("attribute_exists(deviceId)")
+                      .expressionAttributeNames(Map.of("#access", "access"))
+                      .expressionAttributeValues(values)
+                      .returnValues(ReturnValue.ALL_NEW)
+                      .build())
+              .attributes());
+    } catch (ConditionalCheckFailedException e) {
+      return Optional.empty();
+    }
+  }
+
   /** The record changed between reading it and updating it, or no longer exists. */
   static final class Changed extends Exception {
     private static final long serialVersionUID = 1L;

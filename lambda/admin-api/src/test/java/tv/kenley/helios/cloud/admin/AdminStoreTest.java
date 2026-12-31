@@ -165,6 +165,48 @@ final class AdminStoreTest {
   }
 
   @Test
+  void replacesTheAccessMap() {
+    when(db.updateItem(update.capture()))
+        .thenReturn(
+            UpdateItemResponse.builder()
+                .attributes(Map.of("deviceId", AttributeValue.fromS(ID)))
+                .build());
+
+    assertTrue(
+        store()
+            .setAccess(
+                ID, Map.of("01900000-0000-7000-8000-00000000000c", "write"), DeviceItemsTest.NOW)
+            .isPresent());
+
+    UpdateItemRequest request = update.getValue();
+    assertEquals("SET #access = :access, updatedAt = :now", request.updateExpression());
+    assertEquals(
+        Map.of("01900000-0000-7000-8000-00000000000c", AttributeValue.fromS("write")),
+        request.expressionAttributeValues().get(":access").m());
+    assertEquals("access", request.expressionAttributeNames().get("#access"));
+    assertEquals("attribute_exists(deviceId)", request.conditionExpression());
+    assertEquals(ReturnValue.ALL_NEW, request.returnValues());
+  }
+
+  @Test
+  void anEmptyAccessMapRemovesIt() {
+    when(db.updateItem(update.capture())).thenReturn(UpdateItemResponse.builder().build());
+
+    store().setAccess(ID, Map.of(), DeviceItemsTest.NOW);
+
+    assertEquals("SET updatedAt = :now REMOVE #access", update.getValue().updateExpression());
+    assertFalse(update.getValue().expressionAttributeValues().containsKey(":access"));
+  }
+
+  @Test
+  void settingAccessOfMissingRecordIsEmpty() {
+    when(db.updateItem(any(UpdateItemRequest.class)))
+        .thenThrow(ConditionalCheckFailedException.builder().message("missing").build());
+
+    assertTrue(store().setAccess(ID, Map.of(), DeviceItemsTest.NOW).isEmpty());
+  }
+
+  @Test
   void settingStatusOfMissingRecordIsEmpty() {
     when(db.updateItem(any(UpdateItemRequest.class)))
         .thenThrow(ConditionalCheckFailedException.builder().message("missing").build());

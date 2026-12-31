@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.smithy.java.framework.model.ValidationException;
 import tv.kenley.helios.cloud.common.ChallengeKeys;
@@ -23,14 +24,15 @@ import tv.kenley.helios.cloud.model.InvalidChallengeKey;
 import tv.kenley.helios.cloud.model.PutChallengeKeyInput;
 import tv.kenley.helios.cloud.model.RegisterDeviceInput;
 import tv.kenley.helios.cloud.model.RegistrationConflict;
+import tv.kenley.helios.cloud.model.SetDeviceAccessInput;
 import tv.kenley.helios.cloud.model.SetDevicePinInput;
 import tv.kenley.helios.cloud.model.SetDeviceStatusInput;
 import tv.kenley.helios.cloud.model.UpdateDeviceInput;
 
 /**
  * The admin API's operations (Bootstrap API, section 4): RegisterDevice, GetDevice, UpdateDevice,
- * SetDeviceStatus, SetDevicePin, PutChallengeKey and DeleteDevice. Errors are the modelled ones,
- * thrown as the generated exceptions.
+ * SetDeviceStatus, SetDeviceAccess, SetDevicePin, PutChallengeKey and DeleteDevice. Errors are the
+ * modelled ones, thrown as the generated exceptions.
  */
 final class AdminService {
   private final AdminStore store;
@@ -161,6 +163,16 @@ final class AdminService {
     return item.containsKey("macs")
         ? item.get("macs").l().stream().map(AttributeValue::s).toList()
         : List.of();
+  }
+
+  /** {@code SetDeviceAccess}: replaces the teams that may use the device, and their levels. */
+  DeviceDescription setAccess(SetDeviceAccessInput input) {
+    Map<String, String> access = new TreeMap<>();
+    input.getAccess().forEach((team, level) -> access.put(team, level.getValue()));
+    return store
+        .setAccess(input.getDeviceId(), access, clock.instant())
+        .map(DeviceItems::describe)
+        .orElseThrow(() -> notFound(input.getDeviceId()));
   }
 
   /** {@code SetDeviceStatus}. */

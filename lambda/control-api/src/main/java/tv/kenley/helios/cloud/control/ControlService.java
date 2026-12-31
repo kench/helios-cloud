@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import software.amazon.smithy.java.core.serde.document.Document;
 import tv.kenley.helios.cloud.control.model.BitrateSetting;
 import tv.kenley.helios.cloud.control.model.DeleteDeviceNameOutput;
@@ -59,10 +60,21 @@ final class ControlService {
     this.streams = streams;
   }
 
-  ListDevicesOutput listDevices(String nextToken, Integer maxResults) {
+  /**
+   * A page of the devices whose {@code access} (team ID to level) passes {@code visible}. A page
+   * may hold fewer than {@code maxResults}, or none, and still have a next one.
+   */
+  ListDevicesOutput listDevices(
+      String nextToken, Integer maxResults, Predicate<Map<String, String>> visible) {
     DeviceDirectory.Page page =
         devices.list(nextToken, maxResults == null ? DEFAULT_PAGE : maxResults);
-    ListDevicesOutput.Builder output = ListDevicesOutput.builder().devices(page.devices());
+    ListDevicesOutput.Builder output =
+        ListDevicesOutput.builder()
+            .devices(
+                page.devices().stream()
+                    .filter(device ->
+                        visible.test(page.access().getOrDefault(device.getDeviceId(), Map.of())))
+                    .toList());
     if (page.nextToken() != null) {
       output.nextToken(page.nextToken());
     }

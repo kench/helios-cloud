@@ -84,10 +84,10 @@ class ControlServiceTest {
   @Test
   void listsDevicesInPages() {
     when(devices.list(null, ControlService.DEFAULT_PAGE))
-        .thenReturn(new DeviceDirectory.Page(List.of(), "next"));
-    when(devices.list("next", 5)).thenReturn(new DeviceDirectory.Page(List.of(), null));
-    assertEquals("next", service.listDevices(null, null).getNextToken());
-    assertNull(service.listDevices("next", 5).getNextToken());
+        .thenReturn(new DeviceDirectory.Page(List.of(), Map.of(), "next"));
+    when(devices.list("next", 5)).thenReturn(new DeviceDirectory.Page(List.of(), Map.of(), null));
+    assertEquals("next", service.listDevices(null, null, access -> true).getNextToken());
+    assertNull(service.listDevices("next", 5, access -> true).getNextToken());
   }
 
   @Test

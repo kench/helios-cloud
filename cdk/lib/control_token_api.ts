@@ -11,8 +11,9 @@
  * for reads, `write` for changes. A token that fails is answered 401; one
  * without the route's scope, 403.
  *
- * CORS lets only the console's origins call it. Anyone the identity provider
- * signs in may use it for now (owner, 2026-11-27); finer access comes later.
+ * CORS lets only the console's origins call it. Which devices a caller may
+ * use is decided by the Lambda from the teams in their token (Helios LLD 16;
+ * `TEAM_ACCESS_MODE` in the bootstrap stack).
  */
 
 import {Duration, Stack} from 'aws-cdk-lib';
