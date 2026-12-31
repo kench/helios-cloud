@@ -4,7 +4,9 @@ import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyResponseEvent;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -25,15 +27,31 @@ public final class LambdaEvents {
     Optional<APIGatewayProxyRequestEvent.RequestIdentity> identity =
         Optional.ofNullable(event.getRequestContext())
             .map(APIGatewayProxyRequestEvent.ProxyRequestContext::getIdentity);
+    String signer =
+        identity.map(APIGatewayProxyRequestEvent.RequestIdentity::getUserArn).orElse(null);
     return new RestJson.Request(
         event.getHttpMethod(),
         event.getPath(),
         bytes,
         identity.map(APIGatewayProxyRequestEvent.RequestIdentity::getSourceIp).orElse("unknown"),
         context.getAwsRequestId(),
-        identity
-            .map(APIGatewayProxyRequestEvent.RequestIdentity::getUserArn)
-            .orElseGet(() -> tokenCaller(event)));
+        signer != null ? signer : tokenCaller(event),
+        signer != null ? null : tokenScopes(event));
+  }
+
+  /**
+   * The scopes of the access token an HTTP API's JWT authorizer let through: its {@code scope}
+   * claim, split on spaces. {@code null} if the request carries no verified claims.
+   */
+  static List<String> tokenScopes(APIGatewayProxyRequestEvent event) {
+    Map<?, ?> claims = claims(event);
+    if (claims == null) {
+      return null;
+    }
+    if (!(claims.get("scope") instanceof String scope) || scope.isBlank()) {
+      return List.of();
+    }
+    return Arrays.stream(scope.trim().split(" +")).toList();
   }
 
   /**
@@ -42,18 +60,21 @@ public final class LambdaEvents {
    * token's own {@code <iss>#<sub>}. {@code null} if the request carries no verified claims.
    */
   static String tokenCaller(APIGatewayProxyRequestEvent event) {
-    Map<?, ?> claims =
-        Optional.ofNullable(event.getRequestContext())
-            .map(APIGatewayProxyRequestEvent.ProxyRequestContext::getAuthorizer)
-            .map(authorizer -> authorizer.get("claims"))
-            .filter(Map.class::isInstance)
-            .map(Map.class::cast)
-            .orElse(null);
+    Map<?, ?> claims = claims(event);
     if (claims == null) {
       return null;
     }
     String user = pair(claims, "idp_iss", "idp_sub");
     return user != null ? user : pair(claims, "iss", "sub");
+  }
+
+  private static Map<?, ?> claims(APIGatewayProxyRequestEvent event) {
+    return Optional.ofNullable(event.getRequestContext())
+        .map(APIGatewayProxyRequestEvent.ProxyRequestContext::getAuthorizer)
+        .map(authorizer -> authorizer.get("claims"))
+        .filter(Map.class::isInstance)
+        .map(Map.class::cast)
+        .orElse(null);
   }
 
   private static String pair(Map<?, ?> claims, String issuer, String subject) {

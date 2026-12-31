@@ -82,6 +82,54 @@ final class LambdaEventsTest {
   }
 
   @Test
+  void readsTheTokensScopes() {
+    APIGatewayProxyRequestEvent event =
+        withAuthorizer(
+            Map.of(
+                "claims",
+                Map.of(
+                    "iss", "https://issuer.example/pool",
+                    "sub", "s-1",
+                    "scope", " https://api.example/read  https://api.example/team/t-1 ")));
+    assertEquals(
+        List.of("https://api.example/read", "https://api.example/team/t-1"),
+        LambdaEvents.request(event, CONTEXT).scopes());
+
+    // A token without scopes has none; a request without claims, or a signed one, has no token.
+    assertEquals(
+        List.of(),
+        LambdaEvents.request(
+                withAuthorizer(Map.of("claims", Map.of("iss", "x", "sub", "y", "scope", " "))),
+                CONTEXT)
+            .scopes());
+    assertEquals(
+        List.of(),
+        LambdaEvents.request(withAuthorizer(Map.of("claims", Map.of("iss", "x"))), CONTEXT)
+            .scopes());
+    assertNull(LambdaEvents.request(withAuthorizer(Map.of()), CONTEXT).scopes());
+  }
+
+  @Test
+  void signedRequestsHaveNoTokenScopes() {
+    APIGatewayProxyRequestEvent.ProxyRequestContext context =
+        new APIGatewayProxyRequestEvent.ProxyRequestContext()
+            .withIdentity(
+                new APIGatewayProxyRequestEvent.RequestIdentity()
+                    .withSourceIp("203.0.113.7")
+                    .withUserArn("arn:aws:sts::123456789012:assumed-role/r/s"));
+    context.setAuthorizer(Map.of("claims", Map.of("scope", "https://api.example/read")));
+    RestJson.Request request =
+        LambdaEvents.request(
+            new APIGatewayProxyRequestEvent()
+                .withHttpMethod("GET")
+                .withPath("/v1/control/devices")
+                .withRequestContext(context),
+            CONTEXT);
+    assertEquals("arn:aws:sts::123456789012:assumed-role/r/s", request.caller());
+    assertNull(request.scopes());
+  }
+
+  @Test
   void fallsBackToTheTokensOwnIssuerAndSubject() {
     assertEquals(
         "https://issuer.example/pool#s-1",

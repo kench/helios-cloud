@@ -19,6 +19,8 @@ import tv.kenley.helios.cloud.model.PutChallengeKeyInput;
 import tv.kenley.helios.cloud.model.PutChallengeKeyOutput;
 import tv.kenley.helios.cloud.model.RegisterDeviceInput;
 import tv.kenley.helios.cloud.model.RegisterDeviceOutput;
+import tv.kenley.helios.cloud.model.SetDeviceAccessInput;
+import tv.kenley.helios.cloud.model.SetDeviceAccessOutput;
 import tv.kenley.helios.cloud.model.SetDevicePinInput;
 import tv.kenley.helios.cloud.model.SetDeviceStatusInput;
 import tv.kenley.helios.cloud.model.SetDeviceStatusOutput;
@@ -35,6 +37,7 @@ final class AdminApi {
 
   private static final Pattern DEVICE = Pattern.compile("^/v1/admin/devices/([^/]+)$");
   private static final Pattern STATUS = Pattern.compile("^/v1/admin/devices/([^/]+)/status$");
+  private static final Pattern ACCESS = Pattern.compile("^/v1/admin/devices/([^/]+)/access$");
   private static final Pattern PIN = Pattern.compile("^/v1/admin/devices/([^/]+)/pin$");
   private static final Pattern CHALLENGE_KEY =
       Pattern.compile("^/v1/admin/devices/([^/]+)/challenge-key$");
@@ -90,6 +93,14 @@ final class AdminApi {
                       request.body(), SetDeviceStatusInput.builder(), b -> b.deviceId(id));
               yield RestJson.ok(
                   200, SetDeviceStatusOutput.builder().device(service.setStatus(input)).build());
+            }
+            case "SetDeviceAccess" -> {
+              String id = deviceId;
+              SetDeviceAccessInput input =
+                  RestJson.decode(
+                      request.body(), SetDeviceAccessInput.builder(), b -> b.deviceId(id));
+              yield RestJson.ok(
+                  200, SetDeviceAccessOutput.builder().device(service.setAccess(input)).build());
             }
             case "UpdateDevice" -> {
               String id = deviceId;
@@ -156,6 +167,7 @@ final class AdminApi {
       for (Map.Entry<Pattern, String> entry :
           Map.of(
                   STATUS, "SetDeviceStatus",
+                  ACCESS, "SetDeviceAccess",
                   PIN, "SetDevicePin",
                   CHALLENGE_KEY, "PutChallengeKey")
               .entrySet()) {

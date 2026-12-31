@@ -117,6 +117,67 @@ class DeviceDirectoryTest {
     assertTrue(directory(db).get(ID).isEmpty());
   }
 
+  /** An item with {@code access} set to {@code access}. */
+  static Map<String, AttributeValue> withAccess(String id, AttributeValue access) {
+    Map<String, AttributeValue> item = new HashMap<>(item(id, "transcoder"));
+    item.put("access", access);
+    return item;
+  }
+
+  @Test
+  void readsWhichTeamsMayUseTheDevice() {
+    DynamoDbClient db = mock(DynamoDbClient.class);
+    when(db.getItem(any(GetItemRequest.class)))
+        .thenReturn(
+            GetItemResponse.builder()
+                .item(
+                    withAccess(
+                        ID,
+                        AttributeValue.fromM(
+                            Map.of(
+                                "team-a", AttributeValue.fromS("write"),
+                                "team-b", AttributeValue.fromN("1")))))
+                .build());
+    assertEquals(Map.of("team-a", "write"), directory(db).access(ID).orElseThrow());
+    ArgumentCaptor<GetItemRequest> request = ArgumentCaptor.forClass(GetItemRequest.class);
+    verify(db).getItem(request.capture());
+    assertEquals("deviceId, #access", request.getValue().projectionExpression());
+    assertEquals(Map.of("#access", "access"), request.getValue().expressionAttributeNames());
+  }
+
+  @Test
+  void devicesWithoutAccessHaveNoneAndMissingOnesAreEmpty() {
+    DynamoDbClient db = mock(DynamoDbClient.class);
+    when(db.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder().item(item(ID, "transcoder")).build())
+        .thenReturn(
+            GetItemResponse.builder().item(withAccess(ID, AttributeValue.fromS("write"))).build())
+        .thenReturn(GetItemResponse.builder().build());
+    DeviceDirectory directory = directory(db);
+    assertEquals(Map.of(), directory.access(ID).orElseThrow());
+    assertEquals(Map.of(), directory.access(ID).orElseThrow(), "not a map");
+    assertTrue(directory.access(ID).isEmpty());
+  }
+
+  @Test
+  void listsEachDevicesAccess() {
+    DynamoDbClient db = mock(DynamoDbClient.class);
+    String other = "d-01KXQ0000000000000000000ZZ";
+    when(db.scan(any(ScanRequest.class)))
+        .thenReturn(
+            ScanResponse.builder()
+                .items(
+                    withAccess(ID, AttributeValue.fromM(Map.of("t", AttributeValue.fromS("read")))),
+                    item(other, "scanner"))
+                .build());
+    DeviceDirectory.Page page = directory(db).list(null, 10);
+    assertEquals(Map.of(ID, Map.of("t", "read"), other, Map.of()), page.access());
+    ArgumentCaptor<ScanRequest> scan = ArgumentCaptor.forClass(ScanRequest.class);
+    verify(db).scan(scan.capture());
+    assertTrue(scan.getValue().projectionExpression().contains("#access"));
+    assertEquals("access", scan.getValue().expressionAttributeNames().get("#access"));
+  }
+
   @Test
   void listsPagesWithOpaqueTokens() {
     DynamoDbClient db = mock(DynamoDbClient.class);

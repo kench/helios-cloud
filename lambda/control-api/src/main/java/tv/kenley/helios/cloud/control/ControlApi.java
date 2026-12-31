@@ -3,6 +3,7 @@ package tv.kenley.helios.cloud.control;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -11,10 +12,12 @@ import java.util.regex.Pattern;
 import software.amazon.smithy.java.core.error.ModeledException;
 import tv.kenley.helios.cloud.common.Json;
 import tv.kenley.helios.cloud.common.RestJson;
+import tv.kenley.helios.cloud.control.model.AccessDenied;
 import tv.kenley.helios.cloud.control.model.CameraPresetInput;
 import tv.kenley.helios.cloud.control.model.DeleteCameraInput;
 import tv.kenley.helios.cloud.control.model.DeleteDeviceNameInput;
 import tv.kenley.helios.cloud.control.model.DeleteWifiNetworkInput;
+import tv.kenley.helios.cloud.control.model.DeviceNotFound;
 import tv.kenley.helios.cloud.control.model.DevicePowerInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceInput;
 import tv.kenley.helios.cloud.control.model.GetDeviceLocationInput;
@@ -50,6 +53,12 @@ import tv.kenley.helios.cloud.control.model.UpdateStreamInput;
  * change also records the new destination (its SRT passphrase as {@code ***}), a Wi-Fi change the
  * SSID (never the passphrase), a rename the new name, a reboot or power-off whether it was forced,
  * and a camera command the camera and preset.
+ *
+ * <p>A token's caller may use only the devices their teams may ({@link TeamAccess}): a device they
+ * can't read is {@code DeviceNotFound}, one they can read but not change {@code AccessDenied}, and
+ * {@code ListDevices} lists only the devices they can read. Reads ({@code GET}) need {@code read},
+ * everything else {@code write}. Unless team access is off, a token call's audit line also has the
+ * caller's teams and, for a device, the decision ({@code access}) and the teams that granted it.
  */
 final class ControlApi {
   private static final String DEVICES = "^/v1/control/devices";
@@ -88,6 +97,8 @@ final class ControlApi {
   private final CameraControl cameras;
   private final ShapingControl shaping;
   private final StreamMetricsReader metrics;
+  private final DeviceDirectory devices;
+  private final TeamAccess teamAccess;
   private final Consumer<String> auditLog;
   private final Consumer<String> errorLog;
   private final Clock clock;
@@ -99,6 +110,8 @@ final class ControlApi {
       CameraControl cameras,
       ShapingControl shaping,
       StreamMetricsReader metrics,
+      DeviceDirectory devices,
+      TeamAccess teamAccess,
       Consumer<String> auditLog,
       Consumer<String> errorLog,
       Clock clock) {
@@ -108,6 +121,8 @@ final class ControlApi {
     this.cameras = cameras;
     this.shaping = shaping;
     this.metrics = metrics;
+    this.devices = devices;
+    this.teamAccess = teamAccess;
     this.auditLog = auditLog;
     this.errorLog = errorLog;
     this.clock = clock;
@@ -125,8 +140,18 @@ final class ControlApi {
     String ssid = null;
     String name = null;
     Boolean force = null;
+    List<String> teams =
+        request.scopes() == null || teamAccess.mode() == TeamAccess.Mode.OFF
+            ? null
+            : TeamAccess.teams(request.scopes());
+    TeamAccess.Decision decision = null;
     RestJson.Response response;
     try {
+      if (teams != null && route.deviceId() != null) {
+        Check check = check(route, teams, request.method().equals("GET"));
+        decision = check.decision();
+        enforce(route, check);
+      }
       byte[] body = request.body();
       String device = route.deviceId();
       String stream = route.streamId();
@@ -143,7 +168,11 @@ final class ControlApi {
                         b.maxResults(integer(query.get("maxResults")));
                       });
               yield RestJson.ok(
-                  200, service.listDevices(input.getNextToken(), input.getMaxResults()));
+                  200,
+                  service.listDevices(
+                      input.getNextToken(),
+                      input.getMaxResults(),
+                      access -> teams == null || teamAccess.visible(teams, access)));
             }
             case "GetDevice" -> {
               GetDeviceInput input =
@@ -376,8 +405,45 @@ final class ControlApi {
       result = "InternalError";
       response = RestJson.internalError();
     }
-    auditLog.accept(audit(request, route, destination, ssid, name, force, result));
+    auditLog.accept(audit(request, route, teams, decision, destination, ssid, name, force, result));
     return response;
+  }
+
+  /** A decision on a route's device, and whether the caller may at least read it. */
+  private record Check(TeamAccess.Decision decision, boolean canRead) {}
+
+  /**
+   * The decision for a token's caller with {@code teams} on the route's device, for a read or a
+   * change.
+   */
+  private Check check(Route route, List<String> teams, boolean read) {
+    // A malformed ID has no record; it isn't looked up.
+    Map<String, String> access =
+        route.deviceId().matches("^d-[0-9A-HJKMNP-TV-Z]{26}$")
+            ? devices.access(route.deviceId()).orElse(Map.of())
+            : Map.of();
+    TeamAccess.Decision canRead = teamAccess.decide(teams, access, TeamAccess.Level.READ);
+    return new Check(
+        read ? canRead : teamAccess.decide(teams, access, TeamAccess.Level.WRITE),
+        canRead.allowed());
+  }
+
+  /**
+   * Refuses the request if team access is enforced and {@code check} doesn't allow it.
+   *
+   * @throws DeviceNotFound if the caller can't read the device (or there's none)
+   * @throws AccessDenied if the caller can read the device but not change it
+   */
+  private void enforce(Route route, Check check) {
+    if (teamAccess.mode() != TeamAccess.Mode.ON || check.decision().allowed()) {
+      return;
+    }
+    if (!check.canRead()) {
+      throw DeviceNotFound.builder().message("No device " + route.deviceId() + ".").build();
+    }
+    throw AccessDenied.builder()
+        .message("Your teams may read device " + route.deviceId() + " but not change it.")
+        .build();
   }
 
   /** {@code text} as an int, or {@code null}; a non-number becomes a validation error. */
@@ -497,6 +563,8 @@ final class ControlApi {
   private String audit(
       RestJson.Request request,
       Route route,
+      List<String> teams,
+      TeamAccess.Decision decision,
       String destination,
       String ssid,
       String name,
@@ -532,6 +600,14 @@ final class ControlApi {
     }
     if (force != null) {
       fields.add("\"force\":" + force);
+    }
+    if (teams != null) {
+      fields.add("\"teams\":" + Json.array(teams));
+      fields.add(Json.field("teamAccess", teamAccess.mode().name().toLowerCase(Locale.ROOT)));
+    }
+    if (decision != null) {
+      fields.add(Json.field("access", decision.allowed() ? "allowed" : "denied"));
+      fields.add("\"grantedBy\":" + Json.array(decision.grantedBy()));
     }
     fields.add(Json.field("result", result));
     return "{" + String.join(",", fields) + "}";

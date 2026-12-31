@@ -21,7 +21,8 @@ import tv.kenley.helios.cloud.common.LambdaEvents;
  * DEVICES_TABLE}, {@code METRICS_TABLE} (stream metrics, LLD 15), {@code IOT_DATA_ENDPOINT} (the
  * account's {@code iot:Data-ATS} host, for shadows and for starting command executions) and {@code
  * IOT_ARN_PREFIX} ({@code arn:aws:iot:<region>:<account>}, for command and thing ARNs) from the
- * environment.
+ * environment, and team access from {@code TEAM_ACCESS_MODE} and {@code ADMIN_TEAM_ID} (see {@link
+ * #teamAccess}). An {@code ADMIN_TEAM_ID} that isn't a team ID is logged and ignored.
  */
 public final class ControlApiHandler
     implements RequestHandler<APIGatewayProxyRequestEvent, APIGatewayProxyResponseEvent> {
@@ -79,9 +80,28 @@ public final class ControlApiHandler
         new CameraControl(devices, shadows, runner),
         new ShapingControl(devices, shadows, runner),
         new StreamMetricsReader(devices, db, required(env, "METRICS_TABLE"), Clock.systemUTC()),
+        devices,
+        teamAccess(env),
         System.out::println,
         System.err::println,
         Clock.systemUTC());
+  }
+
+  /**
+   * Team access from {@code TEAM_ACCESS_MODE} ({@code off}, {@code log} or {@code on}; {@code off}
+   * when unset) and {@code ADMIN_TEAM_ID} (the admin team's ID; none when unset).
+   */
+  static TeamAccess teamAccess(Map<String, String> env) {
+    String mode = env.get("TEAM_ACCESS_MODE");
+    String admin = env.get("ADMIN_TEAM_ID");
+    if (admin != null && !admin.isBlank() && !TeamAccess.isTeamId(admin)) {
+      // Not fatal: IAM callers, and token callers with device assignments, still work.
+      System.err.println("ADMIN_TEAM_ID isn't a team ID; there's no admin team");
+      admin = null;
+    }
+    return new TeamAccess(
+        mode == null || mode.isBlank() ? TeamAccess.Mode.OFF : TeamAccess.Mode.parse(mode),
+        admin == null || admin.isBlank() ? null : admin);
   }
 
   static String required(Map<String, String> env, String name) {

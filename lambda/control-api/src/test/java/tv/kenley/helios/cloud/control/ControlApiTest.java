@@ -62,7 +62,7 @@ class ControlApiTest {
                     .role(DeviceRole.TRANSCODER)
                     .status(DeviceStatus.ACTIVE)
                     .build()));
-    when(devices.list(null, 2)).thenReturn(new DeviceDirectory.Page(List.of(), null));
+    when(devices.list(null, 2)).thenReturn(new DeviceDirectory.Page(List.of(), Map.of(), null));
     api = api(ControlServiceTest.service(devices, shadows, commands, settings));
   }
 
@@ -76,6 +76,8 @@ class ControlApiTest {
         new ShapingControl(
             devices, shadows, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
         metrics,
+        devices,
+        new TeamAccess(TeamAccess.Mode.OFF, null),
         audit::add,
         errors::add,
         Clock.fixed(Instant.parse("2026-11-21T23:00:00Z"), ZoneOffset.UTC));

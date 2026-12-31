@@ -33,6 +33,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.smithy.java.framework.model.ValidationException;
+import tv.kenley.helios.cloud.model.AccessLevel;
 import tv.kenley.helios.cloud.model.ChallengeKeyNotRegistered;
 import tv.kenley.helios.cloud.model.ChallengeSettings;
 import tv.kenley.helios.cloud.model.DeviceDescription;
@@ -44,6 +45,7 @@ import tv.kenley.helios.cloud.model.InvalidChallengeKey;
 import tv.kenley.helios.cloud.model.PutChallengeKeyInput;
 import tv.kenley.helios.cloud.model.RegisterDeviceInput;
 import tv.kenley.helios.cloud.model.RegistrationConflict;
+import tv.kenley.helios.cloud.model.SetDeviceAccessInput;
 import tv.kenley.helios.cloud.model.SetDevicePinInput;
 import tv.kenley.helios.cloud.model.SetDeviceStatusInput;
 import tv.kenley.helios.cloud.model.UpdateDeviceInput;
@@ -197,6 +199,47 @@ final class AdminServiceTest {
 
     assertEquals(DeviceStatus.DISABLED, service.setStatus(input).getStatus());
     assertThrows(DeviceNotFound.class, () -> service.setStatus(input));
+  }
+
+  @Test
+  void setsTheAccessOrNotFound() {
+    SetDeviceAccessInput input =
+        SetDeviceAccessInput.builder()
+            .deviceId(ID)
+            .access(
+                Map.of(
+                    "01900000-0000-7000-8000-00000000000c",
+                    AccessLevel.WRITE,
+                    "3f2b8c1e-5d4a-4b6f-9e7d-000000000001",
+                    AccessLevel.READ))
+            .build();
+    Map<String, AttributeValue> item = new HashMap<>(stored(DeviceStatus.ACTIVE));
+    item.put(
+        "access",
+        AttributeValue.fromM(
+            Map.of(
+                "01900000-0000-7000-8000-00000000000c", AttributeValue.fromS("write"),
+                "3f2b8c1e-5d4a-4b6f-9e7d-000000000001", AttributeValue.fromS("read"))));
+    when(store.setAccess(
+            eq(ID),
+            eq(
+                Map.of(
+                    "01900000-0000-7000-8000-00000000000c",
+                    "write",
+                    "3f2b8c1e-5d4a-4b6f-9e7d-000000000001",
+                    "read")),
+            any()))
+        .thenReturn(Optional.of(item))
+        .thenReturn(Optional.empty());
+
+    assertEquals(
+        Map.of(
+            "01900000-0000-7000-8000-00000000000c",
+            AccessLevel.WRITE,
+            "3f2b8c1e-5d4a-4b6f-9e7d-000000000001",
+            AccessLevel.READ),
+        service.setAccess(input).getAccess());
+    assertThrows(DeviceNotFound.class, () -> service.setAccess(input));
   }
 
   @Test

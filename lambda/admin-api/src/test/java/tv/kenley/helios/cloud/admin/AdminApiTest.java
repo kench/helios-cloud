@@ -29,12 +29,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import software.amazon.smithy.model.node.Node;
 import software.amazon.smithy.model.node.ObjectNode;
 import tv.kenley.helios.cloud.common.RestJson;
+import tv.kenley.helios.cloud.model.AccessLevel;
 import tv.kenley.helios.cloud.model.ChallengeKeyDescription;
 import tv.kenley.helios.cloud.model.DeviceDescription;
 import tv.kenley.helios.cloud.model.DeviceNotFound;
 import tv.kenley.helios.cloud.model.DeviceStatus;
 import tv.kenley.helios.cloud.model.PutChallengeKeyInput;
 import tv.kenley.helios.cloud.model.RegisterDeviceInput;
+import tv.kenley.helios.cloud.model.SetDeviceAccessInput;
 import tv.kenley.helios.cloud.model.SetDevicePinInput;
 import tv.kenley.helios.cloud.model.SetDeviceStatusInput;
 import tv.kenley.helios.cloud.model.UpdateDeviceInput;
@@ -166,6 +168,39 @@ final class AdminApiTest {
     assertEquals(200, response.status());
     assertEquals(ID, input.getValue().getDeviceId());
     assertEquals(DeviceStatus.DISABLED, input.getValue().getStatus());
+  }
+
+  @Test
+  void setsTheAccess() {
+    ArgumentCaptor<SetDeviceAccessInput> input =
+        ArgumentCaptor.forClass(SetDeviceAccessInput.class);
+    when(service.setAccess(input.capture())).thenReturn(DEVICE);
+
+    RestJson.Response response =
+        call(
+            "PUT",
+            AdminApi.DEVICES_PATH + "/" + ID + "/access",
+            "{\"access\": {\"01900000-0000-7000-8000-00000000000c\": \"write\"}}");
+
+    assertEquals(200, response.status());
+    assertEquals(ID, input.getValue().getDeviceId());
+    assertEquals(
+        Map.of("01900000-0000-7000-8000-00000000000c", AccessLevel.WRITE),
+        input.getValue().getAccess());
+  }
+
+  @Test
+  void refusesAccessForSomethingThatIsntTeamAccess() {
+    for (String body :
+        new String[] {
+          "{\"access\": {\"Kenley Workspace\": \"write\"}}",
+          "{\"access\": {\"01900000-0000-7000-8000-00000000000c\": \"admin\"}}",
+          "{}"
+        }) {
+      RestJson.Response response = call("PUT", AdminApi.DEVICES_PATH + "/" + ID + "/access", body);
+      assertEquals(400, response.status(), body);
+    }
+    verifyNoInteractions(service);
   }
 
   @Test

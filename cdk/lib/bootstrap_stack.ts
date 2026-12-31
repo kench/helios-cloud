@@ -37,6 +37,7 @@ import {CfnCommand, CfnTopicRule} from 'aws-cdk-lib/aws-iot';
 import {Architecture, Function, Runtime} from 'aws-cdk-lib/aws-lambda';
 import type {Code} from 'aws-cdk-lib/aws-lambda';
 import {LogGroup, RetentionDays} from 'aws-cdk-lib/aws-logs';
+import {StringParameter} from 'aws-cdk-lib/aws-ssm';
 import type {Construct} from 'constructs';
 
 import {ControlTokenApi} from './control_token_api';
@@ -152,17 +153,34 @@ export function payloadTemplate(module: string, name: string): string {
 
 /**
  * The admin API routes provisioning needs: RegisterDevice and GetDevice;
- * UpdateDevice, to correct a record (its MACs, for example); and, to
- * re-provision a registered device (a new token for the same thing and device
- * ID), SetDevicePin and PutChallengeKey.
+ * UpdateDevice, to correct a record (its MACs, for example); to re-provision
+ * a registered device (a new token for the same thing and device ID),
+ * SetDevicePin and PutChallengeKey; and SetDeviceAccess, to choose which
+ * teams may use a device (Helios LLD 16).
  */
 export const PROVISIONING_ROUTES: ReadonlyArray<[string, string]> = [
   ['POST', '/v1/admin/devices'],
   ['GET', '/v1/admin/devices/*'],
   ['PUT', '/v1/admin/devices/*/pin'],
   ['PUT', '/v1/admin/devices/*/challenge-key'],
+  ['PUT', '/v1/admin/devices/*/access'],
   ['PATCH', '/v1/admin/devices/*'],
 ];
+
+/**
+ * Team access for token callers of the Control API (Helios LLD 16, section
+ * 9): `off` (anyone the identity provider signs in may use every device),
+ * `log` (decide and audit, but refuse nothing) or `on` (refuse). Set it back
+ * to `log` to stop refusing.
+ */
+export const TEAM_ACCESS_MODE: 'off' | 'log' | 'on' = 'log';
+
+/**
+ * The SSM parameter (a String, made by hand) holding the admin team's ID: the
+ * identity provider's team that may use every device. It's kept out of this
+ * repository, and read at each deploy.
+ */
+export const ADMIN_TEAM_PARAMETER = '/helios-cloud/admin-team-id';
 
 /**
  * Every table: the Standard table class and on-demand billing. No
@@ -367,6 +385,12 @@ export class BootstrapStack extends NestedStack {
         IOT_DATA_ENDPOINT: props.defaultAws.iotEndpoint,
         // For the Helios commands' and things' ARNs.
         IOT_ARN_PREFIX: `arn:${this.partition}:iot:${this.region}:${this.account}`,
+        TEAM_ACCESS_MODE,
+        ADMIN_TEAM_ID: StringParameter.fromStringParameterAttributes(
+          this,
+          'AdminTeam',
+          {parameterName: ADMIN_TEAM_PARAMETER},
+        ).stringValue,
         JAVA_TOOL_OPTIONS: '-XX:+TieredCompilation -XX:TieredStopAtLevel=1',
       },
     });
@@ -497,6 +521,7 @@ export class BootstrapStack extends NestedStack {
     device.addMethod('DELETE', admin, iam);
     device.addMethod('PATCH', admin, iam);
     device.addResource('status').addMethod('PUT', admin, iam);
+    device.addResource('access').addMethod('PUT', admin, iam);
     device.addResource('pin').addMethod('PUT', admin, iam);
     device.addResource('challenge-key').addMethod('PUT', admin, iam);
 

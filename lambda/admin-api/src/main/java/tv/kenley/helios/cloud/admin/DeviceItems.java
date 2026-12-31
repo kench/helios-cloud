@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import tv.kenley.helios.cloud.model.AccessLevel;
 import tv.kenley.helios.cloud.model.AwsSettings;
 import tv.kenley.helios.cloud.model.ChallengeKeyDescription;
 import tv.kenley.helios.cloud.model.DeviceDescription;
@@ -133,6 +134,11 @@ final class DeviceItems {
                 .roleAlias(aws.get("roleAlias").s())
                 .build())
         .ifPresent(description::aws);
+    Optional.ofNullable(item.get("access"))
+        .filter(AttributeValue::hasM)
+        .map(DeviceItems::access)
+        .filter(access -> !access.isEmpty())
+        .ifPresent(description::access);
     Optional.ofNullable(item.get("lastSeen"))
         .map(AttributeValue::m)
         .map(seen ->
@@ -145,6 +151,19 @@ final class DeviceItems {
                 .build())
         .ifPresent(description::lastSeen);
     return description.build();
+  }
+
+  /** A record's {@code access} map, leaving out levels this version doesn't know. */
+  private static Map<String, AccessLevel> access(AttributeValue access) {
+    Map<String, AccessLevel> teams = new java.util.TreeMap<>();
+    access
+        .m()
+        .forEach((team, level) ->
+            AccessLevel.values().stream()
+                .filter(known -> known.getValue().equals(level.s()))
+                .findFirst()
+                .ifPresent(known -> teams.put(team, known)));
+    return teams;
   }
 
   private static Optional<String> string(Map<String, AttributeValue> map, String name) {

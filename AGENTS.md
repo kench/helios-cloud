@@ -61,6 +61,11 @@ through GitHub OIDC with this repository's immutable subject.
 - TypeScript: Google style (gts), named exports, `snake_case` files. Java: Google Java Style,
   current stable Gradle, JUnit, JaCoCo and Mockito.
 - IAM grants stay least-privilege and are asserted exactly in the tests.
+- Team IDs (the admin team's included: it's the SSM parameter `/helios-cloud/admin-team-id`),
+  the people on teams, and the Twitch channels the identity provider's rules name stay out of
+  this repository, its pull requests and anything else public; tests use made-up team IDs.
+- Team access (`TEAM_ACCESS_MODE`) changes only with the owner's OK: `on` refuses token callers
+  whose teams have no access, so check the devices' `access` first.
 - SBOMs: `cdk/sbom.cdx.json` (the CDK app's npm packages) and `lambda/sbom.cdx.json` (the
   Lambdas' runtime jars), both CycloneDX. A PR that changes `cdk/package*.json` or the Lambdas'
   Gradle files or versions regenerates them with `.github/scripts/sbom.sh` (needs npm, `jq` and

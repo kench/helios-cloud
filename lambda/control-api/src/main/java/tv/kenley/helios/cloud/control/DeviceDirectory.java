@@ -20,17 +20,21 @@ import tv.kenley.helios.cloud.control.model.DeviceStatus;
 import tv.kenley.helios.cloud.control.model.DeviceSummary;
 
 /**
- * The bootstrap service's devices table: the Control API lists and looks up devices there, and
- * changes only their names (a label for people). It never sees or changes PINs (the projection
- * leaves them out, and the updates touch only {@code name} and {@code updatedAt}).
+ * The bootstrap service's devices table: the Control API lists and looks up devices there, with the
+ * teams that may use them ({@code access}, set by the admin API), and changes only their names (a
+ * label for people). It never sees or changes PINs (the projection leaves them out, and the updates
+ * touch only {@code name} and {@code updatedAt}).
  */
 final class DeviceDirectory {
   /** The attributes read: never the PIN. {@code status} and {@code name} are reserved words. */
   private static final String PROJECTION =
-      "deviceId, thingName, #name, #role, #status, lastSeen, presence";
+      "deviceId, thingName, #name, #role, #status, lastSeen, presence, #access";
 
   private static final Map<String, String> NAMES =
-      Map.of("#name", "name", "#role", "role", "#status", "status");
+      Map.of("#name", "name", "#role", "role", "#status", "status", "#access", "access");
+
+  /** Only what an access decision needs. */
+  private static final String ACCESS_PROJECTION = "deviceId, #access";
 
   private final DynamoDbClient db;
   private final String table;
@@ -42,8 +46,16 @@ final class DeviceDirectory {
     this.clock = clock;
   }
 
-  /** A page of devices and the token for the next one, if there is one. */
-  record Page(List<DeviceSummary> devices, String nextToken) {}
+  /**
+   * A page of devices, each with its {@code access} (team ID to level, empty for none), and the
+   * token for the next one, if there is one.
+   */
+  record Page(
+      List<DeviceSummary> devices, Map<String, Map<String, String>> access, String nextToken) {
+    Page {
+      access = Map.copyOf(access);
+    }
+  }
 
   /** The device {@code deviceId}, if there's one. */
   Optional<DeviceSummary> get(String deviceId) {
@@ -57,6 +69,23 @@ final class DeviceDirectory {
                     .build())
             .item();
     return item == null || item.isEmpty() ? Optional.empty() : summary(item);
+  }
+
+  /**
+   * The {@code access} of the device {@code deviceId} (team ID to level, empty for none), if
+   * there's such a device.
+   */
+  Optional<Map<String, String>> access(String deviceId) {
+    Map<String, AttributeValue> item =
+        db.getItem(
+                GetItemRequest.builder()
+                    .tableName(table)
+                    .key(Map.of("deviceId", AttributeValue.fromS(deviceId)))
+                    .projectionExpression(ACCESS_PROJECTION)
+                    .expressionAttributeNames(Map.of("#access", "access"))
+                    .build())
+            .item();
+    return item == null || item.isEmpty() ? Optional.empty() : Optional.of(accessOf(item));
   }
 
   /**
@@ -107,13 +136,20 @@ final class DeviceDirectory {
       scan.exclusiveStartKey(Map.of("deviceId", AttributeValue.fromS(decodeToken(nextToken))));
     }
     ScanResponse response = db.scan(scan.build());
-    List<DeviceSummary> devices =
-        response.items().stream().map(DeviceDirectory::summary).flatMap(Optional::stream).toList();
+    List<DeviceSummary> devices = new java.util.ArrayList<>();
+    Map<String, Map<String, String>> access = new java.util.HashMap<>();
+    for (Map<String, AttributeValue> item : response.items()) {
+      summary(item)
+          .ifPresent(device -> {
+            devices.add(device);
+            access.put(device.getDeviceId(), accessOf(item));
+          });
+    }
     String next =
         response.hasLastEvaluatedKey() && response.lastEvaluatedKey().containsKey("deviceId")
             ? encodeToken(response.lastEvaluatedKey().get("deviceId").s())
             : null;
-    return new Page(devices, next);
+    return new Page(devices, access, next);
   }
 
   private static Optional<DeviceSummary> summary(Map<String, AttributeValue> item) {
@@ -154,6 +190,23 @@ final class DeviceDirectory {
               .ifPresent(summary::connectionChangedAt);
         });
     return Optional.of(summary.build());
+  }
+
+  /** An item's {@code access} map, as strings: only string values count. */
+  private static Map<String, String> accessOf(Map<String, AttributeValue> item) {
+    AttributeValue access = item.get("access");
+    if (access == null || !access.hasM()) {
+      return Map.of();
+    }
+    Map<String, String> teams = new java.util.HashMap<>();
+    access
+        .m()
+        .forEach((team, level) -> {
+          if (level.s() != null) {
+            teams.put(team, level.s());
+          }
+        });
+    return Map.copyOf(teams);
   }
 
   private static String string(Map<String, AttributeValue> item, String name) {

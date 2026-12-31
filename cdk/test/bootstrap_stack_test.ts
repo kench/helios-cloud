@@ -2,6 +2,7 @@ import {Match, Template} from 'aws-cdk-lib/assertions';
 
 import {
   ADMIN_API_HANDLER,
+  ADMIN_TEAM_PARAMETER,
   BOOTSTRAP_STAGE,
   CONTROL_API_HANDLER,
   DEVICE_API_HANDLER,
@@ -10,6 +11,7 @@ import {
   THROTTLE_BURST,
   THROTTLE_RATE_PER_SECOND,
   EGRESS_RESPONSE_TEMPLATE,
+  TEAM_ACCESS_MODE,
 } from '../lib/bootstrap_stack';
 import {DEVICE_ROLE_ALIAS_NAME} from '../lib/device_identity_stack';
 import {METRICS_TABLE_NAME} from '../lib/stream_metrics_stack';
@@ -253,6 +255,25 @@ describe('BootstrapStack', () => {
         control['Properties']['Environment']['Variables']['IOT_ARN_PREFIX'],
       ),
     ).toBe(`arn:aws:iot:${REGION}:${ACCOUNT}`);
+  });
+
+  it("gives the control API team access's mode, and the admin team from SSM", () => {
+    const template = synthesize();
+    const control = Object.values(
+      template.findResources('AWS::Lambda::Function', {
+        Properties: {Handler: CONTROL_API_HANDLER},
+      }),
+    )[0];
+    const variables = control['Properties']['Environment']['Variables'];
+    expect(variables['TEAM_ACCESS_MODE']).toBe(TEAM_ACCESS_MODE);
+    expect(['off', 'log', 'on']).toContain(TEAM_ACCESS_MODE);
+    // A deploy-time parameter whose default is the SSM parameter's name: the
+    // team's ID is never in the template or the repository.
+    const parameter = variables['ADMIN_TEAM_ID']['Ref'];
+    template.hasParameter(parameter, {
+      Type: 'AWS::SSM::Parameter::Value<String>',
+      Default: ADMIN_TEAM_PARAMETER,
+    });
   });
 
   it("lets the control API read devices and shadows, change only devices' names, and run only the Helios commands", () => {
@@ -504,11 +525,12 @@ describe('BootstrapStack', () => {
     ]);
     expect(methods.sort()).toEqual(
       [
-        // Admin (PUT: status, pin, challenge-key).
+        // Admin (PUT: status, access, pin, challenge-key).
         ['DELETE', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
         ['PATCH', 'AWS_IAM'],
         ['POST', 'AWS_IAM'],
+        ['PUT', 'AWS_IAM'],
         ['PUT', 'AWS_IAM'],
         ['PUT', 'AWS_IAM'],
         ['PUT', 'AWS_IAM'],
@@ -575,6 +597,7 @@ describe('BootstrapStack', () => {
         'devices',
         '{deviceId}',
         'status',
+        'access',
         'pin',
         'challenge-key',
         'control',
