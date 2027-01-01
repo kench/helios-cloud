@@ -3232,8 +3232,8 @@
         {
           "type": "library",
           "name": "js-yaml",
-          "version": "4.3.2",
-          "bom-ref": "helios-cloud-cdk@0.1.0|@eslint/eslintrc@3.3.7|js-yaml@4.3.2",
+          "version": "4.3.3",
+          "bom-ref": "helios-cloud-cdk@0.1.0|@eslint/eslintrc@3.3.7|js-yaml@4.3.3",
           "licenses": [
             {
               "license": {
@@ -3242,15 +3242,15 @@
               }
             }
           ],
-          "purl": "pkg:npm/js-yaml@4.3.2",
+          "purl": "pkg:npm/js-yaml@4.3.3",
           "externalReferences": [
             {
-              "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.2.tgz",
+              "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.3.tgz",
               "type": "distribution",
               "hashes": [
                 {
                   "alg": "SHA-512",
-                  "content": "48534ebd227e0e07fff409fdd38631f828129483c2908a5aa38aa8e7596979edb94c845e8dd1f7ae1478119306a0dc77fd33f73bec335ae893165e2ca9b96dcc"
+                  "content": "05af2a0ac357c6f7e7189c84c5bab0b2d9f9205c2af170b61e4cd69896acb6d0f2d01fb00cf859e827f0712a5251c8230a189cf1504f406d32ba6161a1f4f4ad"
                 }
               ],
               "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -14727,8 +14727,8 @@
     {
       "type": "library",
       "name": "js-yaml",
-      "version": "3.15.2",
-      "bom-ref": "helios-cloud-cdk@0.1.0|js-yaml@3.15.2",
+      "version": "3.15.3",
+      "bom-ref": "helios-cloud-cdk@0.1.0|js-yaml@3.15.3",
       "licenses": [
         {
           "license": {
@@ -14737,15 +14737,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/js-yaml@3.15.2",
+      "purl": "pkg:npm/js-yaml@3.15.3",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-3.15.2.tgz",
+          "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-3.15.3.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e84b8bf3bf5591103ed42cf9efc98a3222af8cf344ba4ebeaf525a173a1259e8d99ad7fbc566c8cb0d5edca931964cd322df536b0e89061129a46eeeb5cd4ffb"
+              "content": "42c3dd0515ae222456cbd8a0f908d910a6834dcf3d175abc7ef7e24f664a3c49b48996c8c6c2f7cde8af150634ab218d21aaed6c5cf65049bc44680c53999505"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -20694,7 +20694,7 @@
       "ref": "helios-cloud-cdk@0.1.0|@eslint/eslintrc@3.3.7",
       "dependsOn": [
         "helios-cloud-cdk@0.1.0|@eslint/eslintrc@3.3.7|ignore@5.3.2",
-        "helios-cloud-cdk@0.1.0|@eslint/eslintrc@3.3.7|js-yaml@4.3.2",
+        "helios-cloud-cdk@0.1.0|@eslint/eslintrc@3.3.7|js-yaml@4.3.3",
         "helios-cloud-cdk@0.1.0|@eslint/eslintrc@3.3.7|minimatch@3.1.5",
         "helios-cloud-cdk@0.1.0|ajv@6.15.0",
         "helios-cloud-cdk@0.1.0|debug@4.4.3",
@@ -20721,7 +20721,7 @@
       "ref": "helios-cloud-cdk@0.1.0|@eslint/eslintrc@3.3.7|ignore@5.3.2"
     },
     {
-      "ref": "helios-cloud-cdk@0.1.0|@eslint/eslintrc@3.3.7|js-yaml@4.3.2",
+      "ref": "helios-cloud-cdk@0.1.0|@eslint/eslintrc@3.3.7|js-yaml@4.3.3",
       "dependsOn": [
         "helios-cloud-cdk@0.1.0|@eslint/eslintrc@3.3.7|argparse@2.0.1"
       ]
@@ -20777,7 +20777,7 @@
         "helios-cloud-cdk@0.1.0|camelcase@5.3.1",
         "helios-cloud-cdk@0.1.0|find-up@4.1.0",
         "helios-cloud-cdk@0.1.0|get-package-type@0.1.0",
-        "helios-cloud-cdk@0.1.0|js-yaml@3.15.2",
+        "helios-cloud-cdk@0.1.0|js-yaml@3.15.3",
         "helios-cloud-cdk@0.1.0|resolve-from@5.0.0"
       ]
     },
@@ -22645,7 +22645,7 @@
       "ref": "helios-cloud-cdk@0.1.0|js-tokens@4.0.0"
     },
     {
-      "ref": "helios-cloud-cdk@0.1.0|js-yaml@3.15.2",
+      "ref": "helios-cloud-cdk@0.1.0|js-yaml@3.15.3",
       "dependsOn": [
         "helios-cloud-cdk@0.1.0|argparse@1.0.10",
         "helios-cloud-cdk@0.1.0|esprima@4.0.1"
