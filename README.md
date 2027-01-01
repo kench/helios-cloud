@@ -109,7 +109,8 @@ The `HeliosCloud` stack holds one nested stack for each group of resources:
   Lambda may only query the devices table's `thingName` index and put items in its own table.
   The admin API's `DeleteDevice` deletes the device's items (before and after the record, since
   a disabled device may still be connected) and may only query and batch-write the table. The
-  alarm `LocationHistoryDlq` watches the dead-letter queue (no actions yet).
+  alarm `LocationHistoryDlq` watches the dead-letter queue (no actions yet). The Control API's
+  `ListDeviceLocations` (`GET …/devices/{deviceId}/locations`) reads it and may only query it.
 - `AptRepository`: the public APT repository the Debian devices (relay and transcoder) install
   Helios from. A private, versioned S3 bucket in the account-regional namespace
   (`helios-apt-<account>-<region>-an`; replaced versions kept 30 days) behind a CloudFront
@@ -280,6 +281,14 @@ Location (LLD 10): `GetDeviceLocation` (`GET …/devices/{deviceId}/location`) r
 shadow into the contract's fix, last fix, receivers and satellites (`GpsShadow.java`); 409
 `DeviceStateUnavailable` when the device has never reported gps. It returns the device's exact
 position, so nothing logs it: the audit line has the operation and result only.
+
+Location history (LLD 17): `ListDeviceLocations` (`GET …/devices/{deviceId}/locations`) reads a
+device's fixes from `helios-location-history`, newest first (`LocationHistoryReader.java`):
+`startTime` (inclusive, 30 days ago when absent) to `endTime` (exclusive, now when absent), up to
+`maxResults` (1 to 500, 100 when absent) a page, with a `nextToken` that names the last key
+read. Items past `expires_at` that TTL hasn't deleted yet are filtered out, and a page makes at
+most 10 queries, so it can come back short with a `nextToken`. It works while the device is
+offline, needs `read` like the other reads, and, as `GetDeviceLocation`, never logs a position.
 
 Uplinks (LLD 3): `GetDeviceUplinks` (`GET …/devices/{deviceId}/uplinks`) reads the `net` shadow's
 interfaces and the `stream` shadow's SRTLA outputs (`UplinksShadow.java`): each interface's kind,

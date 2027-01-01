@@ -20,11 +20,14 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import tv.kenley.helios.cloud.common.RestJson;
+import tv.kenley.helios.cloud.control.model.DeviceNotFound;
 import tv.kenley.helios.cloud.control.model.DeviceRole;
 import tv.kenley.helios.cloud.control.model.DeviceStatus;
 import tv.kenley.helios.cloud.control.model.DeviceSummary;
 import tv.kenley.helios.cloud.control.model.GetStreamMetricsInput;
 import tv.kenley.helios.cloud.control.model.GetStreamMetricsOutput;
+import tv.kenley.helios.cloud.control.model.ListDeviceLocationsInput;
+import tv.kenley.helios.cloud.control.model.ListDeviceLocationsOutput;
 import tv.kenley.helios.cloud.control.model.ListStreamSessionsInput;
 import tv.kenley.helios.cloud.control.model.ListStreamSessionsOutput;
 import tv.kenley.helios.cloud.control.model.MetricsStep;
@@ -42,6 +45,7 @@ class ControlApiTest {
   private final List<String> errors = new ArrayList<>();
   private ControlApi api;
   private final StreamMetricsReader metrics = mock(StreamMetricsReader.class);
+  private final LocationHistoryReader locations = mock(LocationHistoryReader.class);
   private final WifiControlTest.FakeCommands commands = new WifiControlTest.FakeCommands();
   private final StreamCommandsTest.MemorySettings settings =
       new StreamCommandsTest.MemorySettings();
@@ -76,6 +80,7 @@ class ControlApiTest {
         new ShapingControl(
             devices, shadows, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
         metrics,
+        locations,
         devices,
         new TeamAccess(TeamAccess.Mode.OFF, null),
         audit::add,
@@ -151,6 +156,10 @@ class ControlApiTest {
         ControlApi.route("GET", BASE + "/streams/pocket/metrics").orElseThrow();
     assertEquals("GetStreamMetrics", metricsRoute.operation());
     assertEquals("pocket", metricsRoute.streamId());
+    assertEquals(
+        "ListDeviceLocations",
+        ControlApi.route("GET", BASE + "/locations").orElseThrow().operation());
+    assertTrue(ControlApi.route("DELETE", BASE + "/locations").isEmpty());
     assertEquals(404, call("GET", "/v1/admin/devices", "").status());
     assertTrue(audit.isEmpty(), "unknown routes aren't operations");
   }
@@ -211,6 +220,54 @@ class ControlApiTest {
     assertEquals(200, listed.status());
     assertTrue(listed.body().contains(session), listed.body());
     assertTrue(audit.getLast().contains("\"operation\":\"ListStreamSessions\""));
+  }
+
+  @Test
+  void readsLocationHistoryWithItsQuery() {
+    ListDeviceLocationsInput expected =
+        ListDeviceLocationsInput.builder()
+            .deviceId(ID)
+            .startTime(Instant.parse("2026-12-30T00:00:00Z"))
+            .endTime(Instant.parse("2026-12-31T00:00:00Z"))
+            .nextToken("t")
+            .maxResults(50)
+            .build();
+    when(locations.list(expected))
+        .thenReturn(ListDeviceLocationsOutput.builder().locations(List.of()).build());
+
+    RestJson.Response got =
+        call(
+            "GET",
+            BASE + "/locations",
+            "",
+            Map.of(
+                "startTime", "2026-12-29T16:00:00-08:00",
+                "endTime", "2026-12-31T00:00:00Z",
+                "nextToken", "t",
+                "maxResults", "50"));
+    assertEquals(200, got.status(), got.body());
+    assertEquals("{\"locations\":[]}", got.body());
+    assertTrue(audit.getLast().contains("\"operation\":\"ListDeviceLocations\""), audit.getLast());
+  }
+
+  @Test
+  void refusesBadLocationQueries() {
+    for (Map<String, String> query :
+        List.of(
+            Map.of("startTime", "yesterday"),
+            Map.of("endTime", "2026-12-31"),
+            Map.of("maxResults", "0"),
+            Map.of("maxResults", "501"),
+            Map.of("maxResults", "many"))) {
+      assertEquals(400, call("GET", BASE + "/locations", "", query).status(), query.toString());
+    }
+    verify(locations, never()).list(any());
+
+    when(locations.list(any()))
+        .thenThrow(DeviceNotFound.builder().message("No device " + ID + ".").build());
+    RestJson.Response missing = call("GET", BASE + "/locations", "");
+    assertEquals(404, missing.status());
+    assertEquals("DeviceNotFound", missing.headers().get("X-Amzn-Errortype"));
   }
 
   @Test

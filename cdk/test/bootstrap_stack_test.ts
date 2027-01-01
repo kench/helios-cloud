@@ -255,6 +255,7 @@ describe('BootstrapStack', () => {
           DEVICES_TABLE: {Ref: tableKeyedBy(template, 'deviceId')},
           SETTINGS_TABLE: {Ref: controlSettingsTable(template)},
           METRICS_TABLE: METRICS_TABLE_NAME,
+          LOCATION_TABLE: LOCATION_TABLE_NAME,
           IOT_DATA_ENDPOINT: IOT_ENDPOINTS.data,
         },
       },
@@ -325,6 +326,11 @@ describe('BootstrapStack', () => {
         Action: ['dynamodb:GetItem', 'dynamodb:Query'],
         Effect: 'Allow',
         Resource: `arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/${METRICS_TABLE_NAME}`,
+      },
+      {
+        Action: 'dynamodb:Query',
+        Effect: 'Allow',
+        Resource: `arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/${LOCATION_TABLE_NAME}`,
       },
       {
         Action: 'iot:GetThingShadow',
@@ -552,12 +558,13 @@ describe('BootstrapStack', () => {
         ['POST', 'NONE'],
         ['POST', 'NONE'],
         ['GET', 'AWS_IAM'],
-        // Control: twelve reads (a stream's status, sessions and metrics
-        // among them), an update,
+        // Control: thirteen reads (a stream's status, sessions and metrics
+        // and a device's location history among them), an update,
         // start, stop, the destination, setting and removing a Wi-Fi
         // network, naming a device and removing its name, rebooting and
         // powering it off, the cameras: list, put, delete, home, recall
         // and save, and uplink shaping: get, put and reset.
+        ['GET', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
         ['GET', 'AWS_IAM'],
@@ -621,6 +628,7 @@ describe('BootstrapStack', () => {
         'inputs',
         'profiles',
         'location',
+        'locations',
         'uplinks',
         'shaping',
         'reboot',

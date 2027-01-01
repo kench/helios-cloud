@@ -64,6 +64,7 @@ export const CONTROL_ROUTES: ReadonlyArray<ControlRoute> = [
   {method: HttpMethod.GET, path: `${DEVICE}/inputs`, scope: 'read'},
   {method: HttpMethod.GET, path: `${DEVICE}/profiles`, scope: 'read'},
   {method: HttpMethod.GET, path: `${DEVICE}/location`, scope: 'read'},
+  {method: HttpMethod.GET, path: `${DEVICE}/locations`, scope: 'read'},
   {method: HttpMethod.GET, path: `${DEVICE}/uplinks`, scope: 'read'},
   {method: HttpMethod.GET, path: `${DEVICE}/shaping`, scope: 'read'},
   {method: HttpMethod.PUT, path: `${DEVICE}/shaping`, scope: 'write'},

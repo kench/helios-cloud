@@ -386,6 +386,9 @@ export class BootstrapStack extends NestedStack {
         // ListStreamSessions and GetStreamMetrics (LLD 15), from the
         // StreamMetrics stack's table, by name.
         METRICS_TABLE: METRICS_TABLE_NAME,
+        // ListDeviceLocations (LLD 17), from the LocationHistory stack's
+        // table, by name.
+        LOCATION_TABLE: LOCATION_TABLE_NAME,
         IOT_DATA_ENDPOINT: props.defaultAws.iotEndpoint,
         // For the Helios commands' and things' ARNs.
         IOT_ARN_PREFIX: `arn:${this.partition}:iot:${this.region}:${this.account}`,
@@ -561,6 +564,7 @@ export class BootstrapStack extends NestedStack {
     controlDevice.addResource('inputs').addMethod('GET', control, iam);
     controlDevice.addResource('profiles').addMethod('GET', control, iam);
     controlDevice.addResource('location').addMethod('GET', control, iam);
+    controlDevice.addResource('locations').addMethod('GET', control, iam);
     controlDevice.addResource('uplinks').addMethod('GET', control, iam);
     const shaping = controlDevice.addResource('shaping');
     for (const method of ['GET', 'PUT', 'DELETE']) {
@@ -734,6 +738,17 @@ export class BootstrapStack extends NestedStack {
             service: 'dynamodb',
             resource: 'table',
             resourceName: METRICS_TABLE_NAME,
+          }),
+        ],
+      }),
+      // ListDeviceLocations: read only.
+      new PolicyStatement({
+        actions: ['dynamodb:Query'],
+        resources: [
+          this.formatArn({
+            service: 'dynamodb',
+            resource: 'table',
+            resourceName: LOCATION_TABLE_NAME,
           }),
         ],
       }),
