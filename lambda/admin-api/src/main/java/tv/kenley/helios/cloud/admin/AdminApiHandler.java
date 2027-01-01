@@ -14,7 +14,8 @@ import tv.kenley.helios.cloud.common.LambdaEvents;
 /**
  * The Lambda entry point for the admin API, behind IAM-authorized API Gateway routes. Its handler
  * string is {@code tv.kenley.helios.cloud.admin.AdminApiHandler::handleRequest}. It reads {@code
- * DEVICES_TABLE} and {@code MAC_INDEX_TABLE} from the environment.
+ * DEVICES_TABLE}, {@code MAC_INDEX_TABLE} and {@code LOCATION_TABLE} (the location history that
+ * DeleteDevice purges) from the environment.
  */
 public final class AdminApiHandler
     implements RequestHandler<APIGatewayProxyRequestEvent, APIGatewayProxyResponseEvent> {
@@ -46,7 +47,11 @@ public final class AdminApiHandler
         DynamoDbClient.builder().httpClient(UrlConnectionHttpClient.create()).build();
     Clock clock = Clock.systemUTC();
     return new AdminApi(
-        new AdminService(new AdminStore(db, tables), clock, new SecureRandom()),
+        new AdminService(
+            new AdminStore(db, tables),
+            new LocationHistoryPurge(db, required(env, "LOCATION_TABLE"), Thread::sleep),
+            clock,
+            new SecureRandom()),
         System.out::println,
         System.err::println,
         clock);

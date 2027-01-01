@@ -36,11 +36,13 @@ import tv.kenley.helios.cloud.model.UpdateDeviceInput;
  */
 final class AdminService {
   private final AdminStore store;
+  private final LocationHistoryPurge locations;
   private final Clock clock;
   private final SecureRandom random;
 
-  AdminService(AdminStore store, Clock clock, SecureRandom random) {
+  AdminService(AdminStore store, LocationHistoryPurge locations, Clock clock, SecureRandom random) {
     this.store = store;
+    this.locations = locations;
     this.clock = clock;
     this.random = random;
   }
@@ -206,17 +208,26 @@ final class AdminService {
         .orElseThrow(() -> notFound(input.getDeviceId()));
   }
 
-  /** {@code DeleteDevice}: only while disabled; frees the record's MACs. */
+  /**
+   * {@code DeleteDevice}: only while disabled; frees the record's MACs and deletes the device's
+   * location history (LLD 17).
+   *
+   * <p>The history goes first, so a purge that fails leaves the record for the caller to try again,
+   * and once more after the record: a disabled device may still be connected, and a fix the
+   * location-history Lambda took for it just before the record went is deleted then.
+   */
   void delete(String deviceId) {
     DeviceDescription device = get(deviceId);
     if (!device.getStatus().equals(DeviceStatus.DISABLED)) {
       throw notDisabled();
     }
+    locations.purge(deviceId);
     try {
       store.delete(deviceId, device.getMacs());
     } catch (AdminStore.NotDisabled e) {
       throw notDisabled();
     }
+    locations.purge(deviceId);
   }
 
   private static String fingerprint(String pem) {

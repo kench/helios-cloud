@@ -39,6 +39,7 @@ export function testStack(): HeliosCloudStack {
     adminApiCode: Code.fromAsset(join(__dirname, 'fixtures', 'lambda')),
     controlApiCode: Code.fromAsset(join(__dirname, 'fixtures', 'lambda')),
     streamMetricsCode: Code.fromAsset(join(__dirname, 'fixtures', 'lambda')),
+    locationHistoryCode: Code.fromAsset(join(__dirname, 'fixtures', 'lambda')),
     iotEndpoints: IOT_ENDPOINTS,
     identityProvider: IDENTITY_PROVIDER,
     console: {

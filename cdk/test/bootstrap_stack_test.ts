@@ -14,6 +14,7 @@ import {
   TEAM_ACCESS_MODE,
 } from '../lib/bootstrap_stack';
 import {DEVICE_ROLE_ALIAS_NAME} from '../lib/device_identity_stack';
+import {LOCATION_TABLE_NAME} from '../lib/location_history_stack';
 import {METRICS_TABLE_NAME} from '../lib/stream_metrics_stack';
 import {
   ACCOUNT,
@@ -183,7 +184,8 @@ describe('BootstrapStack', () => {
     const template = synthesize();
     const devices = tableKeyedBy(template, 'deviceId');
 
-    expect(statementsOf(template, 'AdminApi')).toEqual([
+    const statements = statementsOf(template, 'AdminApi') as unknown[];
+    expect(statements).toEqual([
       {
         Action: [
           'dynamodb:GetItem',
@@ -209,7 +211,18 @@ describe('BootstrapStack', () => {
         Effect: 'Allow',
         Resource: {'Fn::GetAtt': [tableKeyedBy(template, 'mac'), 'Arn']},
       },
+      {
+        Action: ['dynamodb:Query', 'dynamodb:BatchWriteItem'],
+        Effect: 'Allow',
+        Resource: expect.anything(),
+      },
     ]);
+    // DeleteDevice's purge: the LocationHistory stack's table, by name.
+    expect(resolveArns(statements[3])).toEqual({
+      Action: ['dynamodb:Query', 'dynamodb:BatchWriteItem'],
+      Effect: 'Allow',
+      Resource: `arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/${LOCATION_TABLE_NAME}`,
+    });
   });
 
   it('runs the admin API on java25 with its own 30-day log', () => {
@@ -222,6 +235,7 @@ describe('BootstrapStack', () => {
         Variables: {
           DEVICES_TABLE: {Ref: tableKeyedBy(template, 'deviceId')},
           MAC_INDEX_TABLE: {Ref: tableKeyedBy(template, 'mac')},
+          LOCATION_TABLE: LOCATION_TABLE_NAME,
         },
       },
     });

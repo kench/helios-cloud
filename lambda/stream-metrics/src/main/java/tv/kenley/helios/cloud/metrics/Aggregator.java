@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import tv.kenley.helios.cloud.common.DeviceLookup;
 import tv.kenley.helios.cloud.common.Json;
 import tv.kenley.helios.cloud.common.StreamMetricsTable;
 

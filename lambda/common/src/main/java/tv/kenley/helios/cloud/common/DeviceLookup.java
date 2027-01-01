@@ -1,4 +1,4 @@
-package tv.kenley.helios.cloud.metrics;
+package tv.kenley.helios.cloud.common;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -13,34 +13,43 @@ import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
 
 /**
  * Finds the registered device behind a thing name, in the bootstrap service's devices table (its
- * {@code thingName} index, keys only). A device found is remembered for {@link #REMEMBER}, since
- * each sends a window every 10 s; a thing that isn't a device is looked up again each time.
+ * {@code thingName} index, keys only), for the Lambdas that take devices' messages from IoT rules
+ * (stream-metrics, location-history). A device found may be remembered for a while, set per Lambda;
+ * a thing that isn't a device is looked up again each time.
  */
-final class DeviceLookup {
+public final class DeviceLookup {
   /** The devices table's index by thing name (KEYS_ONLY). */
-  static final String THING_NAME_INDEX = "thingName";
-
-  /** How long a device found is remembered. */
-  static final Duration REMEMBER = Duration.ofMinutes(10);
+  public static final String THING_NAME_INDEX = "thingName";
 
   private record Found(String deviceId, Instant at) {}
 
   private final DynamoDbClient db;
   private final String table;
   private final Clock clock;
+  private final Duration remember;
   private final Map<String, Found> found = new HashMap<>();
 
-  DeviceLookup(DynamoDbClient db, String table, Clock clock) {
+  /**
+   * A lookup in {@code table}.
+   *
+   * @param remember how long a device found is remembered; {@link Duration#ZERO} looks it up each
+   *     time
+   */
+  public DeviceLookup(DynamoDbClient db, String table, Clock clock, Duration remember) {
+    if (remember.isNegative()) {
+      throw new IllegalArgumentException("remember must not be negative: " + remember);
+    }
     this.db = db;
     this.table = table;
     this.clock = clock;
+    this.remember = remember;
   }
 
   /** The ID of the device whose thing name is {@code thingName}, if one is registered. */
-  Optional<String> deviceId(String thingName) {
+  public Optional<String> deviceId(String thingName) {
     Instant now = clock.instant();
     Found known = found.get(thingName);
-    if (known != null && known.at().plus(REMEMBER).isAfter(now)) {
+    if (known != null && known.at().plus(remember).isAfter(now)) {
       return Optional.of(known.deviceId());
     }
     List<Map<String, AttributeValue>> items =
@@ -59,8 +68,11 @@ final class DeviceLookup {
             .filter(value -> value != null && value.s() != null)
             .map(AttributeValue::s)
             .findFirst();
-    deviceId.ifPresentOrElse(
-        id -> found.put(thingName, new Found(id, now)), () -> found.remove(thingName));
+    if (deviceId.isPresent() && remember.isPositive()) {
+      found.put(thingName, new Found(deviceId.get(), now));
+    } else {
+      found.remove(thingName);
+    }
     return deviceId;
   }
 }

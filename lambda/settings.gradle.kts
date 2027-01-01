@@ -33,3 +33,7 @@ include("control-api")
 // The stream metrics Lambda: stores devices' stream.metrics windows and their sessions' summaries
 // (LLD 15, section 5.3).
 include("stream-metrics")
+
+// The location history Lambda: stores devices' gps fixes from their gps shadow updates (LLD 17,
+// section 2).
+include("location-history")

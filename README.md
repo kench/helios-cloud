@@ -91,6 +91,25 @@ The `HeliosCloud` stack holds one nested stack for each group of resources:
   only get and query it. The Lambda may only query the devices table's `thingName` index and get
   and put items in its own table. The alarm `StreamMetricsDlq` watches the dead-letter queue (no
   actions yet; its state changes reach EventBridge).
+- `LocationHistory`: location history (Helios LLD 17). The topic rule `LocationHistoryRule`
+  takes every device's accepted `gps` shadow updates that hold a 2D or 3D fix
+  (`$aws/things/+/shadow/name/gps/update/accepted`; each is the full snapshot, sent every 25 m
+  (at most every 10 s) while moving and hourly while still), selecting only the `fix`, the
+  satellites used, the topic's thing as `topic_thing` and `received_at`, and puts them on an SQS
+  queue (SSE-SQS, 4 days; a dead-letter queue after 5 receives, 14 days); its errors go to
+  `/helios/iot-rules/location-history-errors`, and its role may only send to that queue and write
+  that log group. The `LocationHistory` Lambda (`java25`, ARM64, `lambda/location-history`;
+  batches of up to 100, partial batch failures, at most 2 at once) looks each fix's device up by
+  thing name every time (not remembered, so a deleted device gets nothing new) and puts it in the
+  table; fixes without a position in range and fixes from things that aren't registered devices
+  are logged and dropped. Its log lines name the device and the fix's time, never a position. The
+  table `helios-location-history` (on-demand, Standard, no PITR, retained; named, as the metrics
+  table is) holds one item per fix (`DEVICE#<device>`, `T#<fix time to the ms>`, so a fix sent
+  twice is stored once), expired by TTL (`expires_at`) 30 days after it was received. The
+  Lambda may only query the devices table's `thingName` index and put items in its own table.
+  The admin API's `DeleteDevice` deletes the device's items (before and after the record, since
+  a disabled device may still be connected) and may only query and batch-write the table. The
+  alarm `LocationHistoryDlq` watches the dead-letter queue (no actions yet).
 - `AptRepository`: the public APT repository the Debian devices (relay and transcoder) install
   Helios from. A private, versioned S3 bucket in the account-regional namespace
   (`helios-apt-<account>-<region>-an`; replaced versions kept 30 days) behind a CloudFront
@@ -136,12 +155,14 @@ contract/             git submodule: helios-contract (the Smithy model), pinned 
 console/              git submodule: helios-console (the console's site), pinned to a commit on main
 lambda/               the Lambdas (Java 25, Gradle)
   model/                Java types generated from the contract with Smithy Java
-  common/               shared by the Lambdas: restJson1 over API Gateway, IDs, log lines, keys
+  common/               shared by the Lambdas: restJson1 over API Gateway, IDs, log lines, keys,
+                        the device lookup by thing name and the metrics and location table layouts
   device-api/           the device API Lambda: Bootstrap and AnswerChallenge
   admin-api/            the admin API Lambda: RegisterDevice, GetDevice, SetDeviceStatus, DeleteDevice
   control-api/          the control API Lambda: devices, inputs, profiles and streams for operators,
                         and the presence Lambda that records whether devices are connected
   stream-metrics/       the stream metrics Lambda: stores stream.metrics windows and session summaries
+  location-history/     the location history Lambda: stores the fixes in devices' gps shadow updates
 cdk/                  CDK app (TypeScript), generated with `cdk init app --language typescript`
   bin/helios_cloud.ts   entry point: the HeliosCloud stack in us-west-2
   lib/                  the stack and its nested stacks

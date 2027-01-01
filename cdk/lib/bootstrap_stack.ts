@@ -41,6 +41,7 @@ import {StringParameter} from 'aws-cdk-lib/aws-ssm';
 import type {Construct} from 'constructs';
 
 import {ControlTokenApi} from './control_token_api';
+import {LOCATION_TABLE_NAME} from './location_history_stack';
 import {METRICS_TABLE_NAME} from './stream_metrics_stack';
 
 /**
@@ -356,6 +357,9 @@ export class BootstrapStack extends NestedStack {
       environment: {
         DEVICES_TABLE: this.devices.tableName,
         MAC_INDEX_TABLE: this.macIndex.tableName,
+        // DeleteDevice deletes the device's location history (LLD 17), from
+        // the LocationHistory stack's table, by name.
+        LOCATION_TABLE: LOCATION_TABLE_NAME,
         JAVA_TOOL_OPTIONS: '-XX:+TieredCompilation -XX:TieredStopAtLevel=1',
       },
     });
@@ -759,7 +763,7 @@ export class BootstrapStack extends NestedStack {
     }
   }
 
-  /** Only the DynamoDB calls AdminStore makes. */
+  /** Only the DynamoDB calls AdminStore and LocationHistoryPurge make. */
   private grantAdminApi(): void {
     for (const statement of [
       new PolicyStatement({
@@ -778,6 +782,17 @@ export class BootstrapStack extends NestedStack {
       new PolicyStatement({
         actions: ['dynamodb:PutItem', 'dynamodb:DeleteItem'],
         resources: [this.macIndex.tableArn],
+      }),
+      // DeleteDevice: find the device's fixes by key and delete them.
+      new PolicyStatement({
+        actions: ['dynamodb:Query', 'dynamodb:BatchWriteItem'],
+        resources: [
+          this.formatArn({
+            service: 'dynamodb',
+            resource: 'table',
+            resourceName: LOCATION_TABLE_NAME,
+          }),
+        ],
       }),
     ]) {
       this.adminApi.addToRolePolicy(statement);

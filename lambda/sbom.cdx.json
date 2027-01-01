@@ -222,6 +222,21 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:maven/helios-cloud-lambda/location-history@unspecified?project_path=%3Alocation-history",
+      "group": "helios-cloud-lambda",
+      "name": "location-history",
+      "version": "unspecified",
+      "purl": "pkg:maven/helios-cloud-lambda/location-history@unspecified?project_path=%3Alocation-history",
+      "modified": false,
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/kench/helios-cloud"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:maven/helios-cloud-lambda/model@unspecified?project_path=%3Amodel",
       "group": "helios-cloud-lambda",
       "name": "model",
@@ -3716,6 +3731,13 @@
         "pkg:maven/helios-cloud-lambda/common@unspecified?project_path=%3Acommon",
         "pkg:maven/software.amazon.awssdk/bom@2.61.7?type=pom",
         "pkg:maven/software.amazon.awssdk/dynamodb@2.61.7?type=jar",
+        "pkg:maven/software.amazon.awssdk/url-connection-client@2.61.7?type=jar"
+      ]
+    },
+    {
+      "ref": "pkg:maven/helios-cloud-lambda/location-history@unspecified?project_path=%3Alocation-history",
+      "dependsOn": [
+        "pkg:maven/helios-cloud-lambda/common@unspecified?project_path=%3Acommon",
         "pkg:maven/software.amazon.awssdk/url-connection-client@2.61.7?type=jar"
       ]
     },
