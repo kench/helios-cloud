@@ -174,7 +174,7 @@ export const PROVISIONING_ROUTES: ReadonlyArray<[string, string]> = [
  * `log` (decide and audit, but refuse nothing) or `on` (refuse). Set it back
  * to `log` to stop refusing.
  */
-export const TEAM_ACCESS_MODE: 'off' | 'log' | 'on' = 'log';
+export const TEAM_ACCESS_MODE: 'off' | 'log' | 'on' = 'on';
 
 /**
  * The SSM parameter (a String, made by hand) holding the admin team's ID: the
