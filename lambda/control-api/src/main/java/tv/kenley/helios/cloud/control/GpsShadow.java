@@ -9,6 +9,7 @@ import tv.kenley.helios.cloud.control.model.GetDeviceLocationOutput;
 import tv.kenley.helios.cloud.control.model.GpsConfiguredReceiver;
 import tv.kenley.helios.cloud.control.model.GpsFix;
 import tv.kenley.helios.cloud.control.model.GpsFixMode;
+import tv.kenley.helios.cloud.control.model.GpsFixQuality;
 import tv.kenley.helios.cloud.control.model.GpsReceiver;
 import tv.kenley.helios.cloud.control.model.GpsSatellites;
 import tv.kenley.helios.cloud.control.model.GpsdState;
@@ -99,6 +100,11 @@ record GpsShadow(Document document) {
     if (mode.equals(GpsFixMode.NONE)) {
       return fix.build();
     }
+    // The device's judgement (LLD 18); a value this API doesn't know is left out.
+    ShadowJson.string(f, "quality")
+        .flatMap(
+            q -> GpsFixQuality.values().stream().filter(k -> k.getValue().equals(q)).findFirst())
+        .ifPresent(fix::quality);
     ShadowJson.string(f, "time").flatMap(GpsShadow::instant).ifPresent(fix::time);
     ShadowJson.number(f, "lat").ifPresent(v -> fix.latitude(v.doubleValue()));
     ShadowJson.number(f, "lon").ifPresent(v -> fix.longitude(v.doubleValue()));

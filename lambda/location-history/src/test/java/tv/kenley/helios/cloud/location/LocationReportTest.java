@@ -53,6 +53,17 @@ class LocationReportTest {
             LocationHistoryTable.VERTICAL_ERROR_M, 18.4),
         report.figures());
     assertEquals(9, report.satellitesUsed());
+    assertNull(report.quality(), "Helios before LLD 18 sends none");
+  }
+
+  @Test
+  void readsTheQualityItKnows() {
+    String good = "{\"mode\":\"3d\",\"lat\":1.5,\"lon\":2.5,\"quality\":\"good\"}";
+    assertEquals("good", LocationReport.parse(message(good, "")).quality());
+    for (String other : new String[] {"\"excellent\"", "3", "null"}) {
+      String fix = "{\"mode\":\"3d\",\"lat\":1.5,\"lon\":2.5,\"quality\":" + other + "}";
+      assertNull(LocationReport.parse(message(fix, "")).quality(), other);
+    }
   }
 
   @Test

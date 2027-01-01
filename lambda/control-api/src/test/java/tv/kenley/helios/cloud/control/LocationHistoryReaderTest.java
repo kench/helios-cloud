@@ -23,6 +23,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.GetItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 import software.amazon.smithy.java.framework.model.ValidationException;
@@ -34,8 +36,12 @@ import tv.kenley.helios.cloud.control.model.DeviceStatus;
 import tv.kenley.helios.cloud.control.model.DeviceSummary;
 import tv.kenley.helios.cloud.control.model.GpsFix;
 import tv.kenley.helios.cloud.control.model.GpsFixMode;
+import tv.kenley.helios.cloud.control.model.GpsFixQuality;
 import tv.kenley.helios.cloud.control.model.ListDeviceLocationsInput;
 import tv.kenley.helios.cloud.control.model.ListDeviceLocationsOutput;
+import tv.kenley.helios.cloud.control.model.LocationSource;
+import tv.kenley.helios.cloud.control.model.NetworkLocation;
+import tv.kenley.helios.cloud.control.model.NetworkLocationResult;
 
 class LocationHistoryReaderTest {
   static final String ID = DeviceDirectoryTest.ID;
@@ -52,6 +58,13 @@ class LocationHistoryReaderTest {
 
     void put(Map<String, AttributeValue> item) {
       items.put(item.get("pk").s() + "|" + item.get("sk").s(), item);
+    }
+
+    @Override
+    public GetItemResponse getItem(GetItemRequest request) {
+      return GetItemResponse.builder()
+          .item(items.get(request.key().get("pk").s() + "|" + request.key().get("sk").s()))
+          .build();
     }
 
     @Override
@@ -403,5 +416,112 @@ class LocationHistoryReaderTest {
     assertNull(record.getFix().getAltitudeM());
     assertNull(record.getFix().getSpeedMps());
     assertNull(record.getSatellitesUsed());
+  }
+
+  /** The geolocation Lambda's latest-lookup item, at a made-up position. */
+  static Map<String, AttributeValue> lookup(String result, Instant scanned, Instant expires) {
+    Map<String, AttributeValue> item = new HashMap<>();
+    item.put("pk", AttributeValue.fromS(LocationHistoryTable.deviceKey(ID)));
+    item.put("sk", AttributeValue.fromS(LocationHistoryTable.NETWORK_LATEST));
+    item.put(LocationHistoryTable.RESULT, AttributeValue.fromS(result));
+    item.put(LocationHistoryTable.SCANNED_AT, AttributeValue.fromS(scanned.toString()));
+    item.put(LocationHistoryTable.WIFI_ACCESS_POINTS, AttributeValue.fromN("12"));
+    item.put(LocationHistoryTable.BLUETOOTH_BEACONS, AttributeValue.fromN("3"));
+    item.put(LocationHistoryTable.PROVIDER, AttributeValue.fromS("beacondb"));
+    item.put(
+        LocationHistoryTable.EXPIRES_AT,
+        AttributeValue.fromN(Long.toString(expires.getEpochSecond())));
+    if (result.equals("found")) {
+      item.put(LocationHistoryTable.LATITUDE, AttributeValue.fromN("-33.5"));
+      item.put(LocationHistoryTable.LONGITUDE, AttributeValue.fromN("151.25"));
+      item.put(LocationHistoryTable.HORIZONTAL_ERROR_M, AttributeValue.fromN("42.5"));
+    }
+    return item;
+  }
+
+  @Test
+  void readsWhereEachPositionCameFrom() {
+    Map<String, AttributeValue> gps = item(ID, NOW.minusSeconds(120), NOW.minusSeconds(119));
+    gps.put(LocationHistoryTable.SOURCE, AttributeValue.fromS("gps"));
+    gps.put(LocationHistoryTable.QUALITY, AttributeValue.fromS("poor"));
+    table.put(gps);
+    Map<String, AttributeValue> network = item(ID, NOW.minusSeconds(60), NOW.minusSeconds(60));
+    network.put(LocationHistoryTable.SOURCE, AttributeValue.fromS("network"));
+    network.put(LocationHistoryTable.MODE, AttributeValue.fromS("2d"));
+    network.put(LocationHistoryTable.HORIZONTAL_ERROR_M, AttributeValue.fromN("42.5"));
+    table.put(network);
+    table.put(item(ID, NOW.minusSeconds(180), NOW.minusSeconds(179)));
+    table.put(lookup("found", NOW.minusSeconds(60), NOW.plusSeconds(86_400)));
+
+    List<DeviceLocationRecord> got = reader.list(input().build()).getLocations();
+
+    assertEquals(3, got.size(), "the latest-lookup item isn't a position");
+    assertEquals(LocationSource.NETWORK, got.get(0).getSource());
+    assertEquals(42.5, got.get(0).getFix().getHorizontalErrorM());
+    assertNull(got.get(0).getFix().getQuality());
+    assertEquals(LocationSource.GPS, got.get(1).getSource());
+    assertEquals(GpsFixQuality.POOR, got.get(1).getFix().getQuality());
+    assertNull(got.get(2).getSource(), "rows from before LLD 18 have none");
+  }
+
+  @Test
+  void leavesOutValuesItDoesntKnow() {
+    Map<String, AttributeValue> odd = item(ID, NOW.minusSeconds(60), NOW.minusSeconds(59));
+    odd.put(LocationHistoryTable.SOURCE, AttributeValue.fromS("satellite-phone"));
+    odd.put(LocationHistoryTable.QUALITY, AttributeValue.fromS("excellent"));
+
+    DeviceLocationRecord record = LocationHistoryReader.record(odd).orElseThrow();
+
+    assertNull(record.getSource());
+    assertNull(record.getFix().getQuality());
+  }
+
+  @Test
+  void readsTheLatestNetworkLookup() {
+    assertEquals(Optional.empty(), reader.networkLocation(ID), "none yet");
+    table.put(lookup("found", NOW.minusSeconds(600), NOW.plusSeconds(86_400)));
+
+    assertEquals(
+        Optional.of(
+            NetworkLocation.builder()
+                .result(NetworkLocationResult.FOUND)
+                .latitude(-33.5)
+                .longitude(151.25)
+                .accuracyM(42.5)
+                .scannedAt(NOW.minusSeconds(600))
+                .wifiAccessPoints(12)
+                .bluetoothBeacons(3)
+                .provider("beacondb")
+                .build()),
+        reader.networkLocation(ID));
+
+    table.put(lookup("not_found", NOW.minusSeconds(60), NOW.plusSeconds(86_400)));
+    NetworkLocation notFound = reader.networkLocation(ID).orElseThrow();
+    assertEquals(NetworkLocationResult.NOT_FOUND, notFound.getResult());
+    assertNull(notFound.getLatitude());
+  }
+
+  @Test
+  void leavesOutExpiredAndIncompleteLookups() {
+    table.put(lookup("found", NOW.minusSeconds(600), NOW));
+    assertEquals(Optional.empty(), reader.networkLocation(ID), "expired, TTL not there yet");
+
+    Map<String, AttributeValue> noPosition =
+        lookup("found", NOW.minusSeconds(600), NOW.plusSeconds(60));
+    noPosition.remove(LocationHistoryTable.LATITUDE);
+    assertEquals(Optional.empty(), LocationHistoryReader.network(noPosition));
+    for (String needed :
+        List.of(
+            LocationHistoryTable.RESULT,
+            LocationHistoryTable.SCANNED_AT,
+            LocationHistoryTable.PROVIDER)) {
+      Map<String, AttributeValue> without =
+          new HashMap<>(lookup("not_found", NOW, NOW.plusSeconds(60)));
+      without.remove(needed);
+      assertEquals(Optional.empty(), LocationHistoryReader.network(without), needed);
+    }
+    Map<String, AttributeValue> oddCount = lookup("not_found", NOW, NOW.plusSeconds(60));
+    oddCount.put(LocationHistoryTable.WIFI_ACCESS_POINTS, AttributeValue.fromN("-1"));
+    assertEquals(0, LocationHistoryReader.network(oddCount).orElseThrow().getWifiAccessPoints());
   }
 }

@@ -31,6 +31,8 @@ import tv.kenley.helios.cloud.control.model.ListDeviceLocationsOutput;
 import tv.kenley.helios.cloud.control.model.ListStreamSessionsInput;
 import tv.kenley.helios.cloud.control.model.ListStreamSessionsOutput;
 import tv.kenley.helios.cloud.control.model.MetricsStep;
+import tv.kenley.helios.cloud.control.model.NetworkLocation;
+import tv.kenley.helios.cloud.control.model.NetworkLocationResult;
 import tv.kenley.helios.cloud.control.model.StreamSession;
 import tv.kenley.helios.cloud.control.model.StreamSessionNotFound;
 
@@ -326,10 +328,21 @@ class ControlApiTest {
     assertTrue(audit.getLast().contains("\"result\":\"DeviceStateUnavailable\""), audit.getLast());
     shadows.documents.put(
         DeviceDirectoryTest.THING + "/gps", StreamShadowTest.fixture("gps-shadow-fix.json"));
+    when(locations.networkLocation(ID))
+        .thenReturn(
+            Optional.of(
+                NetworkLocation.builder()
+                    .result(NetworkLocationResult.NOT_FOUND)
+                    .scannedAt(Instant.parse("2027-01-01T20:00:00Z"))
+                    .wifiAccessPoints(12)
+                    .bluetoothBeacons(3)
+                    .provider("beacondb")
+                    .build()));
     RestJson.Response location = call("GET", BASE + "/location", "");
     assertEquals(200, location.status());
     for (String field :
         List.of(
+            "\"networkLocation\":{\"result\":\"not_found\"",
             "\"gpsd\":\"connected\"",
             "\"mode\":\"3d\"",
             "\"latitude\":12.345678",

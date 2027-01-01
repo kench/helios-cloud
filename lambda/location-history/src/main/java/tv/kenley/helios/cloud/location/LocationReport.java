@@ -29,6 +29,8 @@ import tv.kenley.helios.cloud.common.LocationHistoryTable;
  * @param longitude degrees east
  * @param figures the other figures, by their {@link LocationHistoryTable} attribute
  * @param satellitesUsed satellites used in the fix, or null
+ * @param quality the fix's quality as the device judged it ({@code good} or {@code poor}), or null
+ *     when it didn't (Helios before LLD 18) or sent something else
  */
 record LocationReport(
     String thing,
@@ -38,7 +40,8 @@ record LocationReport(
     double latitude,
     double longitude,
     Map<String, Double> figures,
-    Integer satellitesUsed) {
+    Integer satellitesUsed,
+    String quality) {
   private static final Pattern THING = Pattern.compile("^[a-zA-Z0-9:_-]{1,128}$");
 
   /** The fix's optional figures: the shadow's name to the table's attribute. */
@@ -125,7 +128,12 @@ record LocationReport(
         latitude,
         longitude,
         figures,
-        used);
+        used,
+        quality(string(fix.get("quality"))));
+  }
+
+  private static String quality(String value) {
+    return "good".equals(value) || "poor".equals(value) ? value : null;
   }
 
   /** The fix's time, or {@code receivedAt} when it has none that can be read and sorted. */
