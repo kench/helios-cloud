@@ -111,6 +111,26 @@ The `HeliosCloud` stack holds one nested stack for each group of resources:
   a disabled device may still be connected) and may only query and batch-write the table. The
   alarm `LocationHistoryDlq` watches the dead-letter queue (no actions yet). The Control API's
   `ListDeviceLocations` (`GET …/devices/{deviceId}/locations`) reads it and may only query it.
+  Since LLD 18 each GPS row also has `source` `gps` and the device's `quality` (`good` or `poor`)
+  when it sent one.
+- `Geolocation`: positions from devices' Wi-Fi and Bluetooth scans (Helios LLD 18). The topic rule
+  `GeolocationRule` takes every device's `gps.network_scan` events (`helios/+/evt/gps`, at most 20
+  access points and 20 beacons, addresses and signals only) with the topic's thing as
+  `topic_thing` and `received_at`, and puts them on an SQS queue (SSE-SQS, 4 days; a dead-letter
+  queue after 5 receives, 14 days); its errors go to `/helios/iot-rules/geolocation-errors`. The
+  `Geolocation` Lambda (`java25`, ARM64, `lambda/geolocation`, not in a VPC; batches of up to 5,
+  partial batch failures, at most 2 at once, 60 s) checks each scan against helios-contract's
+  `gps-events-v1.json` rules, looks its device up by thing name every time, and asks BeaconDB
+  (`POST https://api.beacondb.net/v1/geolocate`, every fallback off, a generic User-Agent, nothing
+  ever submitted). It asks at most once a minute per device, reuses the last answer for the same
+  set of addresses for 15 minutes, and never asks about an empty scan. A found position goes in
+  `helios-location-history` as a `network` row (mode `2d`, the accuracy as
+  `horizontal_error_m`); every lookup, found or not, replaces the device's `NETWORK#LATEST` item,
+  which sorts before the `T#` rows. BeaconDB failing (5xx, 429, a timeout) is retried by SQS; a
+  404 or 400 is `not_found`. The Lambda may only query the devices table's `thingName` index and
+  get and put items in the location table; `DeleteDevice`'s purge covers its items too. Its log
+  lines have the device, the counts and the outcome, never an address or a position. The alarm
+  `GeolocationDlq` watches the dead-letter queue (no actions yet).
 - `AptRepository`: the public APT repository the Debian devices (relay and transcoder) install
   Helios from. A private, versioned S3 bucket in the account-regional namespace
   (`helios-apt-<account>-<region>-an`; replaced versions kept 30 days) behind a CloudFront
@@ -164,6 +184,7 @@ lambda/               the Lambdas (Java 25, Gradle)
                         and the presence Lambda that records whether devices are connected
   stream-metrics/       the stream metrics Lambda: stores stream.metrics windows and session summaries
   location-history/     the location history Lambda: stores the fixes in devices' gps shadow updates
+  geolocation/          the geolocation Lambda: looks devices' network scans up with BeaconDB
 cdk/                  CDK app (TypeScript), generated with `cdk init app --language typescript`
   bin/helios_cloud.ts   entry point: the HeliosCloud stack in us-west-2
   lib/                  the stack and its nested stacks
@@ -280,7 +301,11 @@ the shadow. A device that doesn't answer, or whose stream daemon doesn't, gives
 Location (LLD 10): `GetDeviceLocation` (`GET …/devices/{deviceId}/location`) reads the `gps`
 shadow into the contract's fix, last fix, receivers and satellites (`GpsShadow.java`); 409
 `DeviceStateUnavailable` when the device has never reported gps. It returns the device's exact
-position, so nothing logs it: the audit line has the operation and result only.
+position, so nothing logs it: the audit line has the operation and result only. Each fix has
+the device's `quality` when it sent one (LLD 18; a value the contract doesn't know is left out),
+and `networkLocation` is the device's latest network lookup from `helios-location-history`'s
+`NETWORK#LATEST` item (`found` with a position and accuracy, or `not_found`), left out when there's
+none or it has expired.
 
 Location history (LLD 17): `ListDeviceLocations` (`GET …/devices/{deviceId}/locations`) reads a
 device's fixes from `helios-location-history`, newest first (`LocationHistoryReader.java`):
@@ -289,6 +314,8 @@ device's fixes from `helios-location-history`, newest first (`LocationHistoryRea
 read. Items past `expires_at` that TTL hasn't deleted yet are filtered out, and a page makes at
 most 10 queries, so it can come back short with a `nextToken`. It works while the device is
 offline, needs `read` like the other reads, and, as `GetDeviceLocation`, never logs a position.
+Each record has its `source` (`gps` or `network`; rows from before LLD 18 have none) and a GPS
+fix's `quality`.
 
 Uplinks (LLD 3): `GetDeviceUplinks` (`GET …/devices/{deviceId}/uplinks`) reads the `net` shadow's
 interfaces and the `stream` shadow's SRTLA outputs (`UplinksShadow.java`): each interface's kind,

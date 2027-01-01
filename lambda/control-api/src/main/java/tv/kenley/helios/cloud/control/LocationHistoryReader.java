@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 import software.amazon.smithy.java.framework.model.ValidationException;
@@ -21,8 +22,12 @@ import tv.kenley.helios.cloud.control.model.DeviceLocationRecord;
 import tv.kenley.helios.cloud.control.model.DeviceNotFound;
 import tv.kenley.helios.cloud.control.model.GpsFix;
 import tv.kenley.helios.cloud.control.model.GpsFixMode;
+import tv.kenley.helios.cloud.control.model.GpsFixQuality;
 import tv.kenley.helios.cloud.control.model.ListDeviceLocationsInput;
 import tv.kenley.helios.cloud.control.model.ListDeviceLocationsOutput;
+import tv.kenley.helios.cloud.control.model.LocationSource;
+import tv.kenley.helios.cloud.control.model.NetworkLocation;
+import tv.kenley.helios.cloud.control.model.NetworkLocationResult;
 
 /**
  * {@code ListDeviceLocations} (LLD 17, section 6): a device's past fixes, newest first, from the
@@ -31,6 +36,10 @@ import tv.kenley.helios.cloud.control.model.ListDeviceLocationsOutput;
  *
  * <p>DynamoDB's TTL can take a day or two to delete an expired item, so items past {@code
  * expires_at} are filtered out here. These are exact positions: nothing here logs them.
+ *
+ * <p>It also reads the device's latest network lookup (LLD 18), GetDeviceLocation's {@code
+ * networkLocation}: the {@link LocationHistoryTable#NETWORK_LATEST} item the geolocation Lambda
+ * writes.
  */
 final class LocationHistoryReader {
   /** Fixes on a page when the caller doesn't say. */
@@ -171,12 +180,87 @@ final class LocationHistoryReader {
     number(item, LocationHistoryTable.CLIMB_MPS).ifPresent(fix::climbMps);
     number(item, LocationHistoryTable.HORIZONTAL_ERROR_M).ifPresent(fix::horizontalErrorM);
     number(item, LocationHistoryTable.VERTICAL_ERROR_M).ifPresent(fix::verticalErrorM);
+    string(item, LocationHistoryTable.QUALITY)
+        .flatMap(
+            q -> GpsFixQuality.values().stream().filter(k -> k.getValue().equals(q)).findFirst())
+        .ifPresent(fix::quality);
     DeviceLocationRecord.Builder record =
         DeviceLocationRecord.builder().fix(fix.build()).receivedAt(receivedAt.get());
+    string(item, LocationHistoryTable.SOURCE)
+        .flatMap(
+            s -> LocationSource.values().stream().filter(k -> k.getValue().equals(s)).findFirst())
+        .ifPresent(record::source);
     number(item, LocationHistoryTable.SATELLITES_USED)
         .filter(n -> n >= 0 && n <= Integer.MAX_VALUE && n == Math.rint(n))
         .ifPresent(n -> record.satellitesUsed(n.intValue()));
     return Optional.of(record.build());
+  }
+
+  /**
+   * The device's latest network lookup, if there's one that hasn't expired. {@code deviceId} is a
+   * device the caller may read (GetDeviceLocation has checked it).
+   */
+  Optional<NetworkLocation> networkLocation(String deviceId) {
+    Map<String, AttributeValue> item =
+        db.getItem(
+                GetItemRequest.builder()
+                    .tableName(table)
+                    .key(
+                        Map.of(
+                            LocationHistoryTable.PK,
+                            AttributeValue.fromS(LocationHistoryTable.deviceKey(deviceId)),
+                            LocationHistoryTable.SK,
+                            AttributeValue.fromS(LocationHistoryTable.NETWORK_LATEST)))
+                    .build())
+            .item();
+    if (item == null || item.isEmpty()) {
+      return Optional.empty();
+    }
+    Optional<Double> expires = number(item, LocationHistoryTable.EXPIRES_AT);
+    if (expires.isPresent() && expires.get() <= clock.instant().getEpochSecond()) {
+      return Optional.empty();
+    }
+    return network(item);
+  }
+
+  /** A lookup item as the API returns it, or empty if it lacks what one needs. */
+  static Optional<NetworkLocation> network(Map<String, AttributeValue> item) {
+    Optional<NetworkLocationResult> result =
+        string(item, LocationHistoryTable.RESULT)
+            .flatMap(r ->
+                NetworkLocationResult.values().stream()
+                    .filter(k -> k.getValue().equals(r))
+                    .findFirst());
+    Optional<Instant> scannedAt =
+        string(item, LocationHistoryTable.SCANNED_AT).flatMap(LocationHistoryReader::instant);
+    Optional<String> provider = string(item, LocationHistoryTable.PROVIDER);
+    if (result.isEmpty() || scannedAt.isEmpty() || provider.isEmpty()) {
+      return Optional.empty();
+    }
+    NetworkLocation.Builder location =
+        NetworkLocation.builder()
+            .result(result.get())
+            .scannedAt(scannedAt.get())
+            .provider(provider.get())
+            .wifiAccessPoints(count(item, LocationHistoryTable.WIFI_ACCESS_POINTS))
+            .bluetoothBeacons(count(item, LocationHistoryTable.BLUETOOTH_BEACONS));
+    if (result.get().equals(NetworkLocationResult.FOUND)) {
+      Optional<Double> latitude = number(item, LocationHistoryTable.LATITUDE);
+      Optional<Double> longitude = number(item, LocationHistoryTable.LONGITUDE);
+      Optional<Double> accuracy = number(item, LocationHistoryTable.HORIZONTAL_ERROR_M);
+      if (latitude.isEmpty() || longitude.isEmpty() || accuracy.isEmpty()) {
+        return Optional.empty();
+      }
+      location.latitude(latitude.get()).longitude(longitude.get()).accuracyM(accuracy.get());
+    }
+    return Optional.of(location.build());
+  }
+
+  private static int count(Map<String, AttributeValue> item, String name) {
+    return number(item, name)
+        .filter(n -> n >= 0 && n <= Integer.MAX_VALUE && n == Math.rint(n))
+        .map(Double::intValue)
+        .orElse(0);
   }
 
   private static Optional<String> string(Map<String, AttributeValue> item, String name) {

@@ -69,6 +69,10 @@ final class LocationRecorder {
     item.put(
         LocationHistoryTable.SK, AttributeValue.fromS(LocationHistoryTable.sortKey(report.time())));
     item.put(LocationHistoryTable.DEVICE, AttributeValue.fromS(deviceId));
+    item.put(LocationHistoryTable.SOURCE, AttributeValue.fromS(LocationHistoryTable.SOURCE_GPS));
+    if (report.quality() != null) {
+      item.put(LocationHistoryTable.QUALITY, AttributeValue.fromS(report.quality()));
+    }
     item.put(LocationHistoryTable.MODE, AttributeValue.fromS(report.mode()));
     item.put(LocationHistoryTable.TIME, AttributeValue.fromS(report.time().toString()));
     item.put(LocationHistoryTable.LATITUDE, number(report.latitude()));

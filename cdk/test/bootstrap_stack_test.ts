@@ -328,7 +328,7 @@ describe('BootstrapStack', () => {
         Resource: `arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/${METRICS_TABLE_NAME}`,
       },
       {
-        Action: 'dynamodb:Query',
+        Action: ['dynamodb:GetItem', 'dynamodb:Query'],
         Effect: 'Allow',
         Resource: `arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/${LOCATION_TABLE_NAME}`,
       },

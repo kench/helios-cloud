@@ -37,3 +37,7 @@ include("stream-metrics")
 // The location history Lambda: stores devices' gps fixes from their gps shadow updates (LLD 17,
 // section 2).
 include("location-history")
+
+// The geolocation Lambda: looks devices' Wi-Fi and Bluetooth scans up with BeaconDB and stores
+// the positions in the location history (LLD 18, section 5.2).
+include("geolocation")

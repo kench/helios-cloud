@@ -29,6 +29,7 @@ import {
   SCANNER_ROLE_ALIAS_NAME,
   ScannerAccessStack,
 } from './scanner_access_stack';
+import {GeolocationStack} from './geolocation_stack';
 import {LocationHistoryStack} from './location_history_stack';
 import {StreamMetricsStack} from './stream_metrics_stack';
 
@@ -62,6 +63,8 @@ export interface HeliosCloudStackProps extends StackProps {
   readonly streamMetricsCode: Code;
   /** The location history Lambda's deployment package. */
   readonly locationHistoryCode: Code;
+  /** The geolocation Lambda's deployment package. */
+  readonly geolocationCode: Code;
   /** The account's AWS IoT endpoints. */
   readonly iotEndpoints: IotEndpoints;
   /** The identity provider the console signs in with (kench/identity-provider). */
@@ -98,6 +101,9 @@ export class HeliosCloudStack extends Stack {
 
   /** Location history: the rule, queue, Lambda, table and alarm. */
   readonly locationHistory: LocationHistoryStack;
+
+  /** Geolocation from network scans: the rule, queue, Lambda and alarm. */
+  readonly geolocation: GeolocationStack;
 
   /** The APT repository for Helios releases. */
   readonly aptRepository: AptRepositoryStack;
@@ -153,6 +159,12 @@ export class HeliosCloudStack extends Stack {
     this.locationHistory = new LocationHistoryStack(this, 'LocationHistory', {
       code: props.locationHistoryCode,
       devices: this.bootstrap.devices,
+    });
+
+    this.geolocation = new GeolocationStack(this, 'Geolocation', {
+      code: props.geolocationCode,
+      devices: this.bootstrap.devices,
+      locations: this.locationHistory.table,
     });
 
     this.aptRepository = new AptRepositoryStack(this, 'AptRepository');

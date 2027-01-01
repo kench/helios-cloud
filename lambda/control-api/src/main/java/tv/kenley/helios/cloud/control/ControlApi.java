@@ -213,7 +213,14 @@ final class ControlApi {
               GetDeviceLocationInput input =
                   RestJson.decode(
                       new byte[0], GetDeviceLocationInput.builder(), b -> b.deviceId(device));
-              yield RestJson.ok(200, service.getDeviceLocation(input.getDeviceId()));
+              var location = service.getDeviceLocation(input.getDeviceId());
+              if (locations != null) {
+                var network = locations.networkLocation(input.getDeviceId());
+                if (network.isPresent()) {
+                  location = location.toBuilder().networkLocation(network.get()).build();
+                }
+              }
+              yield RestJson.ok(200, location);
             }
             case "ListDeviceLocations" -> {
               ListDeviceLocationsInput input =

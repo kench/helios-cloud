@@ -15,6 +15,13 @@ import java.time.format.DateTimeFormatter;
  * time. The same fix reported twice has the same key, so it's stored once. Each carries {@code
  * expires_at} (epoch seconds) for DynamoDB's TTL, {@link #RETENTION} after AWS IoT received it.
  *
+ * <p>Since LLD 18 each fix also has a {@link #SOURCE}: {@code gps} (with the device's {@link
+ * #QUALITY} when it judged it) or {@code network}, a position the geolocation Lambda found from the
+ * device's Wi-Fi and Bluetooth scan (mode {@code 2d}, the provider's accuracy as {@link
+ * #HORIZONTAL_ERROR_M}). Rows from before have no source and are GPS. The device's latest lookup,
+ * found or not, is one more item under its partition key: {@link #NETWORK_LATEST}, which sorts
+ * before every {@code T#} key, so time-range queries never see it.
+ *
  * <p>These are exact positions (LLD 10): never log an item's coordinates.
  */
 public final class LocationHistoryTable {
@@ -66,8 +73,44 @@ public final class LocationHistoryTable {
   /** Satellites used in the fix. */
   public static final String SATELLITES_USED = "satellites_used";
 
-  /** When AWS IoT received the report, RFC 3339. */
+  /** When AWS IoT received the report, RFC 3339 (for a network position: the scan's time). */
   public static final String RECEIVED_AT = "received_at";
+
+  /** Where the position came from: {@link #SOURCE_GPS} or {@link #SOURCE_NETWORK}. */
+  public static final String SOURCE = "source";
+
+  /** A GPS fix. */
+  public static final String SOURCE_GPS = "gps";
+
+  /** A network position (LLD 18). */
+  public static final String SOURCE_NETWORK = "network";
+
+  /** A GPS fix's quality, as the device judged it: {@code good} or {@code poor}. */
+  public static final String QUALITY = "quality";
+
+  /** Who answered a network lookup, such as {@code beacondb}. */
+  public static final String PROVIDER = "provider";
+
+  /** The sort key of a device's latest network lookup. */
+  public static final String NETWORK_LATEST = "NETWORK#LATEST";
+
+  /** The latest lookup's result: {@code found} or {@code not_found}. */
+  public static final String RESULT = "result";
+
+  /** When the device scanned, RFC 3339. */
+  public static final String SCANNED_AT = "scanned_at";
+
+  /** How many Wi-Fi access points the scan had. */
+  public static final String WIFI_ACCESS_POINTS = "wifi_access_points";
+
+  /** How many Bluetooth beacons the scan had. */
+  public static final String BLUETOOTH_BEACONS = "bluetooth_beacons";
+
+  /** A digest of the scan's addresses, to reuse a recent answer for the same set. */
+  public static final String SCAN_DIGEST = "scan_digest";
+
+  /** When the provider was last asked, RFC 3339. */
+  public static final String LOOKED_UP_AT = "looked_up_at";
 
   private static final String DEVICE_PREFIX = "DEVICE#";
   private static final String TIME_PREFIX = "T#";

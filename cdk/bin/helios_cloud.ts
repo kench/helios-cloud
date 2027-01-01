@@ -78,6 +78,7 @@ new HeliosCloudStack(app, 'HeliosCloud', {
   controlApiCode: lambdaPackage('control-api'),
   streamMetricsCode: lambdaPackage('stream-metrics'),
   locationHistoryCode: lambdaPackage('location-history'),
+  geolocationCode: lambdaPackage('geolocation'),
   iotEndpoints: IOT_ENDPOINTS,
   identityProvider: IDENTITY_PROVIDER,
   console: consoleSite(),

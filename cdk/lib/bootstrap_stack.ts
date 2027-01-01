@@ -741,9 +741,10 @@ export class BootstrapStack extends NestedStack {
           }),
         ],
       }),
-      // ListDeviceLocations: read only.
+      // ListDeviceLocations, and GetDeviceLocation's latest network lookup
+      // (LLD 18): read only.
       new PolicyStatement({
-        actions: ['dynamodb:Query'],
+        actions: ['dynamodb:GetItem', 'dynamodb:Query'],
         resources: [
           this.formatArn({
             service: 'dynamodb',

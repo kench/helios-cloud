@@ -22,7 +22,7 @@ describe('HeliosCloudStack', () => {
     // Device identity, scanner access, provisioning, operator, console,
     // bootstrap, stream metrics, location history, APT and the console's config.
     expect(types.filter(type => type !== CDK_METADATA)).toEqual(
-      Array(10).fill('AWS::CloudFormation::Stack'),
+      Array(11).fill('AWS::CloudFormation::Stack'),
     );
   });
 

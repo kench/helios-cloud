@@ -68,7 +68,9 @@ class LocationRecorderTest {
     assertEquals(
         Long.toString(LocationReportTest.RECEIVED.getEpochSecond() + 30 * 86_400),
         item.get("expires_at").n());
-    assertEquals(16, item.size());
+    assertEquals("gps", item.get("source").s());
+    assertFalse(item.containsKey("quality"), "the fix says none");
+    assertEquals(17, item.size());
 
     String line = log.getFirst();
     assertTrue(line.contains("\"result\":\"stored\""), line);
@@ -88,6 +90,18 @@ class LocationRecorderTest {
     assertEquals("-0.00002", item.get("longitude").n());
     assertEquals("0.0000001", item.get("speed_mps").n());
     assertFalse(item.containsKey("satellites_used"));
+  }
+
+  @Test
+  void keepsTheQualityTheDeviceJudged() {
+    when(devices.deviceId(THING)).thenReturn(Optional.of(DEVICE));
+    String fix = "{\"mode\":\"3d\",\"lat\":1.5,\"lon\":2.5,\"quality\":\"poor\"}";
+
+    recorder.handle("m-1", LocationReportTest.message(fix, ""));
+
+    Map<String, AttributeValue> item = stored();
+    assertEquals("poor", item.get("quality").s());
+    assertEquals("gps", item.get("source").s());
   }
 
   @Test
