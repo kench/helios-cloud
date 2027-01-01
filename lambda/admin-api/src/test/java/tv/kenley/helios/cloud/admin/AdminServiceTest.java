@@ -10,6 +10,7 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -29,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
@@ -56,6 +58,7 @@ final class AdminServiceTest {
   private static final String ID = "d-01JD5VZ6R1H8P3S0W2Y4A6C8E0";
 
   @Mock private AdminStore store;
+  @Mock private LocationHistoryPurge locations;
   @Captor private ArgumentCaptor<Map<String, AttributeValue>> item;
 
   private AdminService service;
@@ -64,7 +67,7 @@ final class AdminServiceTest {
   void setUp() {
     service =
         new AdminService(
-            store, Clock.fixed(DeviceItemsTest.NOW, ZoneOffset.UTC), new SecureRandom());
+            store, locations, Clock.fixed(DeviceItemsTest.NOW, ZoneOffset.UTC), new SecureRandom());
   }
 
   private static RegisterDeviceInput.Builder registration() {
@@ -250,9 +253,24 @@ final class AdminServiceTest {
 
     assertThrows(DeviceNotDisabled.class, () -> service.delete(ID));
     verify(store, never()).delete(any(), anyList());
+    verify(locations, never()).purge(any());
 
     service.delete(ID);
-    verify(store).delete(ID, List.of(ETH));
+    // The history before the record (a failed purge leaves the record to try again) and after it
+    // (a fix stored just before the record went).
+    InOrder order = inOrder(locations, store);
+    order.verify(locations).purge(ID);
+    order.verify(store).delete(ID, List.of(ETH));
+    order.verify(locations).purge(ID);
+  }
+
+  @Test
+  void keepsTheRecordWhenThePurgeFails() throws Exception {
+    when(store.get(ID)).thenReturn(Optional.of(stored(DeviceStatus.DISABLED)));
+    when(locations.purge(ID)).thenThrow(new IllegalStateException("unprocessed"));
+
+    assertThrows(IllegalStateException.class, () -> service.delete(ID));
+    verify(store, never()).delete(any(), anyList());
   }
 
   @Test

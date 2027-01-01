@@ -21,6 +21,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.smithy.model.node.ObjectNode;
+import tv.kenley.helios.cloud.common.DeviceLookup;
 import tv.kenley.helios.cloud.common.SessionRecord;
 import tv.kenley.helios.cloud.common.StreamMetricsTable;
 

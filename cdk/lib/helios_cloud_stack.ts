@@ -29,6 +29,7 @@ import {
   SCANNER_ROLE_ALIAS_NAME,
   ScannerAccessStack,
 } from './scanner_access_stack';
+import {LocationHistoryStack} from './location_history_stack';
 import {StreamMetricsStack} from './stream_metrics_stack';
 
 /** The account's AWS IoT endpoints, which devices are told to use. */
@@ -59,6 +60,8 @@ export interface HeliosCloudStackProps extends StackProps {
   readonly controlApiCode: Code;
   /** The stream metrics Lambda's deployment package. */
   readonly streamMetricsCode: Code;
+  /** The location history Lambda's deployment package. */
+  readonly locationHistoryCode: Code;
   /** The account's AWS IoT endpoints. */
   readonly iotEndpoints: IotEndpoints;
   /** The identity provider the console signs in with (kench/identity-provider). */
@@ -92,6 +95,9 @@ export class HeliosCloudStack extends Stack {
 
   /** Stream metrics: the rule, queue, Lambda, table, alarms and dashboard. */
   readonly streamMetrics: StreamMetricsStack;
+
+  /** Location history: the rule, queue, Lambda, table and alarm. */
+  readonly locationHistory: LocationHistoryStack;
 
   /** The APT repository for Helios releases. */
   readonly aptRepository: AptRepositoryStack;
@@ -141,6 +147,11 @@ export class HeliosCloudStack extends Stack {
 
     this.streamMetrics = new StreamMetricsStack(this, 'StreamMetrics', {
       code: props.streamMetricsCode,
+      devices: this.bootstrap.devices,
+    });
+
+    this.locationHistory = new LocationHistoryStack(this, 'LocationHistory', {
+      code: props.locationHistoryCode,
       devices: this.bootstrap.devices,
     });
 
