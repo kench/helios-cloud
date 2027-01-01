@@ -18,11 +18,12 @@ import tv.kenley.helios.cloud.common.LambdaEvents;
  * The Lambda entry point for the Control API, behind IAM-authorized REST API routes and the
  * token-authorized HTTP API for browsers (payload format 1.0, the same event). Its handler string
  * is {@code tv.kenley.helios.cloud.control.ControlApiHandler::handleRequest}. It reads {@code
- * DEVICES_TABLE}, {@code METRICS_TABLE} (stream metrics, LLD 15), {@code IOT_DATA_ENDPOINT} (the
- * account's {@code iot:Data-ATS} host, for shadows and for starting command executions) and {@code
- * IOT_ARN_PREFIX} ({@code arn:aws:iot:<region>:<account>}, for command and thing ARNs) from the
- * environment, and team access from {@code TEAM_ACCESS_MODE} and {@code ADMIN_TEAM_ID} (see {@link
- * #teamAccess}). An {@code ADMIN_TEAM_ID} that isn't a team ID is logged and ignored.
+ * DEVICES_TABLE}, {@code METRICS_TABLE} (stream metrics, LLD 15), {@code LOCATION_TABLE} (location
+ * history, LLD 17), {@code IOT_DATA_ENDPOINT} (the account's {@code iot:Data-ATS} host, for shadows
+ * and for starting command executions) and {@code IOT_ARN_PREFIX} ({@code
+ * arn:aws:iot:<region>:<account>}, for command and thing ARNs) from the environment, and team
+ * access from {@code TEAM_ACCESS_MODE} and {@code ADMIN_TEAM_ID} (see {@link #teamAccess}). An
+ * {@code ADMIN_TEAM_ID} that isn't a team ID is logged and ignored.
  */
 public final class ControlApiHandler
     implements RequestHandler<APIGatewayProxyRequestEvent, APIGatewayProxyResponseEvent> {
@@ -80,6 +81,7 @@ public final class ControlApiHandler
         new CameraControl(devices, shadows, runner),
         new ShapingControl(devices, shadows, runner),
         new StreamMetricsReader(devices, db, required(env, "METRICS_TABLE"), Clock.systemUTC()),
+        new LocationHistoryReader(devices, db, required(env, "LOCATION_TABLE"), Clock.systemUTC()),
         devices,
         teamAccess(env),
         System.out::println,

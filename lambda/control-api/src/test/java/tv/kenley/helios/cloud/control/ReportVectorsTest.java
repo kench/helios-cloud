@@ -144,6 +144,7 @@ class ReportVectorsTest {
         new ShapingControl(
             devices, shadows, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
         null,
+        null,
         devices,
         new TeamAccess(TeamAccess.Mode.OFF, null),
         line -> {},

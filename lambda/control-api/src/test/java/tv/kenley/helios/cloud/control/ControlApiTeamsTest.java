@@ -76,6 +76,7 @@ final class ControlApiTeamsTest {
         new CameraControl(devices, shadows, runner),
         new ShapingControl(devices, shadows, runner),
         null,
+        null,
         devices,
         new TeamAccess(mode, ADMIN),
         audit::add,

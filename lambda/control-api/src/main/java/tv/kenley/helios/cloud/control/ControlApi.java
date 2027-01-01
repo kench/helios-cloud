@@ -1,6 +1,8 @@
 package tv.kenley.helios.cloud.control;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -28,6 +30,7 @@ import tv.kenley.helios.cloud.control.model.GetStreamStatusInput;
 import tv.kenley.helios.cloud.control.model.GetUplinkShapingInput;
 import tv.kenley.helios.cloud.control.model.HomeCameraInput;
 import tv.kenley.helios.cloud.control.model.ListCamerasInput;
+import tv.kenley.helios.cloud.control.model.ListDeviceLocationsInput;
 import tv.kenley.helios.cloud.control.model.ListDevicesInput;
 import tv.kenley.helios.cloud.control.model.ListInputsInput;
 import tv.kenley.helios.cloud.control.model.ListProfilesInput;
@@ -72,6 +75,7 @@ final class ControlApi {
   private static final Pattern INPUTS = Pattern.compile(DEVICE + "/inputs$");
   private static final Pattern PROFILES = Pattern.compile(DEVICE + "/profiles$");
   private static final Pattern LOCATION = Pattern.compile(DEVICE + "/location$");
+  private static final Pattern LOCATIONS = Pattern.compile(DEVICE + "/locations$");
   private static final Pattern UPLINKS = Pattern.compile(DEVICE + "/uplinks$");
   private static final Pattern SHAPING = Pattern.compile(DEVICE + "/shaping$");
   private static final Pattern REBOOT = Pattern.compile(DEVICE + "/reboot$");
@@ -97,6 +101,7 @@ final class ControlApi {
   private final CameraControl cameras;
   private final ShapingControl shaping;
   private final StreamMetricsReader metrics;
+  private final LocationHistoryReader locations;
   private final DeviceDirectory devices;
   private final TeamAccess teamAccess;
   private final Consumer<String> auditLog;
@@ -110,6 +115,7 @@ final class ControlApi {
       CameraControl cameras,
       ShapingControl shaping,
       StreamMetricsReader metrics,
+      LocationHistoryReader locations,
       DeviceDirectory devices,
       TeamAccess teamAccess,
       Consumer<String> auditLog,
@@ -121,6 +127,7 @@ final class ControlApi {
     this.cameras = cameras;
     this.shaping = shaping;
     this.metrics = metrics;
+    this.locations = locations;
     this.devices = devices;
     this.teamAccess = teamAccess;
     this.auditLog = auditLog;
@@ -207,6 +214,19 @@ final class ControlApi {
                   RestJson.decode(
                       new byte[0], GetDeviceLocationInput.builder(), b -> b.deviceId(device));
               yield RestJson.ok(200, service.getDeviceLocation(input.getDeviceId()));
+            }
+            case "ListDeviceLocations" -> {
+              ListDeviceLocationsInput input =
+                  RestJson.decode(
+                      new byte[0],
+                      ListDeviceLocationsInput.builder(),
+                      b ->
+                          b.deviceId(device)
+                              .startTime(time("startTime", query.get("startTime")))
+                              .endTime(time("endTime", query.get("endTime")))
+                              .nextToken(query.get("nextToken"))
+                              .maxResults(integer(query.get("maxResults"))));
+              yield RestJson.ok(200, locations.list(input));
             }
             case "GetDeviceUplinks" -> {
               GetDeviceUplinksInput input =
@@ -474,6 +494,22 @@ final class ControlApi {
     }
   }
 
+  /**
+   * {@code text} as an RFC 3339 date-time, or {@code null}; anything else is a validation error.
+   */
+  private static Instant time(String name, String text) {
+    if (text == null) {
+      return null;
+    }
+    try {
+      return Instant.parse(text);
+    } catch (DateTimeParseException e) {
+      throw software.amazon.smithy.java.framework.model.ValidationException.builder()
+          .message(name + " must be an RFC 3339 date-time.")
+          .build();
+    }
+  }
+
   /** A preset number from the path: digits only, so the range check sees what was sent. */
   private static Integer preset(String text) {
     if (text == null || !text.matches("[0-9]{1,3}")) {
@@ -521,6 +557,7 @@ final class ControlApi {
             new Rule("GET", INPUTS, "ListInputs"),
             new Rule("GET", PROFILES, "ListProfiles"),
             new Rule("GET", LOCATION, "GetDeviceLocation"),
+            new Rule("GET", LOCATIONS, "ListDeviceLocations"),
             new Rule("GET", UPLINKS, "GetDeviceUplinks"),
             new Rule("GET", SHAPING, "GetUplinkShaping"),
             new Rule("PUT", SHAPING, "PutUplinkShaping"),
