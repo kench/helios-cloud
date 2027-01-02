@@ -112,6 +112,15 @@ final class AdminServiceTest {
   }
 
   @Test
+  void registersRouter() throws Exception {
+    DeviceDescription device = service.register(registration().role(DeviceRole.ROUTER).build());
+
+    verify(store).create(item.capture(), eq(List.of(ETH)));
+    assertEquals("router", item.getValue().get("role").s());
+    assertEquals(DeviceRole.ROUTER, device.getRole());
+  }
+
+  @Test
   void registersChallengeKeyWithItsFingerprint() throws Exception {
     String pem = p256Pem();
 
