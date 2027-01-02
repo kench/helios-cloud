@@ -13,6 +13,7 @@ import {
   EGRESS_RESPONSE_TEMPLATE,
   TEAM_ACCESS_MODE,
 } from '../lib/bootstrap_stack';
+import {CONTROL_ROUTES} from '../lib/control_token_api';
 import {DEVICE_ROLE_ALIAS_NAME} from '../lib/device_identity_stack';
 import {LOCATION_TABLE_NAME} from '../lib/location_history_stack';
 import {METRICS_TABLE_NAME} from '../lib/stream_metrics_stack';
@@ -564,44 +565,9 @@ describe('BootstrapStack', () => {
         ['POST', 'NONE'],
         ['POST', 'NONE'],
         ['GET', 'AWS_IAM'],
-        // Control: thirteen reads (a stream's status, sessions and metrics
-        // and a device's location history among them), an update,
-        // start, stop, the destination, setting and removing a Wi-Fi
-        // network, naming a device and removing its name, rebooting and
-        // powering it off, the cameras: list, put, delete, home, recall
-        // and save, and uplink shaping: get, put and reset.
-        ['GET', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['PUT', 'AWS_IAM'],
-        ['DELETE', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['PUT', 'AWS_IAM'],
-        ['DELETE', 'AWS_IAM'],
-        ['POST', 'AWS_IAM'],
-        ['POST', 'AWS_IAM'],
-        ['POST', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['PUT', 'AWS_IAM'],
-        ['DELETE', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['PUT', 'AWS_IAM'],
-        ['DELETE', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['GET', 'AWS_IAM'],
-        ['PATCH', 'AWS_IAM'],
-        ['POST', 'AWS_IAM'],
-        ['POST', 'AWS_IAM'],
-        ['POST', 'AWS_IAM'],
-        ['POST', 'AWS_IAM'],
-        ['PUT', 'AWS_IAM'],
+        // Control: every route in CONTROL_ROUTES (the next test checks
+        // their paths).
+        ...CONTROL_ROUTES.map(route => [route.method, 'AWS_IAM']),
       ].sort(),
     );
     // Every method proxies to a Lambda except the egress echo, a mock (its
@@ -641,6 +607,8 @@ describe('BootstrapStack', () => {
         'power-off',
         'wifi',
         'networks',
+        'cellular',
+        'hotspots',
         'streams',
         '{streamId}',
         'start',
@@ -657,6 +625,36 @@ describe('BootstrapStack', () => {
         'recall',
         'save',
       ].sort(),
+    );
+  });
+
+  it('signs every control route with IAM, the same routes as the token API', () => {
+    const template = synthesize();
+    const resources = template.findResources('AWS::ApiGateway::Resource');
+    // A resource's full path, from its parents' path parts.
+    const path = (id: string): string => {
+      const resource = resources[id];
+      if (resource === undefined) {
+        return '';
+      }
+      const {ParentId, PathPart} = resource['Properties'];
+      return `${path(ParentId['Ref'] ?? '')}/${PathPart}`;
+    };
+    const control = Object.values(
+      template.findResources('AWS::ApiGateway::Method'),
+    )
+      .map(method => method['Properties'])
+      .filter(method => method['ResourceId']['Ref'] !== undefined)
+      .map(method => ({
+        route: `${method['HttpMethod']} ${path(method['ResourceId']['Ref'])}`,
+        authorization: method['AuthorizationType'],
+      }))
+      .filter(({route}) => route.includes(' /v1/control/'));
+    expect(control.map(({route}) => route).sort()).toEqual(
+      CONTROL_ROUTES.map(route => `${route.method} ${route.path}`).sort(),
+    );
+    expect(new Set(control.map(({authorization}) => authorization))).toEqual(
+      new Set(['AWS_IAM']),
     );
   });
 

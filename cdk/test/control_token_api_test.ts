@@ -1,3 +1,6 @@
+import {existsSync, readdirSync, readFileSync} from 'node:fs';
+import {join} from 'node:path';
+
 import {Template} from 'aws-cdk-lib/assertions';
 
 import {CONSOLE_DEV_ORIGIN} from '../lib/console_stack';
@@ -8,6 +11,31 @@ import {
 } from '../lib/control_token_api';
 
 import {ISSUER, testStack} from './test_stack';
+
+/** The contract's Smithy model (the helios-contract submodule). */
+const CONTRACT_MODEL = join(__dirname, '..', '..', 'contract', 'model');
+
+/**
+ * Every `/v1/control` operation in the contract, as `<method> <uri>`, from
+ * its `@http` trait (which may span lines, with or without commas). Example
+ * requests' `uri:` lines aren't inside `@http(`, so they don't match.
+ */
+function contractRoutes(): string[] {
+  if (!existsSync(CONTRACT_MODEL)) {
+    throw new Error(
+      `${CONTRACT_MODEL} is missing: check out the contract submodule ` +
+        '(git submodule update --init contract)',
+    );
+  }
+  const http = /@http\(\s*method:\s*"([A-Z]+)"[,\s]*uri:\s*"([^"]+)"/g;
+  return readdirSync(CONTRACT_MODEL)
+    .filter(name => name.endsWith('.smithy'))
+    .flatMap(name =>
+      [...readFileSync(join(CONTRACT_MODEL, name), 'utf8').matchAll(http)]
+        .filter(([, , uri]) => uri.startsWith('/v1/control/'))
+        .map(([, method, uri]) => `${method} ${uri}`),
+    );
+}
 
 function synthesize(): Template {
   return Template.fromStack(testStack().bootstrap);
@@ -58,8 +86,21 @@ describe('ControlTokenApi', () => {
         [controlScope(r.method === 'GET' ? 'read' : 'write')],
       ]).sort(),
     );
-    // The same routes as the IAM-signed REST API's /v1/control.
-    expect(CONTROL_ROUTES).toHaveLength(32);
+  });
+
+  it("has exactly the contract's control operations, reads needing read and changes write", () => {
+    const contract = contractRoutes();
+    // A sanity check that the parsing found the model.
+    expect(contract.length).toBeGreaterThan(30);
+    expect(CONTROL_ROUTES.map(r => `${r.method} ${r.path}`).sort()).toEqual(
+      contract.sort(),
+    );
+    for (const route of CONTROL_ROUTES) {
+      expect([route.method, route.scope]).toEqual([
+        route.method,
+        route.method === 'GET' ? 'read' : 'write',
+      ]);
+    }
   });
 
   it('calls the control API Lambda with the REST event shape', () => {
