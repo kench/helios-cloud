@@ -40,7 +40,7 @@ import {LogGroup, RetentionDays} from 'aws-cdk-lib/aws-logs';
 import {StringParameter} from 'aws-cdk-lib/aws-ssm';
 import type {Construct} from 'constructs';
 
-import {ControlTokenApi} from './control_token_api';
+import {CONTROL_ROUTES, ControlTokenApi} from './control_token_api';
 import {LOCATION_TABLE_NAME} from './location_history_stack';
 import {METRICS_TABLE_NAME} from './stream_metrics_stack';
 
@@ -553,53 +553,12 @@ export class BootstrapStack extends NestedStack {
       // Any stage and method, the /v1/control/ routes only.
       sourceArn: this.api.arnForExecuteApi('*', '/v1/control/*', '*'),
     });
-    const controlDevices = this.api.root
-      .getResource('v1')!
-      .addResource('control')
-      .addResource('devices');
-    controlDevices.addMethod('GET', control, iam);
-    const controlDevice = controlDevices.addResource('{deviceId}');
-    controlDevice.addMethod('GET', control, iam);
-    const controlName = controlDevice.addResource('name');
-    controlName.addMethod('PUT', control, iam);
-    controlName.addMethod('DELETE', control, iam);
-    controlDevice.addResource('inputs').addMethod('GET', control, iam);
-    controlDevice.addResource('profiles').addMethod('GET', control, iam);
-    controlDevice.addResource('location').addMethod('GET', control, iam);
-    controlDevice.addResource('locations').addMethod('GET', control, iam);
-    controlDevice.addResource('uplinks').addMethod('GET', control, iam);
-    const shaping = controlDevice.addResource('shaping');
-    for (const method of ['GET', 'PUT', 'DELETE']) {
-      shaping.addMethod(method, control, iam);
+    // The same routes as the token API, from one list.
+    for (const route of CONTROL_ROUTES) {
+      this.api.root
+        .resourceForPath(route.path)
+        .addMethod(route.method, control, iam);
     }
-    controlDevice.addResource('reboot').addMethod('POST', control, iam);
-    controlDevice.addResource('power-off').addMethod('POST', control, iam);
-    const wifiNetworks = controlDevice
-      .addResource('wifi')
-      .addResource('networks');
-    for (const method of ['GET', 'PUT', 'DELETE']) {
-      wifiNetworks.addMethod(method, control, iam);
-    }
-    const streams = controlDevice.addResource('streams');
-    streams.addMethod('GET', control, iam);
-    const stream = streams.addResource('{streamId}');
-    stream.addMethod('GET', control, iam);
-    stream.addMethod('PATCH', control, iam);
-    stream.addResource('start').addMethod('POST', control, iam);
-    stream.addResource('stop').addMethod('POST', control, iam);
-    stream.addResource('destination').addMethod('PUT', control, iam);
-    stream.addResource('status').addMethod('GET', control, iam);
-    stream.addResource('sessions').addMethod('GET', control, iam);
-    stream.addResource('metrics').addMethod('GET', control, iam);
-    const cameras = controlDevice.addResource('cameras');
-    cameras.addMethod('GET', control, iam);
-    const camera = cameras.addResource('{cameraId}');
-    camera.addMethod('PUT', control, iam);
-    camera.addMethod('DELETE', control, iam);
-    camera.addResource('home').addMethod('POST', control, iam);
-    const preset = camera.addResource('presets').addResource('{preset}');
-    preset.addResource('recall').addMethod('POST', control, iam);
-    preset.addResource('save').addMethod('POST', control, iam);
 
     this.bootstrapUrl = `${this.api.url}v1`;
 

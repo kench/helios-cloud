@@ -55,7 +55,11 @@ const DEVICE = '/v1/control/devices/{deviceId}';
 const STREAM = `${DEVICE}/streams/{streamId}`;
 const CAMERA = `${DEVICE}/cameras/{cameraId}`;
 
-/** Every Control API route (HLD section 7.3), as the REST API has them. */
+/**
+ * Every Control API route (HLD section 7.3): both the IAM-signed REST API's
+ * `/v1/control` and this API are built from it, and a test checks it against
+ * the contract's `@http` traits.
+ */
 export const CONTROL_ROUTES: ReadonlyArray<ControlRoute> = [
   {method: HttpMethod.GET, path: '/v1/control/devices', scope: 'read'},
   {method: HttpMethod.GET, path: DEVICE, scope: 'read'},
@@ -74,6 +78,13 @@ export const CONTROL_ROUTES: ReadonlyArray<ControlRoute> = [
   {method: HttpMethod.GET, path: `${DEVICE}/wifi/networks`, scope: 'read'},
   {method: HttpMethod.PUT, path: `${DEVICE}/wifi/networks`, scope: 'write'},
   {method: HttpMethod.DELETE, path: `${DEVICE}/wifi/networks`, scope: 'write'},
+  {method: HttpMethod.GET, path: `${DEVICE}/cellular/hotspots`, scope: 'read'},
+  {method: HttpMethod.PUT, path: `${DEVICE}/cellular/hotspots`, scope: 'write'},
+  {
+    method: HttpMethod.DELETE,
+    path: `${DEVICE}/cellular/hotspots`,
+    scope: 'write',
+  },
   {method: HttpMethod.GET, path: `${DEVICE}/streams`, scope: 'read'},
   {method: HttpMethod.GET, path: STREAM, scope: 'read'},
   {method: HttpMethod.PATCH, path: STREAM, scope: 'write'},
