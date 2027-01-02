@@ -70,6 +70,17 @@ class DeviceDirectoryTest {
   }
 
   @Test
+  void readsEveryRole() {
+    for (DeviceRole role : DeviceRole.values()) {
+      DynamoDbClient db = mock(DynamoDbClient.class);
+      when(db.getItem(any(GetItemRequest.class)))
+          .thenReturn(GetItemResponse.builder().item(item(ID, role.getValue())).build());
+      assertEquals(role, directory(db).get(ID).orElseThrow().getRole());
+    }
+    assertTrue(DeviceRole.values().contains(DeviceRole.ROUTER), "the GL.iNet Mudi 7");
+  }
+
+  @Test
   void readsWhetherItsConnected() {
     DynamoDbClient db = mock(DynamoDbClient.class);
     Map<String, AttributeValue> item = new HashMap<>(item(ID, "scanner"));
