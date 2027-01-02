@@ -350,6 +350,8 @@ describe('BootstrapStack', () => {
         Resource: [
           `${command}/helios-net-wifi-set-v1`,
           `${command}/helios-net-wifi-remove-v1`,
+          `${command}/helios-net-cellular-set-v1`,
+          `${command}/helios-net-cellular-remove-v1`,
           `${command}/helios-net-shaping-set-v1`,
           `${command}/helios-stream-start-v1`,
           `${command}/helios-stream-stop-v1`,
@@ -480,6 +482,8 @@ describe('BootstrapStack', () => {
     const template = synthesize();
     const commands = Object.values(template.findResources('AWS::IoT::Command'));
     expect(commands.map(c => c['Properties']['CommandId']).sort()).toEqual([
+      'helios-net-cellular-remove-v1',
+      'helios-net-cellular-set-v1',
       'helios-net-shaping-set-v1',
       'helios-net-wifi-remove-v1',
       'helios-net-wifi-set-v1',
@@ -498,6 +502,8 @@ describe('BootstrapStack', () => {
     const names: Record<string, [string, string]> = {
       'helios-net-wifi-set-v1': ['net', 'wifi.set'],
       'helios-net-wifi-remove-v1': ['net', 'wifi.remove'],
+      'helios-net-cellular-set-v1': ['net', 'cellular.set'],
+      'helios-net-cellular-remove-v1': ['net', 'cellular.remove'],
       'helios-net-shaping-set-v1': ['net', 'shaping.set'],
       'helios-stream-start-v1': ['stream', 'start'],
       'helios-stream-stop-v1': ['stream', 'stop'],

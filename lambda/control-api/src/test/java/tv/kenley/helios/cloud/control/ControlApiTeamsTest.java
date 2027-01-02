@@ -72,6 +72,7 @@ final class ControlApiTeamsTest {
         ControlServiceTest.service(
             devices, shadows, commands, new StreamCommandsTest.MemorySettings()),
         new WifiControl(devices, shadows, commands, Clock.systemUTC(), duration -> {}),
+        new HotspotControl(devices, shadows, commands, Clock.systemUTC(), duration -> {}),
         new PowerControl(devices, runner),
         new CameraControl(devices, shadows, runner),
         new ShapingControl(devices, shadows, runner),

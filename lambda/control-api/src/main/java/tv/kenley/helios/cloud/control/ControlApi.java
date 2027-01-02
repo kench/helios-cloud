@@ -18,6 +18,7 @@ import tv.kenley.helios.cloud.control.model.AccessDenied;
 import tv.kenley.helios.cloud.control.model.CameraPresetInput;
 import tv.kenley.helios.cloud.control.model.DeleteCameraInput;
 import tv.kenley.helios.cloud.control.model.DeleteDeviceNameInput;
+import tv.kenley.helios.cloud.control.model.DeleteHotspotInput;
 import tv.kenley.helios.cloud.control.model.DeleteWifiNetworkInput;
 import tv.kenley.helios.cloud.control.model.DeviceNotFound;
 import tv.kenley.helios.cloud.control.model.DevicePowerInput;
@@ -32,6 +33,7 @@ import tv.kenley.helios.cloud.control.model.HomeCameraInput;
 import tv.kenley.helios.cloud.control.model.ListCamerasInput;
 import tv.kenley.helios.cloud.control.model.ListDeviceLocationsInput;
 import tv.kenley.helios.cloud.control.model.ListDevicesInput;
+import tv.kenley.helios.cloud.control.model.ListHotspotsInput;
 import tv.kenley.helios.cloud.control.model.ListInputsInput;
 import tv.kenley.helios.cloud.control.model.ListProfilesInput;
 import tv.kenley.helios.cloud.control.model.ListStreamSessionsInput;
@@ -42,6 +44,7 @@ import tv.kenley.helios.cloud.control.model.PutCameraInput;
 import tv.kenley.helios.cloud.control.model.PutUplinkShapingInput;
 import tv.kenley.helios.cloud.control.model.ResetUplinkShapingInput;
 import tv.kenley.helios.cloud.control.model.SetDeviceNameInput;
+import tv.kenley.helios.cloud.control.model.SetHotspotInput;
 import tv.kenley.helios.cloud.control.model.SetStreamDestinationInput;
 import tv.kenley.helios.cloud.control.model.SetWifiNetworkInput;
 import tv.kenley.helios.cloud.control.model.StartStreamInput;
@@ -81,6 +84,7 @@ final class ControlApi {
   private static final Pattern REBOOT = Pattern.compile(DEVICE + "/reboot$");
   private static final Pattern POWER_OFF = Pattern.compile(DEVICE + "/power-off$");
   private static final Pattern WIFI = Pattern.compile(DEVICE + "/wifi/networks$");
+  private static final Pattern HOTSPOTS = Pattern.compile(DEVICE + "/cellular/hotspots$");
   private static final Pattern STREAMS = Pattern.compile(DEVICE + "/streams$");
   private static final Pattern ONE_STREAM = Pattern.compile(STREAM + "$");
   private static final Pattern START = Pattern.compile(STREAM + "/start$");
@@ -97,6 +101,7 @@ final class ControlApi {
 
   private final ControlService service;
   private final WifiControl wifi;
+  private final HotspotControl hotspots;
   private final PowerControl power;
   private final CameraControl cameras;
   private final ShapingControl shaping;
@@ -111,6 +116,7 @@ final class ControlApi {
   ControlApi(
       ControlService service,
       WifiControl wifi,
+      HotspotControl hotspots,
       PowerControl power,
       CameraControl cameras,
       ShapingControl shaping,
@@ -123,6 +129,7 @@ final class ControlApi {
       Clock clock) {
     this.service = service;
     this.wifi = wifi;
+    this.hotspots = hotspots;
     this.power = power;
     this.cameras = cameras;
     this.shaping = shaping;
@@ -302,6 +309,27 @@ final class ControlApi {
                       b -> b.deviceId(device).ssid(query.get("ssid")));
               ssid = input.getSsid();
               yield RestJson.ok(200, wifi.delete(input.getDeviceId(), input.getSsid()));
+            }
+            case "ListHotspots" -> {
+              ListHotspotsInput input =
+                  RestJson.decode(
+                      new byte[0], ListHotspotsInput.builder(), b -> b.deviceId(device));
+              yield RestJson.ok(200, hotspots.list(input.getDeviceId()));
+            }
+            case "SetHotspot" -> {
+              SetHotspotInput input =
+                  RestJson.decode(body, SetHotspotInput.builder(), b -> b.deviceId(device));
+              name = input.getName();
+              yield RestJson.ok(200, hotspots.set(input));
+            }
+            case "DeleteHotspot" -> {
+              DeleteHotspotInput input =
+                  RestJson.decode(
+                      new byte[0],
+                      DeleteHotspotInput.builder(),
+                      b -> b.deviceId(device).name(query.get("name")));
+              name = input.getName();
+              yield RestJson.ok(200, hotspots.delete(input.getDeviceId(), input.getName()));
             }
             case "ListCameras" -> {
               ListCamerasInput input =
@@ -574,6 +602,9 @@ final class ControlApi {
             new Rule("GET", WIFI, "ListWifiNetworks"),
             new Rule("PUT", WIFI, "SetWifiNetwork"),
             new Rule("DELETE", WIFI, "DeleteWifiNetwork"),
+            new Rule("GET", HOTSPOTS, "ListHotspots"),
+            new Rule("PUT", HOTSPOTS, "SetHotspot"),
+            new Rule("DELETE", HOTSPOTS, "DeleteHotspot"),
             new Rule("GET", STREAMS, "ListStreams"),
             new Rule("GET", ONE_STREAM, "GetStream"),
             new Rule("PATCH", ONE_STREAM, "UpdateStream"),
