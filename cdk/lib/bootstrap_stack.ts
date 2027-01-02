@@ -110,6 +110,8 @@ export const CONTROL_READ_SHADOWS: ReadonlyArray<string> = [
 export const IOT_COMMANDS: ReadonlyArray<[string, string]> = [
   ['net', 'wifi.set'],
   ['net', 'wifi.remove'],
+  ['net', 'cellular.set'],
+  ['net', 'cellular.remove'],
   ['net', 'shaping.set'],
   ['stream', 'start'],
   ['stream', 'stop'],

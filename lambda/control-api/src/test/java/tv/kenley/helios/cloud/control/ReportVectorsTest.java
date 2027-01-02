@@ -138,6 +138,7 @@ class ReportVectorsTest {
         ControlServiceTest.service(
             devices, shadows, commands, new StreamCommandsTest.MemorySettings()),
         new WifiControl(devices, shadows, commands, Clock.systemUTC(), duration -> {}),
+        new HotspotControl(devices, shadows, commands, Clock.systemUTC(), duration -> {}),
         new PowerControl(devices, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
         new CameraControl(
             devices, shadows, new CommandRunner(commands, Clock.systemUTC(), duration -> {})),
