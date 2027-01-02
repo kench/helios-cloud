@@ -77,6 +77,7 @@ public final class ControlApiHandler
     return new ControlApi(
         new ControlService(devices, shadows, new StreamCommands(runner, settings)),
         new WifiControl(devices, shadows, runner, settings),
+        new HotspotControl(devices, shadows, runner),
         new PowerControl(devices, runner),
         new CameraControl(devices, shadows, runner),
         new ShapingControl(devices, shadows, runner),
